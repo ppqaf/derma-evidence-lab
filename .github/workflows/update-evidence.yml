@@ -1,0 +1,54 @@
+name: Update Global Skincare Evidence & Regulatory Feed
+
+on:
+  schedule:
+    # 每日4次自动抓取全球公开皮肤科学顶刊、ClinicalTrials、OpenFDA 与白名单专业技术报道 (UTC -> 北京时间 +8)
+    # 00:30 UTC = 08:30 CST (早间医学期刊与亚洲法规动态)
+    # 06:30 UTC = 14:30 CST (欧洲 CosIng/SCCS 与 MDPI 期刊更新)
+    # 13:30 UTC = 21:30 CST (北美 PubMed/ClinicalTrials/FDA 更新)
+    # 19:30 UTC = 03:30 CST (隔夜全球研发与行业技术报道汇总)
+    - cron: '30 0 * * *'
+    - cron: '30 6 * * *'
+    - cron: '30 13 * * *'
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/fetch_global_evidence.py'
+      - 'data/knowledge_graph.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-derma-evidence
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch verified global dermatology papers, trials, regulatory & tech reports
+        run: python3 scripts/fetch_global_evidence.py
+
+      - name: Commit and push updated evidence snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live_feed.json data/provenance.json data/snapshot.js
+          if git diff --staged --quiet; then
+            echo "No evidence changes to commit."
+          else
+            git commit -m "chore(evidence): auto-update global skincare science & regulatory feed ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi

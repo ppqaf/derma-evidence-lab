@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-level="basic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="循证美研 DermaEvidence — 面向 iPhone 的零成本循证美容护肤科学平台：通俗/硬核双阶科普、多实体美妆知识图谱、无总分四卡分离单品档案、6规则INCI解析与Fail-Closed防呆、跨瓶冲突黏度排程及全球公开医学文献实时抓取。">
+  <meta name="theme-color" content="#F6F5F0" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="循证美研">
+  <title>循证美研 DermaEvidence — 循证美容护肤科学终端</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ===================================================================
+         TOP GLASS HEADER — Reading Mode Toggle + One-Tap Live Sync + Theme
+         =================================================================== -->
+    <header class="top-bar" id="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand-cluster">
+          <img src="./icons/apple-touch-icon.png" alt="循证美研图标" class="brand-mark" width="32" height="32">
+          <div class="brand-text">
+            <h1 class="brand-title">循证美研</h1>
+            <button type="button" class="sync-pill" id="btn-provenance" aria-label="查看数据源溯源审计">
+              <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+              <span class="sync-label" id="sync-label">正在加载证据库…</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-live-refresh" aria-label="一键实时更新全球公开文献与数据" title="一键实时更新">
+            <svg class="ic ic-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <svg class="ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="check-path" d="M5 13l4 4L19 7"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btn-theme" aria-label="切换日间或夜间主题" title="切换深浅色">
+            <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btn-settings" aria-label="合规声明与云端更新设置" title="设置与合规">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual-Layer Reading Mode Segmented Control (UpToDate Basics vs Beyond) -->
+      <div class="level-bar">
+        <div class="seg-control" id="reading-level-seg" role="tablist" aria-label="科普阅读深度切换">
+          <div class="seg-thumb" id="reading-level-thumb" aria-hidden="true"></div>
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-level="basic" id="seg-level-basic">
+            <span>通俗基础版</span>
+            <small>结论直给 · 避坑好懂</small>
+          </button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-level="advanced" id="seg-level-advanced">
+            <span>硬核进阶版</span>
+            <small>信号通路 · 文献参数</small>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN SCROLL VIEWPORT — 5 Seamless Stateful Tab Views
+         =================================================================== -->
+    <main class="main-content" id="main-content">
+
+      <!-- TAB 1: 总览雷达 (Radar & Multi-Hop Graph Search) -->
+      <section class="tab-panel active" id="panel-radar" data-tab="radar" aria-label="总览雷达">
+        <div class="search-card">
+          <label for="global-search-input" class="sr-only">检索护肤科学图谱</label>
+          <div class="search-field">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="global-search-input" placeholder="搜成分、通路、递送技术、单品或法规（如：麦色滤、玻色因、玫瑰痤疮）" autocomplete="off">
+            <button type="button" class="search-clear" id="btn-clear-search" hidden aria-label="清空搜索">×</button>
+          </div>
+          <div class="quick-tags" id="quick-search-tags">
+            <button type="button" class="qtag" data-query="麦色滤">麦色滤 400</button>
+            <button type="button" class="qtag" data-query="玻色因">玻色因专利</button>
+            <button type="button" class="qtag" data-query="视黄醇">视黄醇 / SLP</button>
+            <button type="button" class="qtag" data-query="重组胶原">重组胶原</button>
+            <button type="button" class="qtag" data-query="500">500 Da 纠偏</button>
+            <button type="button" class="qtag" data-query="玫瑰痤疮">妆械边界</button>
+          </div>
+          <div class="search-results-wrap" id="global-search-results" hidden></div>
+        </div>
+
+        <!-- Calm Manifesto Strip -->
+        <div class="principle-banner" id="principle-banner">
+          <div class="principle-head">
+            <span class="badge badge-reg">Evidence Bench v1.0</span>
+            <span class="principle-tagline">不打红绿灯安全分 · 不编造网友评分 · 每条结论可查源头</span>
+          </div>
+          <p class="principle-copy" id="principle-copy">
+            皮肤安全遵循毒理学公式 <strong>风险 = 危害 × 暴露量</strong>。点击下方卡片随时穿透「生理通路 ↔ 活性分子 ↔ 递送工程 ↔ 真实单品四卡档案」。
+          </p>
+        </div>
+
+        <!-- Live Telemetry Strip -->
+        <div class="kpi-strip" id="radar-kpi-strip"></div>
+
+        <!-- 6 Frontier Tracks 2025-2026 -->
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">2025–2026 全球前沿研发六大航道</h2>
+            <p class="section-sub">追踪 IFSCC 顶会、in-cosmetics 全球展、NMPA 新原料与 FDA 法规破冰</p>
+          </div>
+        </div>
+        <div class="card-stack" id="frontier-radar-list"></div>
+
+        <!-- Patent Cliff Calendar -->
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">重磅专利悬崖与法规里程碑日历</h2>
+            <p class="section-sub">看懂哪些成分已专利解禁普惠，以及平替的真实工程壁垒</p>
+          </div>
+        </div>
+        <div class="timeline-list" id="patent-cliff-list"></div>
+      </section>
+
+      <!-- TAB 2: 双阶百科 (Foundations, Pathways, Actives, Delivery Tech) -->
+      <section class="tab-panel" id="panel-science" data-tab="science" aria-label="双阶科学百科" hidden>
+        <div class="sub-seg-wrap">
+          <div class="seg-control seg-compact" id="science-sub-seg" role="tablist" aria-label="百科子分类">
+            <div class="seg-thumb" id="science-sub-thumb" aria-hidden="true"></div>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-sub="foundations">科学基石</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="pathways">生物通路</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="actives">分子字典</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="techs">递送工程</button>
+          </div>
+        </div>
+
+        <div id="science-stage" class="stage-content"></div>
+      </section>
+
+      <!-- TAB 3: 循证档案与沿革 (4-Card Dossiers + History Museum) -->
+      <section class="tab-panel" id="panel-dossiers" data-tab="dossiers" aria-label="单品循证档案与研发沿革" hidden>
+        <div class="sub-seg-wrap">
+          <div class="seg-control seg-compact" id="dossiers-sub-seg" role="tablist" aria-label="档案与沿革切换">
+            <div class="seg-thumb" id="dossiers-sub-thumb" aria-hidden="true"></div>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-sub="products">四卡循证档案</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="history">科技史博物馆</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="nmpa">NMPA 功效梯队</button>
+          </div>
+        </div>
+
+        <div id="dossiers-stage" class="stage-content"></div>
+      </section>
+
+      <!-- TAB 4: 科学工具箱 (4 Interactive Science Tools) -->
+      <section class="tab-panel" id="panel-tools" data-tab="tools" aria-label="随身科学工具箱" hidden>
+        <div class="sub-seg-wrap">
+          <div class="seg-control seg-compact" id="tools-sub-seg" role="tablist" aria-label="选择科学工具">
+            <div class="seg-thumb" id="tools-sub-thumb" aria-hidden="true"></div>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-sub="inci">INCI 解析</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="routine">冲突排程</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="diff">跨代 Diff</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sub="delivery">递送四问</button>
+          </div>
+        </div>
+
+        <div id="tools-stage" class="stage-content"></div>
+      </section>
+
+      <!-- TAB 5: 全球实时文献与报道 (Live Feed + On-Demand Biomedical Search) -->
+      <section class="tab-panel" id="panel-feed" data-tab="feed" aria-label="全球实时文献与报道" hidden>
+        <div class="live-search-card">
+          <div class="live-search-head">
+            <div>
+              <h2 class="card-title-sm">全球公开医学库实时深搜</h2>
+              <p class="muted-xs">手机直连 Europe PMC &amp; ClinicalTrials.gov（支持输入中文成分名，系统自动译为专业英文检索）</p>
+            </div>
+          </div>
+          <form class="live-search-form" id="live-science-search-form">
+            <input type="search" id="live-science-input" placeholder="如：神经酰胺、视黄醇、麦色滤、玫瑰痤疮、bakuchiol" autocomplete="off">
+            <button type="submit" class="btn-primary" id="btn-live-science-go">实时检索</button>
+          </form>
+          <div class="live-search-status" id="live-search-status" hidden></div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="filter-bar" id="feed-cat-filters" role="group" aria-label="文献类别筛选">
+          <button type="button" class="chip active" data-cat="all">全部动态</button>
+          <button type="button" class="chip" data-cat="paper">顶刊论文</button>
+          <button type="button" class="chip" data-cat="trial">注册临床</button>
+          <button type="button" class="chip" data-cat="regulatory">官方监管</button>
+          <button type="button" class="chip" data-cat="tech">技术报道</button>
+        </div>
+
+        <div class="card-stack" id="live-feed-list"></div>
+      </section>
+
+      <!-- Persistent Compliance Footer (2026 Trademark Law Art. 73 & Review Regulation) -->
+      <footer class="compliance-footer">
+        <p><strong>独立第三方循证科普声明：</strong>本平台不销售任何商品、不接入商业竞价排名，依据《商标法》第73条第3款仅在客观科学检索与同口径参数对照中善意、最小限度提及注册商标，与所涉品牌无授权或隶属关系。站内资料仅作护肤科学知识参考，不构成任何皮肤疾病医疗诊断或处方替代。</p>
+      </footer>
+    </main>
+
+    <!-- ===================================================================
+         BOTTOM iOS TAB BAR (Single-Handed Thumb Zone + Gliding Indicator)
+         =================================================================== -->
+    <nav class="tab-bar" id="tab-bar" aria-label="主导航">
+      <div class="tab-bar-inner">
+        <div class="tab-indicator" id="tab-indicator" aria-hidden="true"></div>
+        <button type="button" class="tab-item active" data-tab="radar" aria-current="page">
+          <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/><circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>总览雷达</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="science">
+          <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>双阶百科</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="dossiers">
+          <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>
+          </svg>
+          <span>循证档案</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="tools">
+          <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6m-5 0v6l-4.5 7.8A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-3.2L14 9V3"/>
+          </svg>
+          <span>工具箱</span>
+        </button>
+        <button type="button" class="tab-item" data-tab="feed">
+          <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/>
+          </svg>
+          <span>实时文献</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================
+       INTERACTIVE APPLE-STYLE DRAG-TO-DISMISS BOTTOM SHEET
+       =================================================================== -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden aria-hidden="true">
+    <div class="sheet-dialog" id="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-drag-zone" id="sheet-drag-zone">
+        <div class="sheet-handle" aria-hidden="true"></div>
+      </div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <span class="sheet-kicker" id="sheet-kicker"></span>
+          <h2 class="sheet-title" id="sheet-title">详情</h2>
+        </div>
+        <button type="button" class="sheet-close" id="btn-sheet-close" aria-label="关闭窗口">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       NON-INTRUSIVE FLOATING PILL TOAST (With Optional 1-Tap Undo)
+       =================================================================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toast-msg"></span>
+    <button type="button" class="toast-action" id="toast-action" hidden></button>
+  </div>
+
+  <!-- 0ms Instant Offline Hydration Bundle -->
+  <script src="./data/snapshot.js"></script>
+  <script src="./js/inci-engine.js"></script>
+  <script src="./js/routine-engine.js"></script>
+  <script src="./js/live-api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

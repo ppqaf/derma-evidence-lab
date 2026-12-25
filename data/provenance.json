@@ -1,0 +1,61 @@
+{
+  "generated_utc": "2026-12-25T08:36:21Z",
+  "generated_cst": "2026-12-25 16:36 CST",
+  "feed_sha256": "0bec1afbc56e07fb86730abc9a1ae767ce44175b29a81484006bfd691036d59a",
+  "total_verified_items": 59,
+  "ok_sources": 5,
+  "total_sources": 5,
+  "sources": [
+    {
+      "id": "europe_pmc",
+      "name": "Europe PMC 欧洲生物医学文献库",
+      "tier": "一级学术期刊",
+      "ok": true,
+      "count": 18,
+      "error": null,
+      "url": "https://europepmc.org/"
+    },
+    {
+      "id": "mdpi_cosmetics",
+      "name": "MDPI Cosmetics 开放获取专刊 (ISSN 2079-9284)",
+      "tier": "一级学术期刊",
+      "ok": true,
+      "count": 3,
+      "error": null,
+      "url": "https://www.mdpi.com/journal/cosmetics"
+    },
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov 美国 NIH 临床试验库",
+      "tier": "一级临床注册库",
+      "ok": true,
+      "count": 12,
+      "error": null,
+      "url": "https://clinicaltrials.gov/"
+    },
+    {
+      "id": "openfda",
+      "name": "OpenFDA 美国药监局 OTC 标签库",
+      "tier": "二级官方监管库",
+      "ok": true,
+      "count": 6,
+      "error": null,
+      "url": "https://open.fda.gov/"
+    },
+    {
+      "id": "whitelisted_tech",
+      "name": "全球白名单研发与法规专媒 (C&T / SpecialChem / ChemRadar)",
+      "tier": "三/四级专业技术与法规媒体",
+      "ok": true,
+      "count": 20,
+      "error": null,
+      "url": "https://www.cosmeticsandtoiletries.com/"
+    }
+  ],
+  "compliance_attestation": {
+    "zero_competitor_scraping": true,
+    "zero_paywall_bypass": true,
+    "zero_fabricated_reviews": true,
+    "governance_standard": "HonourFood Four Iron Rules + China 2025-2026 Cosmetics & Review Compliance"
+  }
+}
