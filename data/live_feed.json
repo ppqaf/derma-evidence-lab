@@ -1,26 +1,45 @@
 {
   "meta": {
-    "generated_utc": "2026-12-25T08:47:09Z",
-    "generated_cst": "2026-12-25 16:47 CST",
+    "generated_utc": "2026-12-25T19:24:40Z",
+    "generated_cst": "2026-12-26 03:24 CST",
     "total_items": 59,
     "counts_by_category": {
+      "regulatory": 16,
       "trial": 12,
       "paper": 21,
-      "regulatory": 16,
       "tech": 10
     },
     "counts_by_grade": {
-      "TRIAL": 12,
-      "D": 13,
       "REG": 16,
-      "B": 3,
+      "TRIAL": 12,
+      "D": 14,
       "A": 3,
+      "B": 2,
       "C": 2,
       "TECH": 10
     },
     "engine": "DermaEvidence Global Open-Science Fetcher v1.0"
   },
   "items": [
+    {
+      "id": "tech-83c49fd984",
+      "category": "regulatory",
+      "category_label": "全球法规追踪",
+      "source": "U.S. Food and Drug Administration (.gov)",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Questions and Answers: FDA announces new requirements for over-the-counter (OTC) sunscreen products marketed in the U.S.",
+      "summary": "来自专业化妆品研发/法规白名单信源「U.S. Food and Drug Administration (.gov)」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2026-12-19",
+      "topic_id": "regulatory",
+      "topic_label": "全球监管与安全评估",
+      "grade": "REG",
+      "grade_label": "官方监管与安全档案",
+      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
+      "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPN1o1TG9pNXFBTnFBM2pBTnpFQTVXWS1GY3daeFlWSjhvc1E2d0JvOGxNLWtKY09FZlNiUF9lMENkMl85cFVJU3o3cUJjZF91c1U2cjBGU3NVSGFQYkFVaXhkc0txajN2WjhMWkVOdkhJUldHaDNkLUFnd2xseGlzZ1NSc3R4clZjWkFFZk1ZU1ZVeW9sMUlBZEpVZUpHeS1hSnYwNFRxbkNfaERpMV9uRFA2UmFrWl9XdGtGRFpKVmRlVDFvNGYwQlkxUE1jTkc4NE9jeHpOX1lzTFJjX21WM0ZPcTJad0s0ckVKQ3dDSzF2U29CNzBYc25kVVdFQlhNZUstVEtnZEpCMUlMN0R3?oc=5",
+      "is_open_access": true
+    },
     {
       "id": "ct-NCT07888595",
       "category": "trial",
@@ -193,25 +212,6 @@
       "is_open_access": true
     },
     {
-      "id": "epmc-43047195",
-      "category": "paper",
-      "category_label": "顶刊同行评议论文",
-      "source": "Journal of cosmetic dermatology",
-      "source_tier": "Tier 1 · 同行评议学术期刊",
-      "title": "Skin Lightening and Evenness Effects of Oral Supplementation With S-Acetyl Glutathione in Comparison With Reduced Glutathione: A Double-Blind, Placebo-Controlled Clinical Trial.",
-      "summary": "S-Acetyl Glutathione (SAG) is an advanced glutathione derivative designed to improve stability, bioavailability, and efficacy in skin-lightening applications. Unlike conventional glutathione formulations, SAG offers great cellular uptake and antioxidative prop…",
-      "published_at": "2026-10-14",
-      "topic_id": "delivery",
-      "topic_label": "递送工程与活性分子",
-      "grade": "B",
-      "grade_label": "GRADE 中高层 · 随机对照人体试验",
-      "boundary_note": "具备人体随机/对照设计，需关注受试者样本量、周期、安慰剂对照基质及是否为单一成品实测。",
-      "citation_id": "DOI: 10.1111/jocd.71223",
-      "cited_by": 0,
-      "url": "https://doi.org/10.1111/jocd.71223",
-      "is_open_access": true
-    },
-    {
       "id": "ct-NCT07719309",
       "category": "trial",
       "category_label": "注册人体临床试验",
@@ -267,6 +267,25 @@
       "cited_by": 0,
       "url": "https://doi.org/10.1111/jocd.71168",
       "is_open_access": true
+    },
+    {
+      "id": "epmc-42717892",
+      "category": "paper",
+      "category_label": "顶刊同行评议论文",
+      "source": "International journal of cosmetic science",
+      "source_tier": "Tier 1 · 同行评议学术期刊",
+      "title": "Enlarged facial pores are associated with skin barrier impairment and microbiome dysbiosis in young Chinese women.",
+      "summary": "Objective Enlarged facial pores represent a prominent and widely concerning skin condition, as well as a challenging issue in skin care. The unique structure of pores provides a favourable habitat for microorganisms. Consequently, it is of great significance t…",
+      "published_at": "2026-09-10",
+      "topic_id": "barrier",
+      "topic_label": "屏障与微生态",
+      "grade": "D",
+      "grade_label": "GRADE 初步 · 体外/离体/机理研究",
+      "boundary_note": "原料分子或细胞/体外皮肤模型机理探索，不可直接等同于终端护肤品在人体上的实际临床功效。",
+      "citation_id": "DOI: 10.1111/ics.70144",
+      "cited_by": 0,
+      "url": "https://doi.org/10.1111/ics.70144",
+      "is_open_access": false
     },
     {
       "id": "epmc-43047130",
@@ -931,25 +950,6 @@
       "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
       "cited_by": 0,
       "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQeWxHUHoxQlRlQ3laOVdwRUNCcFZhdGJtaWNMZFJhUTB2WW41WTRWb2FBZndBOEJSMTMwV1M4bVU5UmhOSUVRTWdsUmlMR3VscjN4OVBsUUJIbHhIdjR5blRnd3Vpa2t3TFFIUW9aSF9ScURXUWcxM0VqMzNvRDdUd2puUXBEZGVLZjRMWVk0RW5yWmZucnk2TU9mSFZxRHM3WkE?oc=5",
-      "is_open_access": true
-    },
-    {
-      "id": "tech-83c49fd984",
-      "category": "regulatory",
-      "category_label": "全球法规追踪",
-      "source": "U.S. Food and Drug Administration (.gov)",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "Questions and Answers: FDA announces new requirements for over-the-counter (OTC) sunscreen products marketed in the U.S.",
-      "summary": "来自专业化妆品研发/法规白名单信源「U.S. Food and Drug Administration (.gov)」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2019-05-02",
-      "topic_id": "regulatory",
-      "topic_label": "全球监管与安全评估",
-      "grade": "REG",
-      "grade_label": "官方监管与安全档案",
-      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
-      "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOX3A1ZFZHT2JNeDJSN1dSakQzUWh1ampTWlRyQnk5cUg5di1TSUdCWFIyTTA0TXNua3VQa2RWZEEybnA0cy1NRkI3aEg2T2RQbmUxblJTdDU3ODEwNml5N2xjUFdrcXo2MkdldkNzTUZ1ZWMxVEVDWFdjNUdKXzFhaHNWNzZNM2JZVzJFdXlXYXcyTTFvdW5XYXRvM3NvMTZBN2UxZjllcThZTGJiWEk5N01BNWxOQl9fZzdnWGYxc0NJNDdPd0RrRnY0c05nVzJqUEo0V2JONEFvN0NOMjZ0azNEU1R3OC1zTUluVW5tSmlIY2Y1eVE?oc=5",
       "is_open_access": true
     },
     {
