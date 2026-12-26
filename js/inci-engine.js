@@ -370,8 +370,19 @@
     }
   ];
 
+  function isLikelyIngredientList(rawText) {
+    const s = String(rawText || '').trim();
+    if (s.length < 12) return false;
+    const sepMatches = s.match(/[,，、;；\n]/g) || [];
+    if (sepMatches.length >= 2) return true;
+    if (/^(ingredients?|inci|全成分|成分表?|配料表?)\s*[:：]/i.test(s)) return true;
+    return false;
+  }
+
   global.DermaINCI = {
     analyzeINCI,
+    smartTokenize,
+    isLikelyIngredientList,
     SAMPLE_FORMULAS,
   };
 })(window);

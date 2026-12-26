@@ -1,9 +1,15 @@
 /* ==========================================================================
-   DermaEvidence — Calm, Human-First iPhone PWA Controller
-   - System judges first, hides irrelevant noise, automates silently
-   - Unified Apple-style state-change motion grammar (gliding thumbs,
-     directional tabs, CSS Grid accordions, finger-tracking bottom sheet,
-     refresh spin -> checkmark morph, non-blocking Undo toasts)
+   DermaEvidence — Calm, Human-First iPhone PWA Controller (v1.2)
+   Core UX Laws:
+     1. System judges first          5. Tap responds, tap again retracts
+     2. Hide what isn't needed now   6. Never interrupt what user is doing
+     3. Automate what can be done    7. Common tasks easy, data loss guarded + Undo
+     4. Same thing works identically 8. Self-explanatory interface
+   Motion Laws:
+     - Single coherent curve & timing grammar across the entire project
+     - 1:1 finger tracking on sheet drag & window resize (zero transition lag)
+     - Interruptible in-place transitions (no full-DOM wipes killing animations)
+     - Full respect for prefers-reduced-motion: reduce
    ========================================================================== */
 
 (function () {
@@ -18,10 +24,29 @@
     pat: 'derma_gh_pat_v1',
   };
 
+  const ROUTINE_PRESETS = [
+    { id: 'preset-ca', label: '早C晚A经典流', items: ['rt-laa', 'rt-retinol', 'rt-ceramide', 'rt-uv'] },
+    { id: 'preset-calm', label: '敏肌修护维稳流', items: ['rt-rcollagen', 'rt-ceramide', 'rt-uv'] },
+    { id: 'preset-acne', label: '油痘疏通控油流', items: ['rt-nia', 'rt-bha', 'rt-azelaic', 'rt-uv'] },
+    { id: 'preset-conflict', label: '蓝铜×VC×A醇分流演示', items: ['rt-ghkcu', 'rt-laa', 'rt-retinol', 'rt-aha', 'rt-ceramide', 'rt-uv'] },
+  ];
+
+  const ACTIVE_CAT_FILTERS = [
+    { id: 'all', label: '全部 22' },
+    { id: '抗', label: '抗老紧致', match: /抗皱|抗老|紧致|信号肽|动态纹|抗氧化/ },
+    { id: '白', label: '美白淡印', match: /美白|抑黑|酪氨酸酶|褪红|淡/ },
+    { id: '屏', label: '屏障保湿', match: /屏障|保湿|修护|舒缓/ },
+    { id: '防', label: '光防护', match: /防晒|滤光/ },
+    { id: '酸', label: '焕肤控油', match: /控油|疏通|焕肤/ },
+  ];
+
+  const CHECK_SVG = `<svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.6 12.8 4.6"/></svg>`;
+
   const STATE = {
     kg: null,
     feed: null,
     provenance: null,
+    dataFingerprint: '',
     liveBrowserItems: [],
     liveSearchResults: null,
     activeTab: 'radar',
@@ -32,14 +57,22 @@
     toolsSub: 'inci',
     feedCat: 'all',
     activeFilter: '',
+    activeCatChip: 'all',
+    activeQuickTag: '',
+    activeSampleId: '',
     inciInput: '',
     inciResult: null,
+    inspectedTokenKey: null,
     obfResults: null,
     selectedRoutine: loadJson(STORAGE_KEYS.routine, ['rt-laa', 'rt-retinol', 'rt-ceramide', 'rt-uv']),
     selectedDiffId: 'dos-lrp-uvmune',
     q4Checks: { q1: false, q2: false, q3: false, q4: false },
     sensoryJournal: loadJson(STORAGE_KEYS.journal, {}),
+    openAccordions: new Set(['fr-longevity', 'fd-barrier-500da']),
     openSheetContext: null,
+    sheetHistory: [],
+    kpiValues: { actives: 0, dossiers: 0, feed: 0 },
+    kpiMounted: false,
     lastLiveSyncMs: 0,
     clearJournalArmed: false,
     clearPatArmed: false,
@@ -47,6 +80,10 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function loadJson(key, fallback) {
     try {
@@ -69,6 +106,24 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function highlightMatch(text, query) {
+    const safe = esc(text);
+    const q = String(query || '').trim();
+    if (!q || q.length < 2 || q.length > 24) return safe;
+    const escapedQ = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp(`(${escapedQ})`, 'ig'), '<mark class="hl">$1</mark>');
+    } catch (_) {
+      return safe;
+    }
+  }
+
+  function shortBrandLabel(brandStr) {
+    const firstPart = String(brandStr || '').split('/')[0].trim();
+    const cnOnly = firstPart.match(/[\u4e00-\u9fa5]{2,}/);
+    return cnOnly ? cnOnly[0] : firstPart.split('（')[0].trim();
   }
 
   function gradeBadgeClass(grade) {
@@ -96,7 +151,78 @@
   }
 
   // =========================================================================
-  // 1. NON-INTRUSIVE FLOATING TOAST (With Optional 1-Tap Undo)
+  // 1. UNIFIED INTERRUPTIBLE MOTION ENGINE (Web Animations API + Reduced-Motion)
+  // =========================================================================
+  const activeAnims = new WeakMap();
+
+  function runMotion(el, keyframes, duration = 220) {
+    if (!el || prefersReducedMotion() || typeof el.animate !== 'function') return;
+    const prev = activeAnims.get(el);
+    if (prev) {
+      try { prev.cancel(); } catch (_) {}
+    }
+    const anim = el.animate(keyframes, {
+      duration,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'none',
+    });
+    activeAnims.set(el, anim);
+    anim.onfinish = () => {
+      if (activeAnims.get(el) === anim) activeAnims.delete(el);
+    };
+  }
+
+  function setCollapsible(panelOrSel, isOpen) {
+    const el = typeof panelOrSel === 'string' ? $(panelOrSel) : panelOrSel;
+    if (!el) return;
+    el.classList.toggle('open', Boolean(isOpen));
+    el.setAttribute('aria-hidden', String(!isOpen));
+  }
+
+  function syncClearButton(inputEl, clearBtnEl) {
+    if (!inputEl || !clearBtnEl) return;
+    const hasVal = inputEl.value.trim().length > 0;
+    clearBtnEl.classList.toggle('visible', hasVal);
+  }
+
+  function animateNumber(el, fromVal, toVal) {
+    if (!el) return;
+    if (fromVal === toVal || prefersReducedMotion()) {
+      el.textContent = String(toVal);
+      return;
+    }
+    if (el._raf) cancelAnimationFrame(el._raf);
+    const start = performance.now();
+    const dur = 280;
+    el.classList.add('rolling');
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+      el.textContent = String(cur);
+      if (t < 1) {
+        el._raf = requestAnimationFrame(tick);
+      } else {
+        el.textContent = String(toVal);
+        el.classList.remove('rolling');
+        el._raf = null;
+      }
+    };
+    el._raf = requestAnimationFrame(tick);
+  }
+
+  function scrollChipIntoCenter(chipEl) {
+    if (!chipEl || typeof chipEl.scrollIntoView !== 'function') return;
+    chipEl.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    });
+  }
+
+  // =========================================================================
+  // 2. NON-INTRUSIVE FLOATING TOAST (With Optional 1-Tap Undo)
   // =========================================================================
   function showToast(msg, opts = {}) {
     const el = $('#toast');
@@ -125,51 +251,101 @@
   }
 
   // =========================================================================
-  // 2. UNIFIED GLIDING THUMB & INDICATOR PHYSICS
+  // 3. 1:1 RESIZE-SAFE GLIDING THUMB & INDICATOR PHYSICS
   // =========================================================================
-  function positionSegThumb(segId, thumbId, activeBtn) {
-    const seg = typeof segId === 'string' ? $(segId) : segId;
-    const thumb = typeof thumbId === 'string' ? $(thumbId) : thumbId;
+  function positionSegThumb(segSel, thumbSel, activeBtn, instant = false) {
+    const seg = typeof segSel === 'string' ? $(segSel) : segSel;
+    const thumb = typeof thumbSel === 'string' ? $(thumbSel) : thumbSel;
     if (!seg || !thumb) return;
+    const clientW = seg.clientWidth;
+    if (clientW <= 0) return; // Hidden tab — will be measured synchronously when revealed
+
     const btns = $$('.seg-btn', seg);
     const idx = activeBtn ? btns.indexOf(activeBtn) : btns.findIndex((b) => b.classList.contains('active'));
     const safeIdx = Math.max(0, idx);
     const count = btns.length || 1;
     const pad = 3;
-    const usableW = Math.max(0, seg.clientWidth - pad * 2);
-    const itemW = usableW / count;
-    thumb.style.width = `${itemW}px`;
-    thumb.style.transform = `translate3d(${safeIdx * itemW}px, 0, 0)`;
+    const itemW = Math.max(0, clientW - pad * 2) / count;
+
+    if (instant) {
+      const prev = thumb.style.transition;
+      thumb.style.transition = 'none';
+      thumb.style.width = `${itemW}px`;
+      thumb.style.transform = `translate3d(${safeIdx * itemW}px, 0, 0)`;
+      void thumb.offsetWidth;
+      thumb.style.transition = prev;
+    } else {
+      thumb.style.width = `${itemW}px`;
+      thumb.style.transform = `translate3d(${safeIdx * itemW}px, 0, 0)`;
+    }
   }
 
-  function positionTabIndicator() {
+  function positionTabIndicator(instant = false) {
     const bar = $('.tab-bar-inner');
     const ind = $('#tab-indicator');
-    if (!bar || !ind) return;
+    if (!bar || !ind || bar.clientWidth <= 0) return;
     const idx = Math.max(0, TAB_ORDER.indexOf(STATE.activeTab));
     const pad = 6;
-    const usableW = Math.max(0, bar.clientWidth - pad * 2);
-    const itemW = usableW / TAB_ORDER.length;
-    ind.style.width = `${itemW}px`;
-    ind.style.transform = `translate3d(${idx * itemW}px, 0, 0)`;
+    const itemW = Math.max(0, bar.clientWidth - pad * 2) / TAB_ORDER.length;
+
+    if (instant) {
+      const prev = ind.style.transition;
+      ind.style.transition = 'none';
+      ind.style.width = `${itemW}px`;
+      ind.style.transform = `translate3d(${idx * itemW}px, 0, 0)`;
+      void ind.offsetWidth;
+      ind.style.transition = prev;
+    } else {
+      ind.style.width = `${itemW}px`;
+      ind.style.transform = `translate3d(${idx * itemW}px, 0, 0)`;
+    }
   }
 
-  function syncAllGlidingIndicators() {
-    positionSegThumb('#reading-level-seg', '#reading-level-thumb');
-    positionSegThumb('#science-sub-seg', '#science-sub-thumb');
-    positionSegThumb('#dossiers-sub-seg', '#dossiers-sub-thumb');
-    positionSegThumb('#tools-sub-seg', '#tools-sub-thumb');
-    positionTabIndicator();
+  function syncAllGlidingIndicators(instant = false) {
+    positionSegThumb('#reading-level-seg', '#reading-level-thumb', null, instant);
+    positionSegThumb('#science-sub-seg', '#science-sub-thumb', null, instant);
+    positionSegThumb('#dossiers-sub-seg', '#dossiers-sub-thumb', null, instant);
+    positionSegThumb('#tools-sub-seg', '#tools-sub-thumb', null, instant);
+    positionTabIndicator(instant);
+  }
+
+  function initResizeTracking() {
+    let resizeTimer = null;
+    const onResize = () => {
+      document.body.classList.add('is-resizing');
+      syncAllGlidingIndicators(true);
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        document.body.classList.remove('is-resizing');
+      }, 120);
+    };
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(onResize);
+      const shell = $('#app-shell');
+      if (shell) ro.observe(shell);
+    } else {
+      window.addEventListener('resize', onResize, { passive: true });
+    }
   }
 
   // =========================================================================
-  // 3. INITIALIZATION & 0ms INSTANT HYDRATION + SILENT FRESHNESS
+  // 4. INITIALIZATION, 0ms HYDRATION & NON-INTERRUPTING SILENT SYNC
   // =========================================================================
+  function computeFingerprint(kg, feed, prov) {
+    const pHash = prov?.feed_sha256 || '';
+    const kgDate = kg?.meta?.as_of_date || '';
+    const actLen = kg?.actives?.length || 0;
+    const feedLen = feed?.items?.length || 0;
+    return `${kgDate}:${actLen}:${feedLen}:${pHash}`;
+  }
+
   async function init() {
     initTheme();
     applyReadingLevel(STATE.level, false);
     bindStaticEvents();
     initSheetGestures();
+    initResizeTracking();
     registerServiceWorker();
 
     // 0ms instant hydration from bundled snapshot.js
@@ -177,15 +353,19 @@
       STATE.kg = window.__DERMA_KG__;
       STATE.feed = window.__DERMA_FEED__ || { meta: {}, items: [] };
       STATE.provenance = window.__DERMA_PROVENANCE__ || null;
+      STATE.dataFingerprint = computeFingerprint(STATE.kg, STATE.feed, STATE.provenance);
       renderAll();
       const shortT = (STATE.feed?.meta?.generated_cst || '').replace(/^\d{4}-/, '').replace(' CST', '');
       updateSyncStatus(`已同步 · ${shortT || '已就绪'}`, 'ok');
     }
 
-    requestAnimationFrame(syncAllGlidingIndicators);
-    window.addEventListener('resize', () => requestAnimationFrame(syncAllGlidingIndicators), { passive: true });
+    // Measure indicators synchronously with transition suppressed, then arm gliding transitions
+    syncAllGlidingIndicators(true);
+    requestAnimationFrame(() => {
+      document.documentElement.dataset.thumbsReady = 'true';
+    });
 
-    // Silent background fetch of latest GitHub Pages JSONs (never blocks UI)
+    // Silent background check for newer GitHub Pages JSONs — NEVER interrupts user if unchanged!
     try {
       const bust = `?v=${Date.now()}`;
       const [kgRes, feedRes, provRes] = await Promise.all([
@@ -193,11 +373,30 @@
         fetch(`./data/live_feed.json${bust}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch(`./data/provenance.json${bust}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
-      if (kgRes) STATE.kg = kgRes;
-      if (feedRes) STATE.feed = feedRes;
-      if (provRes) STATE.provenance = provRes;
-      if (kgRes || feedRes) {
-        renderAll();
+
+      const nextKg = kgRes || STATE.kg;
+      const nextFeed = feedRes || STATE.feed;
+      const nextProv = provRes || STATE.provenance;
+
+      if (nextKg || nextFeed) {
+        const nextFp = computeFingerprint(nextKg, nextFeed, nextProv);
+        const changed = nextFp !== STATE.dataFingerprint;
+        STATE.kg = nextKg;
+        STATE.feed = nextFeed;
+        STATE.provenance = nextProv;
+        STATE.dataFingerprint = nextFp;
+
+        if (changed) {
+          // Update calmly without clobbering active typing focus
+          const activeTag = document.activeElement?.tagName;
+          const userIsTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+          if (!userIsTyping) {
+            renderAll();
+          } else {
+            renderRadarKpis();
+            renderFeed();
+          }
+        }
         const shortT = (STATE.feed?.meta?.generated_cst || '').replace(/^\d{4}-/, '').replace(' CST', '');
         updateSyncStatus(`已同步 · ${shortT || '最新'}`, 'ok');
       }
@@ -222,8 +421,7 @@
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = saved || (prefersDark ? 'dark' : 'light');
-    applyTheme(theme);
+    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
   }
 
   function applyTheme(theme) {
@@ -245,20 +443,33 @@
     });
     positionSegThumb('#reading-level-seg', '#reading-level-thumb');
 
-    if (animate) {
-      document.body.classList.remove('level-switching');
-      void document.body.offsetWidth;
-      document.body.classList.add('level-switching');
-      setTimeout(() => document.body.classList.remove('level-switching'), 260);
-    }
-
     if (STATE.kg) {
       renderRadar();
-      renderScienceStage();
+      // Preserve focus if user is filtering actives while toggling reading level
+      if (STATE.scienceSub === 'actives' && $('#active-cards-list')) {
+        renderActiveCardsOnly();
+      } else {
+        renderScienceStage();
+      }
       renderDossiersStage();
-      renderToolsStage();
-      // Refresh currently open sheet so depth toggle works live inside sheets too!
-      if (STATE.openSheetContext) reopenSheetInPlace();
+      updateRoutineReportInPlace();
+      if (STATE.toolsSub === 'inci') renderInciOutput();
+      if (STATE.toolsSub === 'delivery') updateQ4VerdictInPlace();
+      renderFeed();
+
+      // Update currently open sheet in-place WITHOUT resetting sheet scroll position!
+      if (STATE.openSheetContext && STATE.openSheetContext.type === 'entity') {
+        const savedScroll = $('#sheet-body')?.scrollTop || 0;
+        openEntitySheet(STATE.openSheetContext.ref, { replaceCurrent: true, preserveScroll: savedScroll });
+      }
+
+      if (animate) {
+        const activePanel = $(`.tab-panel[data-tab="${STATE.activeTab}"]`);
+        runMotion(activePanel, [
+          { opacity: 0.72, transform: 'translate3d(0, 3px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ], 190);
+      }
     }
   }
 
@@ -273,7 +484,7 @@
   }
 
   // =========================================================================
-  // 4. ONE-TAP REAL-TIME UPDATE (Dual-Track: Cloud JSON + Browser CORS APIs)
+  // 5. ONE-TAP REAL-TIME UPDATE (4-State Morph: Idle -> Spin -> Done / Error)
   // =========================================================================
   async function silentBrowserSync() {
     if (!window.DermaLiveAPI) return;
@@ -292,7 +503,7 @@
     if (btn && btn.classList.contains('spinning')) return;
 
     if (btn) {
-      btn.classList.remove('done');
+      btn.classList.remove('done', 'error');
       btn.classList.add('spinning');
     }
     updateSyncStatus('正在直连全球医学与监管库…', 'loading');
@@ -310,8 +521,13 @@
       if (provJson) STATE.provenance = provJson;
       if (liveRes && liveRes.ok) STATE.liveBrowserItems = liveRes.items;
 
+      const anySuccess = Boolean(feedJson || (liveRes && liveRes.ok));
       renderFeed();
       renderRadarKpis();
+
+      if (!anySuccess) {
+        throw new Error('All live endpoints unreachable');
+      }
 
       if (btn) {
         btn.classList.remove('spinning');
@@ -328,32 +544,44 @@
         showToast('已同步最新云端公开数据快照');
       }
     } catch (_) {
-      if (btn) btn.classList.remove('spinning');
-      updateSyncStatus('网络波动 · 已保留本地快照', 'offline');
+      if (btn) {
+        btn.classList.remove('spinning');
+        btn.classList.add('error');
+        setTimeout(() => btn.classList.remove('error'), 1600);
+      }
+      updateSyncStatus('离线保护 · 已保留本地快照', 'offline');
       showToast('当前网络受限，已无缝保留离线循证库');
     }
   }
 
   // =========================================================================
-  // 5. TAB SWITCHING WITH DIRECTIONAL MOTION & SCROLL MEMORY
+  // 6. TAB SWITCHING WITH INTERRUPTIBLE DIRECTIONAL MOTION & SCROLL MEMORY
   // =========================================================================
   function switchTab(nextTab) {
-    if (!TAB_ORDER.includes(nextTab) || nextTab === STATE.activeTab) return;
+    if (!TAB_ORDER.includes(nextTab)) return;
+
+    // Apple iOS convention: tapping already-active bottom tab scrolls smoothly back to top
+    if (nextTab === STATE.activeTab) {
+      if (window.scrollY > 20) {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+      }
+      return;
+    }
 
     const prevIdx = TAB_ORDER.indexOf(STATE.activeTab);
     const nextIdx = TAB_ORDER.indexOf(nextTab);
-    const goingRight = nextIdx > prevIdx;
+    const dirX = nextIdx > prevIdx ? 12 : -12;
 
-    // Remember current scroll position
     STATE.tabScroll[STATE.activeTab] = window.scrollY;
     STATE.activeTab = nextTab;
 
+    let targetPanel = null;
     $$('.tab-panel').forEach((panel) => {
       const isTarget = panel.dataset.tab === nextTab;
-      panel.classList.remove('enter-from-right', 'enter-from-left');
       if (isTarget) {
         panel.hidden = false;
-        panel.classList.add('active', goingRight ? 'enter-from-right' : 'enter-from-left');
+        panel.classList.add('active');
+        targetPanel = panel;
       } else {
         panel.hidden = true;
         panel.classList.remove('active');
@@ -367,15 +595,24 @@
       else btn.removeAttribute('aria-current');
     });
 
-    positionTabIndicator();
-    requestAnimationFrame(() => {
-      syncAllGlidingIndicators();
-      window.scrollTo({ top: STATE.tabScroll[nextTab] || 0, behavior: 'instant' });
-    });
+    // Glide bottom tab indicator + measure newly revealed sub-segmented thumb synchronously (instant=true so no 0px slide!)
+    positionTabIndicator(false);
+    if (nextTab === 'science') positionSegThumb('#science-sub-seg', '#science-sub-thumb', null, true);
+    if (nextTab === 'dossiers') positionSegThumb('#dossiers-sub-seg', '#dossiers-sub-thumb', null, true);
+    if (nextTab === 'tools') positionSegThumb('#tools-sub-seg', '#tools-sub-thumb', null, true);
+
+    window.scrollTo({ top: STATE.tabScroll[nextTab] || 0, behavior: 'instant' });
+
+    if (targetPanel) {
+      runMotion(targetPanel, [
+        { opacity: 0, transform: `translate3d(${dirX}px, 0, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ], 220);
+    }
   }
 
   // =========================================================================
-  // 6. RENDER ALL TABS
+  // 7. RENDER ALL TABS (With Stateful Accordions & Smooth Rolling KPIs)
   // =========================================================================
   function renderAll() {
     if (!STATE.kg) return;
@@ -389,21 +626,35 @@
   function renderRadarKpis() {
     const el = $('#radar-kpi-strip');
     if (!el || !STATE.kg) return;
-    const totalFeed = getMergedFeedItems().length;
-    el.innerHTML = `
-      <button type="button" class="kpi-tile" data-jump="science:actives">
-        <span class="kpi-num">${STATE.kg.actives.length}</span>
-        <span class="kpi-lbl">规范分子库</span>
-      </button>
-      <button type="button" class="kpi-tile" data-jump="dossiers:products">
-        <span class="kpi-num">${STATE.kg.dossiers.length}</span>
-        <span class="kpi-lbl">四卡标杆库</span>
-      </button>
-      <button type="button" class="kpi-tile" data-jump="feed:all">
-        <span class="kpi-num">${totalFeed}</span>
-        <span class="kpi-lbl">可查证文献</span>
-      </button>
-    `;
+
+    const nextActives = STATE.kg.actives.length;
+    const nextDossiers = STATE.kg.dossiers.length;
+    const nextFeed = getMergedFeedItems().length;
+
+    if (!STATE.kpiMounted || !$('#kpi-num-feed', el)) {
+      el.innerHTML = `
+        <button type="button" class="kpi-tile" data-jump="science:actives">
+          <span class="kpi-num" id="kpi-num-actives">${nextActives}</span>
+          <span class="kpi-lbl">规范分子库</span>
+        </button>
+        <button type="button" class="kpi-tile" data-jump="dossiers:products">
+          <span class="kpi-num" id="kpi-num-dossiers">${nextDossiers}</span>
+          <span class="kpi-lbl">四卡标杆库</span>
+        </button>
+        <button type="button" class="kpi-tile" data-jump="feed:all">
+          <span class="kpi-num" id="kpi-num-feed">${nextFeed}</span>
+          <span class="kpi-lbl">可查证文献</span>
+        </button>
+      `;
+      STATE.kpiValues = { actives: nextActives, dossiers: nextDossiers, feed: nextFeed };
+      STATE.kpiMounted = true;
+      return;
+    }
+
+    animateNumber($('#kpi-num-actives', el), STATE.kpiValues.actives, nextActives);
+    animateNumber($('#kpi-num-dossiers', el), STATE.kpiValues.dossiers, nextDossiers);
+    animateNumber($('#kpi-num-feed', el), STATE.kpiValues.feed, nextFeed);
+    STATE.kpiValues = { actives: nextActives, dossiers: nextDossiers, feed: nextFeed };
   }
 
   function renderRadar() {
@@ -418,45 +669,46 @@
         : '全站贯彻 <strong>Evidence Publisher</strong> 架构：以 GRADE 双轴证据确定性替代二元断言，以包装版本脊柱锁定 GTIN/区域/配料指纹，严守 2026《网络测评活动规范》与《商标法》第73条。';
     }
 
-    // 6 Frontier Radar Cards (Smooth Accordions so screen stays calm & scannable)
     const frList = $('#frontier-radar-list');
     if (frList) {
-      frList.innerHTML = kg.frontier_radar.map((item, idx) => `
-        <article class="acc-item${idx === 0 ? ' open' : ''}">
-          <button type="button" class="acc-trigger" aria-expanded="${idx === 0}">
-            <div>
-              <div class="card-top-row" style="margin-bottom:5px;">
-                <span class="badge ${gradeBadgeClass(item.grade)}">${esc(item.track)} · ${esc(gradeShortText(item.grade))}</span>
-                <span class="badge badge-neutral">${esc(item.maturity)}</span>
-              </div>
-              <h3 class="card-title" style="margin-bottom:2px;">${esc(item.name)}</h3>
-              <p class="muted-xs">${esc(item.horizon)}</p>
-            </div>
-            <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="acc-collapse">
-            <div class="acc-inner">
-              <div class="acc-body">
-                <p class="card-body dual-text">${esc(STATE.level === 'basic' ? item.basic : item.advanced)}</p>
-                <div class="pill-row">
-                  ${(item.key_signals || []).map((s) => `<span class="signal-tag">${esc(s)}</span>`).join('')}
+      frList.innerHTML = kg.frontier_radar.map((item) => {
+        const isOpen = STATE.openAccordions.has(item.id);
+        return `
+          <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(item.id)}">
+            <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+              <div>
+                <div class="card-top-row" style="margin-bottom:5px;">
+                  <span class="badge ${gradeBadgeClass(item.grade)}">${esc(item.track)} · ${esc(gradeShortText(item.grade))}</span>
+                  <span class="badge badge-neutral">${esc(item.maturity)}</span>
                 </div>
-                ${(item.linked_techs || []).length ? `
+                <h3 class="card-title" style="margin-bottom:2px;">${esc(item.name)}</h3>
+                <p class="muted-xs">${esc(item.horizon)}</p>
+              </div>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="acc-collapse">
+              <div class="acc-inner">
+                <div class="acc-body">
+                  <p class="card-body dual-text">${esc(STATE.level === 'basic' ? item.basic : item.advanced)}</p>
                   <div class="pill-row">
-                    ${item.linked_techs.map((tid) => {
-                      const t = kg.technologies.find((x) => x.id === tid);
-                      return t ? `<button type="button" class="entity-pill" data-open-entity="tech:${t.id}">技术解剖：${esc(t.name.split('（')[0])}</button>` : '';
-                    }).join('')}
-                  </div>` : ''}
-                ${renderCitations(item.citations)}
+                    ${(item.key_signals || []).map((s) => `<span class="signal-tag">${esc(s)}</span>`).join('')}
+                  </div>
+                  ${(item.linked_techs || []).length ? `
+                    <div class="pill-row">
+                      ${item.linked_techs.map((tid) => {
+                        const t = kg.technologies.find((x) => x.id === tid);
+                        return t ? `<button type="button" class="entity-pill" data-open-entity="tech:${t.id}">技术解剖：${esc(t.name.split('（')[0])}</button>` : '';
+                      }).join('')}
+                    </div>` : ''}
+                  ${renderCitations(item.citations)}
+                </div>
               </div>
             </div>
-          </div>
-        </article>
-      `).join('');
+          </article>
+        `;
+      }).join('');
     }
 
-    // Patent Cliff Timeline
     const patList = $('#patent-cliff-list');
     if (patList) {
       patList.innerHTML = kg.patents_and_history.patent_cliff_calendar.map((p) => `
@@ -480,7 +732,7 @@
   }
 
   // =========================================================================
-  // TAB 2: SCIENCE (Foundations / Pathways / Actives / Delivery Techs)
+  // TAB 2: SCIENCE (Foundations / Pathways / IME-Safe Actives / Delivery Techs)
   // =========================================================================
   function renderScienceStage() {
     const stage = $('#science-stage');
@@ -488,11 +740,12 @@
     if (!stage || !kg) return;
 
     if (STATE.scienceSub === 'foundations') {
-      stage.innerHTML = `<div class="card-stack">${kg.foundations.map((fd, idx) => {
+      stage.innerHTML = `<div class="card-stack">${kg.foundations.map((fd) => {
         const layer = fd[STATE.level];
+        const isOpen = STATE.openAccordions.has(fd.id);
         return `
-          <article class="acc-item${idx === 0 ? ' open' : ''}">
-            <button type="button" class="acc-trigger" aria-expanded="${idx === 0}">
+          <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(fd.id)}">
+            <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
               <div>
                 <div class="card-top-row" style="margin-bottom:5px;">
                   <span class="badge ${gradeBadgeClass(fd.grade)}">${esc(fd.grade_label)}</span>
@@ -539,10 +792,10 @@
         <div class="section-head" style="margin-top:8px;">
           <div>
             <h3 class="section-title">${esc(grp)}</h3>
-            <p class="section-sub">点击下方分子标签直接穿透查看对应活性成分专论与文献</p>
+            <p class="section-sub">点击分子标签直接穿透查看对应活性成分、代表产品配方与用法</p>
           </div>
         </div>
-        <div class="card-stack">
+        <div class="card-stack card-grid-wide">
           ${kg.pathways.filter((p) => p.group === grp).map((pw) => `
             <article class="card">
               <div class="card-top-row">
@@ -565,58 +818,54 @@
     }
 
     if (STATE.scienceSub === 'actives') {
-      const q = STATE.activeFilter.trim().toLowerCase();
-      const filtered = kg.actives.filter((a) => {
-        if (!q) return true;
-        const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product} ${p.formula_ratio}`).join(' ');
-        const usageText = a.usage_guide ? `${a.usage_guide.timing} ${a.usage_guide.pairing_do}` : '';
-        return `${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${prodsText} ${usageText}`.toLowerCase().includes(q);
-      });
-
+      // Mount persistent search bar + toggleable category chips ONCE so Chinese Pinyin IME composition is NEVER interrupted!
       stage.innerHTML = `
         <div class="search-card" style="margin-bottom:12px;">
-          <input type="search" class="text-input" id="active-filter-input" style="padding:9px 12px;" value="${esc(STATE.activeFilter)}" placeholder="搜分子、品牌或产品名（如：视黄醇、修丽可、宝拉珍选、晚间）">
+          <div class="search-field">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" class="unified-search-input" id="active-filter-input" value="${esc(STATE.activeFilter)}" placeholder="搜分子、品牌或产品名（如：视黄醇、修丽可、宝拉珍选、晚间）" autocomplete="off">
+            <button type="button" class="search-clear${STATE.activeFilter.trim() ? ' visible' : ''}" id="btn-clear-active-filter" aria-label="清空分子筛选" tabindex="-1">×</button>
+          </div>
+          <div class="quick-tags" id="active-cat-chips">
+            ${ACTIVE_CAT_FILTERS.map((cf) => `
+              <button type="button" class="qtag${STATE.activeCatChip === cf.id ? ' active' : ''}" data-act-cat="${cf.id}">${esc(cf.label)}</button>
+            `).join('')}
+          </div>
         </div>
-        <div class="card-stack">
-          ${filtered.map((a) => {
-            const reps = a.representative_products || [];
-            const brandPreview = reps.slice(0, 2).map((p) => {
-              const firstPart = p.brand.split('/')[0].trim();
-              const cnMatch = firstPart.match(/[\u4e00-\u9fa5A-Za-z0-9·]+$/);
-              const cnOnly = firstPart.match(/[\u4e00-\u9fa5]{2,}/);
-              return cnOnly ? cnOnly[0] : (cnMatch ? firstPart.split('（')[0].trim() : firstPart);
-            }).join(' · ');
-            const shortTiming = a.usage_guide ? a.usage_guide.timing.split('（')[0].split('，')[0] : '';
-            return `
-            <button type="button" class="card card-interactive" data-open-entity="active:${a.id}">
-              <div class="card-top-row">
-                <span class="badge ${gradeBadgeClass(a.grade)}">${esc(gradeShortText(a.grade))}</span>
-                <span class="muted-xs" style="margin:0;">${a.mw_da} Da · ${esc(a.cas)}</span>
-              </div>
-              <h3 class="card-title">${esc(a.cn_name)}</h3>
-              <p class="muted-xs" style="margin-bottom:6px;">INCI: ${esc(a.inci)} · ${esc(a.category)}</p>
-              <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
-              <div class="pill-row">
-                <span class="signal-tag">起效比例：${esc(a.typical_conc.split('（')[0])}</span>
-                ${shortTiming ? `<span class="signal-tag">${esc(shortTiming)}</span>` : ''}
-                ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 · 看配方与用法 ↗</span>` : ''}
-              </div>
-            </button>
-          `;
-          }).join('') || '<p class="muted-xs" style="text-align:center;padding:24px;">未匹配到对应活性分子或涉及品牌</p>'}
-        </div>
+        <div class="card-stack card-grid-wide" id="active-cards-list"></div>
       `;
 
+      renderActiveCardsOnly();
+
       const inp = $('#active-filter-input', stage);
+      const clr = $('#btn-clear-active-filter', stage);
       if (inp) {
         inp.addEventListener('input', (e) => {
           STATE.activeFilter = e.target.value;
-          const pos = e.target.selectionStart;
-          renderScienceStage();
-          const nextInp = $('#active-filter-input');
-          if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+          syncClearButton(inp, clr);
+          renderActiveCardsOnly();
         });
       }
+      if (clr) {
+        clr.addEventListener('click', () => {
+          STATE.activeFilter = '';
+          if (inp) { inp.value = ''; inp.focus(); }
+          syncClearButton(inp, clr);
+          renderActiveCardsOnly();
+        });
+      }
+      $$('[data-act-cat]', stage).forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const clicked = chip.dataset.actCat;
+          // Tap active category chip again -> retract back to 'all' ("按下去有回应，再按能收回")
+          STATE.activeCatChip = (STATE.activeCatChip === clicked && clicked !== 'all') ? 'all' : clicked;
+          $$('[data-act-cat]', stage).forEach((c) => c.classList.toggle('active', c.dataset.actCat === STATE.activeCatChip));
+          scrollChipIntoCenter(chip);
+          renderActiveCardsOnly();
+        });
+      });
       return;
     }
 
@@ -652,6 +901,64 @@
     }
   }
 
+  function renderActiveCardsOnly() {
+    const listEl = $('#active-cards-list');
+    const kg = STATE.kg;
+    if (!listEl || !kg) return;
+
+    const q = STATE.activeFilter.trim().toLowerCase();
+    const catRule = ACTIVE_CAT_FILTERS.find((c) => c.id === STATE.activeCatChip);
+
+    const filtered = kg.actives.filter((a) => {
+      if (catRule && catRule.match && !catRule.match.test(a.category)) return false;
+      if (!q) return true;
+      const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product} ${p.formula_ratio}`).join(' ');
+      const usageText = a.usage_guide ? `${a.usage_guide.timing} ${a.usage_guide.pairing_do}` : '';
+      return `${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${prodsText} ${usageText}`.toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="card" style="grid-column: 1 / -1; text-align:center;">
+          <p class="card-body">未在分子字典匹配到「${esc(STATE.activeFilter)}」</p>
+          <div class="btn-row" style="justify-content:center;">
+            <button type="button" class="btn-secondary" id="btn-reset-active-search" style="min-height:34px;font-size:0.78rem;">重置筛选条件</button>
+          </div>
+        </div>
+      `;
+      $('#btn-reset-active-search', listEl)?.addEventListener('click', () => {
+        STATE.activeFilter = '';
+        STATE.activeCatChip = 'all';
+        renderScienceStage();
+      });
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((a) => {
+      const reps = a.representative_products || [];
+      const brandPreview = reps.slice(0, 2).map((p) => shortBrandLabel(p.brand)).join(' · ');
+      const shortTiming = a.usage_guide ? a.usage_guide.timing.split('（')[0].split('，')[0] : '';
+      return `
+        <button type="button" class="card card-interactive" data-open-entity="active:${a.id}">
+          <div>
+            <div class="card-top-row">
+              <span class="badge ${gradeBadgeClass(a.grade)}">${esc(gradeShortText(a.grade))}</span>
+              <span class="muted-xs" style="margin:0;">${a.mw_da} Da · ${esc(a.cas)}</span>
+            </div>
+            <h3 class="card-title">${highlightMatch(a.cn_name, STATE.activeFilter)}</h3>
+            <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(a.inci, STATE.activeFilter)} · ${esc(a.category)}</p>
+            <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
+          </div>
+          <div class="pill-row">
+            <span class="signal-tag">起效比例：${esc(a.typical_conc.split('（')[0])}</span>
+            ${shortTiming ? `<span class="signal-tag">${esc(shortTiming)}</span>` : ''}
+            ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 · 配方与用法 ↗</span>` : ''}
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
   // =========================================================================
   // TAB 3: DOSSIERS (4-Card Products / History Museum / NMPA 26 Tiers)
   // =========================================================================
@@ -661,27 +968,36 @@
     if (!stage || !kg) return;
 
     if (STATE.dossiersSub === 'products') {
+      const isAdv = STATE.level === 'advanced';
       stage.innerHTML = `
         <div class="principle-banner" style="margin-bottom:12px;">
           <div class="principle-head">
             <span class="badge badge-reg">四卡分离 · 杜绝误导性总分</span>
           </div>
-          <p class="principle-copy">每款标杆档案均锁定「物理包装版本脊柱」，将<strong>合规配料分界线</strong>、<strong>配方工艺</strong>、<strong>法定功效与场景风险</strong>、<strong>客观流变基线与个人手账</strong>物理隔离。</p>
+          <p class="principle-copy dual-text">${isAdv
+            ? '遵循 HonourFood 证据出版商模型：每款档案锁定「区域市场 + 法定备案架构 + 配料指纹 SHA」，物理隔离客观证据定级与本机流变体验。'
+            : '拒绝用一个虚假总分评判护肤品好坏：每款档案拆分为<strong>配料分界线</strong>、<strong>配方工艺</strong>、<strong>法定功效与避坑</strong>、<strong>质地滑块与个人手账</strong>四张明白卡。'
+          }</p>
         </div>
-        <div class="card-stack">
+        <div class="card-stack card-grid-wide">
           ${kg.dossiers.map((d) => {
             const hasLocalNote = Boolean(STATE.sensoryJournal[d.id]);
             return `
               <button type="button" class="card card-interactive" data-open-entity="dossier:${d.id}">
-                <div class="card-top-row">
-                  <span class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)}">临床证据 ${esc(gradeShortText(d.evidence_risk.clinical_grade))}</span>
-                  <span class="badge badge-neutral">${esc(d.category)}</span>
+                <div>
+                  <div class="card-top-row">
+                    <span class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)}">临床证据 ${esc(gradeShortText(d.evidence_risk.clinical_grade))}</span>
+                    <span class="badge badge-neutral">${esc(d.category)}</span>
+                  </div>
+                  <h3 class="card-title">${esc(d.brand)} · ${esc(d.name)}</h3>
+                  <p class="muted-xs" style="margin-bottom:8px;">${isAdv
+                    ? `脊柱指纹：${esc(d.spine.fingerprint)} · ${esc(d.spine.market)}`
+                    : `适用定位：${esc(d.engineering.target_pathways.slice(0, 2).join(' / '))}`
+                  }</p>
+                  <p class="card-body dual-text">${esc(isAdv ? d.engineering.solvent_emulsion : d.rheology_baseline.note)}</p>
                 </div>
-                <h3 class="card-title">${esc(d.brand)} · ${esc(d.name)}</h3>
-                <p class="muted-xs" style="margin-bottom:8px;">版本脊柱：${esc(d.spine.market)} · ${esc(d.dossier_version)}</p>
-                <p class="card-body">${esc(d.engineering.solvent_emulsion)}</p>
                 <div class="pill-row">
-                  <span class="signal-tag">黏度层级 L${d.engineering.viscosity_level} · ${esc(d.engineering.viscosity_label.split('（')[0])}</span>
+                  <span class="signal-tag">黏度 L${d.engineering.viscosity_level} · ${esc(d.engineering.viscosity_label.split('（')[0])}</span>
                   ${d.diff_comparison ? '<span class="signal-tag">含跨代/跨国 Diff</span>' : ''}
                   ${hasLocalNote ? '<span class="badge badge-a">已记个人肤感手账</span>' : ''}
                 </div>
@@ -783,39 +1099,55 @@
   }
 
   // =========================================================================
-  // TAB 4: FOUR INTERACTIVE SCIENCE TOOLS
+  // TAB 4: FOUR INTERACTIVE SCIENCE TOOLS (Auto-Judge, In-Place 60fps Motion)
   // =========================================================================
   function renderToolsStage() {
     const stage = $('#tools-stage');
     const kg = STATE.kg;
     if (!stage || !kg) return;
 
-    // TOOL 1: 6-Rule INCI Parser + Open Beauty Facts + Fail-Closed Guard
+    // TOOL 1: Zero-Click Auto-Parsing 6-Rule INCI Engine + Fail-Closed + Token Inspector
     if (STATE.toolsSub === 'inci') {
       const samples = window.DermaINCI ? window.DermaINCI.SAMPLE_FORMULAS : [];
+      const hasClipboard = Boolean(navigator.clipboard && navigator.clipboard.readText);
+      const hasText = STATE.inciInput.trim().length > 0;
+
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
           <div class="card-top-row">
             <h3 class="card-title-sm">6 规则 INCI 语法解析与浓度分界透视器</h3>
-            <span class="badge badge-reg">Fail-Closed 防呆</span>
+            <span class="badge badge-reg">粘贴即自动解析</span>
           </div>
           <p class="muted-xs" style="margin-bottom:10px;">
-            iPhone 技巧：长按输入框 → 点「扫描文本 (Live Text)」直接对准瓶身配料表录入；或先在下方检索全球公开美妆库自动填入。
+            iPhone 技巧：长按下方配料框 → 点「扫描文本 (Live Text)」对准瓶身即刻自动出报告；也可先检索全球公开美妆库一键载入。
           </p>
 
           <form class="live-search-form" id="obf-search-form" style="margin-top:0;margin-bottom:10px;">
-            <input type="search" id="obf-query-input" placeholder="查全球公开美妆库：输品牌品名或条码（如 CeraVe / 3337875597388）" autocomplete="off">
+            <div class="search-field" style="flex:1;">
+              <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="search" class="unified-search-input" id="obf-query-input" value="${esc(STATE.obfResults?.query || '')}" placeholder="查全球公开库：品牌品名或条码（如 CeraVe）" autocomplete="off">
+              <button type="button" class="search-clear${STATE.obfResults?.query ? ' visible' : ''}" id="btn-clear-obf" aria-label="清空公开库搜索" tabindex="-1">×</button>
+            </div>
             <button type="submit" class="btn-secondary" id="btn-obf-search">查公开库</button>
           </form>
-          <div id="obf-results-box"></div>
 
-          <textarea class="inci-textarea" id="inci-textarea" placeholder="粘贴完整中文或英文 INCI 配料表（支持中国“其他微量成分”0.1%线、欧盟 [nano] 与 (and) 复配语法）…">${esc(STATE.inciInput)}</textarea>
-          <div class="quick-tags" style="margin-top:8px;">
-            ${samples.map((s) => `<button type="button" class="qtag" data-inci-sample="${s.id}">${esc(s.label)}</button>`).join('')}
+          <div class="collapsible-panel${STATE.obfResults ? ' open' : ''}" id="obf-results-collapse" aria-hidden="${!STATE.obfResults}">
+            <div class="collapsible-inner">
+              <div id="obf-results-box"></div>
+            </div>
           </div>
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btn-run-inci">开始专业解析</button>
-            <button type="button" class="btn-secondary" id="btn-clear-inci">清空</button>
+
+          <textarea class="inci-textarea" id="inci-textarea" placeholder="粘贴或输入中文/英文配料表，系统自动完成分词、0.1%/1% 浓度分界、30+ 精油致敏原与 Fail-Closed 熔断核验…">${esc(STATE.inciInput)}</textarea>
+
+          <div class="quick-tags" style="margin-top:8px;" aria-label="示范配方（再点一次可收回）">
+            ${samples.map((s) => `<button type="button" class="qtag${STATE.activeSampleId === s.id ? ' active' : ''}" data-inci-sample="${s.id}">${esc(s.label)}</button>`).join('')}
+          </div>
+
+          <div class="btn-row" id="inci-action-row" ${(!hasText && !hasClipboard) ? 'hidden' : ''}>
+            ${hasClipboard ? `<button type="button" class="btn-secondary" id="btn-paste-inci" ${hasText ? 'hidden' : ''} style="min-height:36px;font-size:0.8rem;">粘贴剪贴板配料</button>` : ''}
+            <button type="button" class="btn-danger-ghost" id="btn-clear-inci" ${!hasText ? 'hidden' : ''} style="min-height:36px;font-size:0.8rem;">清空配料表</button>
           </div>
         </div>
         <div id="inci-output-wrap"></div>
@@ -827,19 +1159,26 @@
       return;
     }
 
-    // TOOL 2: Cross-Bottle Biochemical Conflict & Viscosity Scheduler
+    // TOOL 2: Cross-Bottle Biochemical Conflict & Viscosity Scheduler (In-Place 60fps Toggle)
     if (STATE.toolsSub === 'routine') {
       const catalog = window.DermaRoutine.ROUTINE_CATALOG;
-      const report = window.DermaRoutine.evaluateRoutine(STATE.selectedRoutine, kg.compatibility_rules);
 
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
           <div class="card-top-row">
             <h3 class="card-title-sm">勾选你正在使用的护肤品类型</h3>
-            <button type="button" class="btn-secondary" id="btn-clear-routine" style="min-height:30px;padding:0 10px;font-size:0.75rem;">重置选择</button>
+            <button type="button" class="btn-danger-ghost" id="btn-clear-routine" ${STATE.selectedRoutine.length === 0 ? 'hidden' : ''} style="min-height:30px;padding:0 10px;font-size:0.75rem;">清空已选</button>
           </div>
-          <p class="muted-xs">系统自动排查低 pH 失活、屏障过载冲突，并按流变黏度从薄到厚自动编排早晚与隔夜流程。</p>
-          <div class="routine-grid">
+          <p class="muted-xs">系统自动排查低 pH 失活与屏障过载，并按流变黏度从薄到厚自动编排早晚及隔夜流程。</p>
+
+          <div class="quick-tags" id="routine-presets-bar" aria-label="常见护肤组合一键套用">
+            ${ROUTINE_PRESETS.map((pr) => {
+              const isMatch = isSameSet(STATE.selectedRoutine, pr.items);
+              return `<button type="button" class="qtag${isMatch ? ' active' : ''}" data-rt-preset="${pr.id}">${esc(pr.label)}</button>`;
+            }).join('')}
+          </div>
+
+          <div class="routine-grid" id="routine-catalog-grid">
             ${catalog.map((item) => {
               const sel = STATE.selectedRoutine.includes(item.id);
               return `
@@ -848,99 +1187,18 @@
                     <div style="font-size:0.84rem;font-weight:600;">${esc(item.name)}</div>
                     <div class="muted-xs">L${item.viscosity} · ${esc(item.viscLabel)}</div>
                   </div>
-                  <span class="routine-check">${sel ? '✓' : ''}</span>
+                  <span class="routine-check">${CHECK_SVG}</span>
                 </button>
               `;
             }).join('')}
           </div>
         </div>
 
-        ${report.selectedCount === 0 ? `
-          <div class="card"><p class="card-body" style="text-align:center;">请至少勾选 2 项常用护肤品，系统将即时为您完成生化配伍核验与黏度排程。</p></div>
-        ` : `
-          <div class="card" style="margin-bottom:12px;">
-            <div class="card-top-row">
-              <span class="badge ${report.statusLevel === 'conflict' ? 'badge-warn' : report.statusLevel === 'caution' ? 'badge-c' : 'badge-reg'}">系统智能研判</span>
-              <span class="muted-xs" style="margin:0;">已选 ${report.selectedCount} 瓶</span>
-            </div>
-            <h3 class="card-title">${esc(report.statusTitle)}</h3>
-
-            ${report.conflicts.map((c) => `
-              <div class="warn-box">
-                <strong>生化冲突 · ${esc(c.pair_labels.join(' × '))}：</strong>${esc(c.verdict)}<br>
-                <span class="dual-text">${esc(STATE.level === 'basic' ? c.reason_basic : c.reason_advanced)}</span>
-              </div>
-            `).join('')}
-
-            ${report.cautions.map((c) => `
-              <div class="takeaway-box" style="background:var(--grade-c-bg);color:var(--grade-c-ink);">
-                <strong>屏障叠加警示 · ${esc(c.pair_labels.join(' × '))}：</strong>${esc(c.verdict)}<br>
-                <span class="dual-text">${esc(STATE.level === 'basic' ? c.reason_basic : c.reason_advanced)}</span>
-              </div>
-            `).join('')}
-
-            ${report.mythBusters.map((m) => `
-              <div class="takeaway-box" style="background:var(--grade-reg-bg);color:var(--grade-reg-ink);">
-                <strong>科学辟谣 · ${esc(m.pair_labels.join(' × '))}：</strong>${esc(m.verdict)}<br>
-                <span class="dual-text">${esc(STATE.level === 'basic' ? m.reason_basic : m.reason_advanced)}</span>
-              </div>
-            `).join('')}
-
-            ${report.synergies.map((s) => `
-              <div class="takeaway-box">
-                <strong>协同增效 · ${esc(s.pair_labels.join(' + '))}：</strong>${esc(s.verdict)}<br>
-                <span class="dual-text">${esc(STATE.level === 'basic' ? s.reason_basic : s.reason_advanced)}</span>
-              </div>
-            `).join('')}
-
-            ${report.needsUvReminder ? `
-              <div class="warn-box"><strong>光防护缺口提醒：</strong>您的流程包含维 A 或果酸，强烈建议勾选并落实日间广谱防晒。</div>
-            ` : ''}
-          </div>
-
-          <div class="card-stack">
-            ${renderScheduleCard('AM · 早间防护排程（按黏度由薄至厚）', report.schedules.am, 'badge-b')}
-            ${renderScheduleCard(
-              report.schedules.useAlternatingPm ? 'PM · 晚间 A 夜（主力抗老/维 A 排程）' : 'PM · 晚间修护抗老排程（按黏度由薄至厚）',
-              report.schedules.pmA,
-              'badge-a'
-            )}
-            ${report.schedules.useAlternatingPm
-              ? renderScheduleCard('PM · 晚间 B 夜（隔夜交替 · 酸类或蓝铜分流）', report.schedules.pmB, 'badge-c')
-              : ''}
-          </div>
-        `}
+        <div id="routine-results-zone"></div>
       `;
 
-      $$('.routine-toggle', stage).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.rtId;
-          const idx = STATE.selectedRoutine.indexOf(id);
-          if (idx >= 0) STATE.selectedRoutine.splice(idx, 1);
-          else STATE.selectedRoutine.push(id);
-          saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
-          renderToolsStage();
-        });
-      });
-
-      const clearBtn = $('#btn-clear-routine', stage);
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          const prev = STATE.selectedRoutine.slice();
-          if (!prev.length) return;
-          STATE.selectedRoutine = [];
-          saveJson(STORAGE_KEYS.routine, []);
-          renderToolsStage();
-          showToast('已清空护肤流程选择', {
-            actionLabel: '撤销',
-            onAction: () => {
-              STATE.selectedRoutine = prev;
-              saveJson(STORAGE_KEYS.routine, prev);
-              renderToolsStage();
-            },
-          });
-        });
-      }
+      updateRoutineReportInPlace(false);
+      bindRoutineToolEvents(stage);
       return;
     }
 
@@ -948,7 +1206,6 @@
     if (STATE.toolsSub === 'diff') {
       const diffDossiers = kg.dossiers.filter((d) => d.diff_comparison);
       const current = diffDossiers.find((d) => d.id === STATE.selectedDiffId) || diffDossiers[0];
-      const diff = current.diff_comparison;
 
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
@@ -957,51 +1214,31 @@
             <span class="badge badge-reg">合规同口径</span>
           </div>
           <p class="muted-xs" style="margin-bottom:10px;">严守 2026《网络测评活动规范》：仅基于公开备案配料表与专利法规参数做同口径事实对照，不作主观拉踩打分。</p>
-          <div class="filter-bar" style="margin-bottom:0;">
+          <div class="filter-bar" id="diff-chip-bar" style="margin-bottom:0;">
             ${diffDossiers.map((d) => `
-              <button type="button" class="chip${d.id === current.id ? ' active' : ''}" data-diff-id="${d.id}">${esc(d.brand.split(' ')[0])} · ${esc(d.name.split('（')[0])}</button>
+              <button type="button" class="chip${d.id === current.id ? ' active' : ''}" data-diff-id="${d.id}">${esc(shortBrandLabel(d.brand))} · ${esc(d.name.split('（')[0])}</button>
             `).join('')}
           </div>
         </div>
-
-        <div class="card">
-          <h4 class="card-title">${esc(diff.compare_title)}</h4>
-          <div style="overflow-x:auto;">
-            <table class="diff-table">
-              <thead>
-                <tr>
-                  <th style="width:24%;">核查维度</th>
-                  <th style="width:38%;">${esc(diff.left_label)}</th>
-                  <th style="width:38%;">${esc(diff.right_label)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${diff.rows.map((r) => `
-                  <tr class="diff-row-${esc(r.status)}">
-                    <td><strong>${esc(r.dim)}</strong></td>
-                    <td>${esc(r.left)}</td>
-                    <td>${esc(r.right)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-secondary" data-open-entity="dossier:${current.id}">查看完整四卡循证档案 ↗</button>
-          </div>
-        </div>
+        <div id="diff-detail-card"></div>
       `;
+
+      renderDiffDetailCard(current, false);
 
       $$('[data-diff-id]', stage).forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (STATE.selectedDiffId === btn.dataset.diffId) return;
           STATE.selectedDiffId = btn.dataset.diffId;
-          renderToolsStage();
+          $$('[data-diff-id]', stage).forEach((b) => b.classList.toggle('active', b === btn));
+          scrollChipIntoCenter(btn);
+          const nextDossier = diffDossiers.find((d) => d.id === STATE.selectedDiffId) || diffDossiers[0];
+          renderDiffDetailCard(nextDossier, true);
         });
       });
       return;
     }
 
-    // TOOL 4: 4-Question Nano/Microcapsule Delivery Verification Bench
+    // TOOL 4: 4-Question Nano/Microcapsule Delivery Verification Bench (In-Place 60fps Bar & Check)
     if (STATE.toolsSub === 'delivery') {
       const qs = [
         { key: 'q1', title: '第一问 · 粒径实测与分散度（DLS & PDI）', desc: '品牌或原料报告是否公布动态光散射（DLS）实测的流体力学直径（nm）与多分散系数（PDI < 0.3）？只喊“纳米微囊”无数值不算测量。' },
@@ -1009,33 +1246,28 @@
         { key: 'q3', title: '第三问 · 货架加速热稳定性验证', desc: '在指定温度周期（如 40–45°C 加速测试或 4 个月留样）内，载体粒径是否未发生明显漂移絮凝，且核心活性物保留率公开可查？' },
         { key: 'q4', title: '第四问 · 成品透皮沉积实测证据', desc: '终端成品是否提供胶带剥离（Tape Stripping）、Franz 扩散池或共聚焦拉曼光谱（Confocal Raman）等真实透皮/滞留对比数据？' },
       ];
-      const score = Object.values(STATE.q4Checks).filter(Boolean).length;
-      const verdict = score === 4
-        ? { badge: 'badge-a', label: '证据链完整 · 工程级可信递送', msg: '四项核心物化与透皮实证齐备，属于具备扎实递送工程门槛的配方宣称。' }
-        : score >= 2
-          ? { badge: 'badge-c', label: '部分证据支撑 · 仍需追问成品实测', msg: '具备一定载体表征信息，但缺失货架稳定性或成品透皮沉积数据时，需理性看待“直达肌底”类宣传。' }
-          : { badge: 'badge-warn', label: '疑似营销概念包装 · 缺乏测量锚点', msg: '目前核查到的客观测量证据不足 2 项。“纳米/微囊/超渗透”缺乏 DLS 与透皮实测时，极易流于概念添加。' };
 
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
           <div class="card-top-row">
             <h3 class="card-title-sm">纳米 / 微囊 / 促渗宣称「四问检验标尺」</h3>
-            <span class="badge ${verdict.badge}">${score} / 4 达标</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge" id="q4-score-badge">0 / 4 达标</span>
+              <button type="button" class="btn-secondary" id="btn-reset-q4" hidden style="min-height:26px;padding:0 9px;font-size:0.72rem;">重置</button>
+            </div>
           </div>
-          <p class="muted-xs" style="margin-bottom:10px;">遇到宣称“纳米微囊直达肌底、促渗 10 倍”的产品，逐项勾选品牌实际披露的证据，系统即时判定证据完整度。</p>
+          <p class="muted-xs" style="margin-bottom:10px;">遇到宣称“纳米微囊直达肌底、促渗 10 倍”的产品，逐项勾选品牌实际披露的客观证据，系统即时研判。</p>
 
           <div class="spectrum-track" style="height:9px;margin-bottom:10px;">
-            <div class="spectrum-fill" style="transform:scaleX(${Math.max(0.04, score / 4)});"></div>
+            <div class="spectrum-fill" id="q4-progress-fill" style="transform:scaleX(0.04);"></div>
           </div>
-          <div class="takeaway-box" style="margin-top:0;margin-bottom:12px;">
-            <strong>${esc(verdict.label)}：</strong>${esc(verdict.msg)}
-          </div>
+          <div class="takeaway-box" id="q4-verdict-box" style="margin-top:0;margin-bottom:12px;"></div>
 
           ${qs.map((q) => {
             const on = STATE.q4Checks[q.key];
             return `
               <button type="button" class="q4-item${on ? ' checked' : ''}" data-q4="${q.key}" aria-pressed="${on}">
-                <span class="routine-check" style="margin-top:2px;">${on ? '✓' : ''}</span>
+                <span class="routine-check" style="margin-top:2px;">${CHECK_SVG}</span>
                 <div>
                   <div style="font-size:0.86rem;font-weight:700;margin-bottom:2px;">${esc(q.title)}</div>
                   <div class="muted-xs" style="line-height:1.5;">${esc(q.desc)}</div>
@@ -1046,13 +1278,265 @@
         </div>
       `;
 
+      updateQ4VerdictInPlace();
+
       $$('[data-q4]', stage).forEach((btn) => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.q4;
-          STATE.q4Checks[k] = !STATE.q4Checks[k];
-          renderToolsStage();
+          const next = !STATE.q4Checks[k];
+          STATE.q4Checks[k] = next;
+          btn.classList.toggle('checked', next);
+          btn.setAttribute('aria-pressed', String(next));
+          updateQ4VerdictInPlace();
         });
       });
+
+      $('#btn-reset-q4', stage)?.addEventListener('click', () => {
+        const prev = { ...STATE.q4Checks };
+        STATE.q4Checks = { q1: false, q2: false, q3: false, q4: false };
+        $$('[data-q4]', stage).forEach((btn) => {
+          btn.classList.remove('checked');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        updateQ4VerdictInPlace();
+        showToast('已重置四问核验勾选', {
+          actionLabel: '撤销',
+          onAction: () => {
+            STATE.q4Checks = prev;
+            if (STATE.toolsSub === 'delivery') renderToolsStage();
+          },
+        });
+      });
+    }
+  }
+
+  function isSameSet(a, b) {
+    if (a.length !== b.length) return false;
+    const s = new Set(a);
+    return b.every((x) => s.has(x));
+  }
+
+  function updateQ4VerdictInPlace() {
+    const badgeEl = $('#q4-score-badge');
+    const fillEl = $('#q4-progress-fill');
+    const boxEl = $('#q4-verdict-box');
+    const resetBtn = $('#btn-reset-q4');
+    if (!badgeEl || !fillEl || !boxEl) return;
+
+    const score = Object.values(STATE.q4Checks).filter(Boolean).length;
+    const verdict = score === 4
+      ? { badge: 'badge-a', label: '证据链完整 · 工程级可信递送', msg: '四项核心物化与透皮实证齐备，属于具备扎实递送工程门槛的配方宣称。' }
+      : score >= 2
+        ? { badge: 'badge-c', label: '部分证据支撑 · 仍需追问成品实测', msg: '具备一定载体表征信息，但缺失货架稳定性或成品透皮沉积数据时，需理性看待“直达肌底”类宣传。' }
+        : score === 1
+          ? { badge: 'badge-warn', label: '单一维度披露 · 证据缺口较大', msg: '仅披露 1 项基础信息，尚不足以证明活性物在货架期内保持包封并有效透皮沉积。' }
+          : { badge: 'badge-neutral', label: '待勾选核查 · 点击下方四项标尺逐一比对', msg: '遇到“纳米/微囊/超渗透”宣称时，看品牌详情页是否给出下方四类实测数据。' };
+
+    badgeEl.className = `badge ${verdict.badge}`;
+    badgeEl.textContent = `${score} / 4 达标`;
+    fillEl.style.transform = `scaleX(${Math.max(0.03, score / 4)})`;
+    boxEl.innerHTML = `<strong>${esc(verdict.label)}：</strong>${esc(verdict.msg)}`;
+    if (resetBtn) resetBtn.hidden = score === 0;
+  }
+
+  function renderDiffDetailCard(current, animate = false) {
+    const box = $('#diff-detail-card');
+    if (!box || !current || !current.diff_comparison) return;
+    const diff = current.diff_comparison;
+    box.innerHTML = `
+      <div class="card">
+        <h4 class="card-title">${esc(diff.compare_title)}</h4>
+        <div style="overflow-x:auto;">
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th style="width:24%;">核查维度</th>
+                <th style="width:38%;">${esc(diff.left_label)}</th>
+                <th style="width:38%;">${esc(diff.right_label)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${diff.rows.map((r) => `
+                <tr class="diff-row-${esc(r.status)}">
+                  <td><strong>${esc(r.dim)}</strong></td>
+                  <td>${esc(r.left)}</td>
+                  <td>${esc(r.right)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" data-open-entity="dossier:${current.id}">查看完整四卡循证档案 ↗</button>
+        </div>
+      </div>
+    `;
+    if (animate) {
+      runMotion(box, [
+        { opacity: 0.5, transform: 'translate3d(0, 5px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ], 200);
+    }
+  }
+
+  function bindRoutineToolEvents(stage) {
+    const syncCatalogUI = () => {
+      $$('.routine-toggle', stage).forEach((b) => {
+        const on = STATE.selectedRoutine.includes(b.dataset.rtId);
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      $$('[data-rt-preset]', stage).forEach((pBtn) => {
+        const pr = ROUTINE_PRESETS.find((x) => x.id === pBtn.dataset.rtPreset);
+        pBtn.classList.toggle('active', Boolean(pr && isSameSet(STATE.selectedRoutine, pr.items)));
+      });
+      const clr = $('#btn-clear-routine', stage);
+      if (clr) clr.hidden = STATE.selectedRoutine.length === 0;
+    };
+
+    $$('.routine-toggle', stage).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.rtId;
+        const idx = STATE.selectedRoutine.indexOf(id);
+        if (idx >= 0) STATE.selectedRoutine.splice(idx, 1);
+        else STATE.selectedRoutine.push(id);
+        saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+        syncCatalogUI();
+        updateRoutineReportInPlace(true);
+      });
+    });
+
+    $$('[data-rt-preset]', stage).forEach((pBtn) => {
+      pBtn.addEventListener('click', () => {
+        const pr = ROUTINE_PRESETS.find((x) => x.id === pBtn.dataset.rtPreset);
+        if (!pr) return;
+        const prev = STATE.selectedRoutine.slice();
+        // Tap active preset again -> retract/clear ("按下去有回应，再按能收回")
+        if (isSameSet(STATE.selectedRoutine, pr.items)) {
+          STATE.selectedRoutine = [];
+        } else {
+          STATE.selectedRoutine = pr.items.slice();
+        }
+        saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+        scrollChipIntoCenter(pBtn);
+        syncCatalogUI();
+        updateRoutineReportInPlace(true);
+        if (STATE.selectedRoutine.length === 0 && prev.length > 0) {
+          showToast(`已收回「${pr.label}」`, {
+            actionLabel: '恢复',
+            onAction: () => {
+              STATE.selectedRoutine = prev;
+              saveJson(STORAGE_KEYS.routine, prev);
+              if (STATE.toolsSub === 'routine') { syncCatalogUI(); updateRoutineReportInPlace(true); }
+            },
+          });
+        }
+      });
+    });
+
+    $('#btn-clear-routine', stage)?.addEventListener('click', () => {
+      const prev = STATE.selectedRoutine.slice();
+      if (!prev.length) return;
+      STATE.selectedRoutine = [];
+      saveJson(STORAGE_KEYS.routine, []);
+      syncCatalogUI();
+      updateRoutineReportInPlace(true);
+      showToast('已清空护肤流程选择', {
+        actionLabel: '撤销',
+        onAction: () => {
+          STATE.selectedRoutine = prev;
+          saveJson(STORAGE_KEYS.routine, prev);
+          if (STATE.toolsSub === 'routine') { syncCatalogUI(); updateRoutineReportInPlace(true); }
+        },
+      });
+    });
+  }
+
+  function updateRoutineReportInPlace(animate = false) {
+    const zone = $('#routine-results-zone');
+    if (!zone || !STATE.kg || !window.DermaRoutine) return;
+
+    const report = window.DermaRoutine.evaluateRoutine(STATE.selectedRoutine, STATE.kg.compatibility_rules);
+    if (report.selectedCount === 0) {
+      zone.innerHTML = `
+        <div class="card">
+          <p class="card-body" style="text-align:center;">请勾选上方在用护肤品（或轻点一键预设组合），系统即时输出配伍诊断与早晚黏度排程。</p>
+        </div>
+      `;
+    } else {
+      zone.innerHTML = `
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-top-row">
+            <span class="badge ${report.statusLevel === 'conflict' ? 'badge-warn' : report.statusLevel === 'caution' ? 'badge-c' : 'badge-reg'}">系统智能研判</span>
+            <span class="muted-xs" style="margin:0;">已选 ${report.selectedCount} 瓶</span>
+          </div>
+          <h3 class="card-title">${esc(report.statusTitle)}</h3>
+
+          ${report.conflicts.map((c) => `
+            <div class="warn-box">
+              <strong>生化冲突 · ${esc(c.pair_labels.join(' × '))}：</strong>${esc(c.verdict)}<br>
+              <span class="dual-text">${esc(STATE.level === 'basic' ? c.reason_basic : c.reason_advanced)}</span>
+            </div>
+          `).join('')}
+
+          ${report.cautions.map((c) => `
+            <div class="takeaway-box" style="background:var(--grade-c-bg);color:var(--grade-c-ink);">
+              <strong>屏障叠加警示 · ${esc(c.pair_labels.join(' × '))}：</strong>${esc(c.verdict)}<br>
+              <span class="dual-text">${esc(STATE.level === 'basic' ? c.reason_basic : c.reason_advanced)}</span>
+            </div>
+          `).join('')}
+
+          ${report.mythBusters.map((m) => `
+            <div class="takeaway-box" style="background:var(--grade-reg-bg);color:var(--grade-reg-ink);">
+              <strong>科学辟谣 · ${esc(m.pair_labels.join(' × '))}：</strong>${esc(m.verdict)}<br>
+              <span class="dual-text">${esc(STATE.level === 'basic' ? m.reason_basic : m.reason_advanced)}</span>
+            </div>
+          `).join('')}
+
+          ${report.synergies.map((s) => `
+            <div class="takeaway-box">
+              <strong>协同增效 · ${esc(s.pair_labels.join(' + '))}：</strong>${esc(s.verdict)}<br>
+              <span class="dual-text">${esc(STATE.level === 'basic' ? s.reason_basic : s.reason_advanced)}</span>
+            </div>
+          `).join('')}
+
+          ${report.needsUvReminder ? `
+            <div class="warn-box">
+              <strong>光防护缺口提醒：</strong>流程含维 A 或果酸，建议日间补齐广谱防晒。
+              <button type="button" class="entity-pill" id="btn-auto-add-uv" style="margin-top:6px;">一键补齐日间广谱防晒</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card-stack">
+          ${renderScheduleCard('AM · 早间防护排程（按黏度由薄至厚）', report.schedules.am, 'badge-b')}
+          ${renderScheduleCard(
+            report.schedules.useAlternatingPm ? 'PM · 晚间 A 夜（主力抗老/维 A 排程）' : 'PM · 晚间修护抗老排程（按黏度由薄至厚）',
+            report.schedules.pmA,
+            'badge-a'
+          )}
+          ${report.schedules.useAlternatingPm
+            ? renderScheduleCard('PM · 晚间 B 夜（隔夜交替 · 酸类或蓝铜分流）', report.schedules.pmB, 'badge-c')
+            : ''}
+        </div>
+      `;
+
+      // "能替人做的，就直接做": 1-tap auto-add UV protection right from the reminder
+      $('#btn-auto-add-uv', zone)?.addEventListener('click', () => {
+        if (!STATE.selectedRoutine.includes('rt-uv')) {
+          STATE.selectedRoutine.push('rt-uv');
+          saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+          renderToolsStage();
+          showToast('已为您自动补齐日间广谱防晒');
+        }
+      });
+    }
+
+    if (animate) {
+      runMotion(zone, [
+        { opacity: 0.65, transform: 'translate3d(0, 4px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ], 180);
     }
   }
 
@@ -1079,47 +1563,144 @@
     `;
   }
 
+  // =========================================================================
+  // INCI AUTO-PARSE, CLIPBOARD, SAMPLE TOGGLE, UNDO CLEAR & TOKEN INSPECTOR
+  // =========================================================================
+  function autoResizeTextarea(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = `${Math.min(230, Math.max(98, ta.scrollHeight))}px`;
+  }
+
   function bindInciToolEvents(stage) {
     const ta = $('#inci-textarea', stage);
+    const clrBtn = $('#btn-clear-inci', stage);
+    const pasteBtn = $('#btn-paste-inci', stage);
+    const actionRow = $('#inci-action-row', stage);
+    let debounceTimer = null;
+
+    const syncInciControls = () => {
+      const hasText = STATE.inciInput.trim().length > 0;
+      if (clrBtn) clrBtn.hidden = !hasText;
+      if (pasteBtn) pasteBtn.hidden = hasText;
+      if (actionRow) actionRow.hidden = !hasText && !pasteBtn;
+      $$('[data-inci-sample]', stage).forEach((b) => {
+        b.classList.toggle('active', STATE.activeSampleId === b.dataset.inciSample);
+      });
+    };
+
+    const runAnalysisNow = (txt, animate = true) => {
+      STATE.inciInput = txt;
+      STATE.inspectedTokenKey = null;
+      STATE.inciResult = txt.trim() ? window.DermaINCI.analyzeINCI(txt) : null;
+      syncInciControls();
+      renderInciOutput(animate);
+    };
+
     if (ta) {
-      ta.addEventListener('input', (e) => { STATE.inciInput = e.target.value; });
+      autoResizeTextarea(ta);
+      // Paste -> 0ms immediate parse ("能替人做的，就直接做")
+      ta.addEventListener('paste', () => {
+        clearTimeout(debounceTimer);
+        setTimeout(() => {
+          STATE.activeSampleId = '';
+          autoResizeTextarea(ta);
+          runAnalysisNow(ta.value, true);
+        }, 0);
+      });
+
+      // Typing -> smooth 200ms debounced silent auto-parse
+      ta.addEventListener('input', (e) => {
+        if (e.isComposing) return;
+        STATE.inciInput = ta.value;
+        STATE.activeSampleId = '';
+        autoResizeTextarea(ta);
+        syncInciControls();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          runAnalysisNow(ta.value, false);
+        }, 200);
+      });
+
+      ta.addEventListener('compositionend', () => {
+        STATE.inciInput = ta.value;
+        autoResizeTextarea(ta);
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => runAnalysisNow(ta.value, false), 160);
+      });
     }
 
+    // 1-tap Clipboard Paste when empty
+    if (pasteBtn) {
+      pasteBtn.addEventListener('click', async () => {
+        try {
+          const clip = (await navigator.clipboard.readText()).trim();
+          if (!clip) {
+            showToast('剪贴板暂无文本，请长按输入框使用「扫描文本」或粘贴');
+            return;
+          }
+          STATE.activeSampleId = '';
+          if (ta) { ta.value = clip; autoResizeTextarea(ta); }
+          runAnalysisNow(clip, true);
+          showToast('已自动粘贴并完成 6 规则解析');
+        } catch (_) {
+          ta?.focus();
+          showToast('请长按输入框点「粘贴」或「扫描文本」');
+        }
+      });
+    }
+
+    // Toggleable Sample Chips: tap once to load, tap same active chip again to retract!
     $$('[data-inci-sample]', stage).forEach((btn) => {
       btn.addEventListener('click', () => {
-        const s = window.DermaINCI.SAMPLE_FORMULAS.find((x) => x.id === btn.dataset.inciSample);
+        const sid = btn.dataset.inciSample;
+        if (STATE.activeSampleId === sid) {
+          STATE.activeSampleId = '';
+          if (ta) { ta.value = ''; autoResizeTextarea(ta); }
+          runAnalysisNow('', true);
+          return;
+        }
+        const s = window.DermaINCI.SAMPLE_FORMULAS.find((x) => x.id === sid);
         if (!s) return;
-        STATE.inciInput = s.text;
-        if (ta) ta.value = s.text;
-        STATE.inciResult = window.DermaINCI.analyzeINCI(s.text);
-        renderInciOutput();
-        showToast(`已载入示范：${s.label}`);
+        STATE.activeSampleId = sid;
+        if (ta) { ta.value = s.text; autoResizeTextarea(ta); }
+        scrollChipIntoCenter(btn);
+        runAnalysisNow(s.text, true);
       });
     });
 
-    const runBtn = $('#btn-run-inci', stage);
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        const txt = (ta ? ta.value : STATE.inciInput).trim();
-        if (!txt) {
-          showToast('请先粘贴配料表或点击上方示范样本');
-          return;
-        }
-        STATE.inciInput = txt;
-        STATE.inciResult = window.DermaINCI.analyzeINCI(txt);
-        renderInciOutput();
+    // Guarded Clear with 1-tap Undo ("会丢东西的难误碰")
+    if (clrBtn) {
+      clrBtn.addEventListener('click', () => {
+        const prevText = STATE.inciInput;
+        const prevSample = STATE.activeSampleId;
+        if (!prevText.trim()) return;
+        STATE.activeSampleId = '';
+        if (ta) { ta.value = ''; autoResizeTextarea(ta); }
+        runAnalysisNow('', false);
+        showToast('已清空配料表', {
+          actionLabel: '撤销',
+          onAction: () => {
+            STATE.activeSampleId = prevSample;
+            if (ta) { ta.value = prevText; autoResizeTextarea(ta); }
+            runAnalysisNow(prevText, true);
+          },
+        });
       });
     }
 
-    const clrBtn = $('#btn-clear-inci', stage);
-    if (clrBtn) {
-      clrBtn.addEventListener('click', () => {
-        STATE.inciInput = '';
-        STATE.inciResult = null;
+    // Open Beauty Facts Live Search with unified clear button & smooth collapse
+    const obfInput = $('#obf-query-input', stage);
+    const obfClear = $('#btn-clear-obf', stage);
+    if (obfInput) {
+      obfInput.addEventListener('input', () => syncClearButton(obfInput, obfClear));
+    }
+    if (obfClear) {
+      obfClear.addEventListener('click', () => {
+        if (obfInput) { obfInput.value = ''; obfInput.focus(); }
+        syncClearButton(obfInput, obfClear);
         STATE.obfResults = null;
-        if (ta) ta.value = '';
-        renderObfResults();
-        renderInciOutput();
+        setCollapsible('#obf-results-collapse', false);
       });
     }
 
@@ -1127,7 +1708,7 @@
     if (obfForm) {
       obfForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const q = $('#obf-query-input', stage)?.value.trim();
+        const q = obfInput?.value.trim();
         if (!q) return;
         const btn = $('#btn-obf-search', stage);
         if (btn) { btn.disabled = true; btn.textContent = '检索中…'; }
@@ -1135,6 +1716,7 @@
         STATE.obfResults = { query: q, ...res };
         if (btn) { btn.disabled = false; btn.textContent = '查公开库'; }
         renderObfResults();
+        setCollapsible('#obf-results-collapse', true);
       });
     }
   }
@@ -1142,29 +1724,41 @@
   function renderObfResults() {
     const box = $('#obf-results-box');
     if (!box) return;
-    if (!STATE.obfResults) { box.innerHTML = ''; return; }
+    if (!STATE.obfResults) {
+      box.innerHTML = '';
+      setCollapsible('#obf-results-collapse', false);
+      return;
+    }
     if (!STATE.obfResults.ok) {
-      box.innerHTML = `<p class="muted-xs" style="margin-bottom:8px;color:var(--grade-warn-ink);">Open Beauty Facts 公开库暂不可达，您仍可直接粘贴配料表离线解析。</p>`;
+      box.innerHTML = `<p class="muted-xs" style="margin-bottom:10px;color:var(--grade-warn-ink);">Open Beauty Facts 公开库暂不可达，您仍可直接粘贴配料表离线解析。</p>`;
       return;
     }
     if (!STATE.obfResults.products.length) {
-      box.innerHTML = `<p class="muted-xs" style="margin-bottom:8px;">未在 Open Beauty Facts 查到「${esc(STATE.obfResults.query)}」，建议使用 iPhone「扫描文本」直接粘贴瓶身配料。</p>`;
+      box.innerHTML = `<p class="muted-xs" style="margin-bottom:10px;">未在 Open Beauty Facts 查到「${esc(STATE.obfResults.query)}」，建议使用 iPhone「扫描文本」直接录入瓶身配料。</p>`;
       return;
     }
     box.innerHTML = `
       <div style="margin-bottom:10px;padding:8px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
-        <div class="muted-xs" style="margin:0 0 6px;">Open Beauty Facts 公开库命中（点按载入其 INCI 配料表）：</div>
+        <div class="card-top-row" style="margin-bottom:4px;">
+          <span class="muted-xs" style="margin:0;">Open Beauty Facts 公开库命中（点按即自动解析）：</span>
+          <button type="button" class="qtag" id="btn-close-obf-box" style="padding:2px 8px;font-size:0.7rem;">收起</button>
+        </div>
         ${STATE.obfResults.products.map((p, idx) => `
           <button type="button" class="search-hit" data-obf-idx="${idx}" style="padding:7px 6px;">
             <div style="min-width:0;">
               <div style="font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.brand)} · ${esc(p.name)}</div>
               <div class="muted-xs" style="margin:0;">${p.ingredients ? `含公开配料表 (${p.ingredients.length} 字符)` : '该条目暂无配料文本'} · GTIN: ${esc(p.code || '无')}</div>
             </div>
-            <span class="badge badge-a">载入</span>
+            <span class="badge ${p.ingredients ? 'badge-a' : 'badge-neutral'}">${p.ingredients ? '载入解析' : '无配料'}</span>
           </button>
         `).join('')}
       </div>
     `;
+
+    $('#btn-close-obf-box', box)?.addEventListener('click', () => {
+      STATE.obfResults = null;
+      setCollapsible('#obf-results-collapse', false);
+    });
 
     $$('[data-obf-idx]', box).forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1173,24 +1767,42 @@
           showToast('该公开条码尚未录全配料文本，请粘贴瓶身配料');
           return;
         }
+        STATE.activeSampleId = '';
         STATE.inciInput = p.ingredients;
         const ta = $('#inci-textarea');
-        if (ta) ta.value = p.ingredients;
+        if (ta) { ta.value = p.ingredients; autoResizeTextarea(ta); }
         STATE.inciResult = window.DermaINCI.analyzeINCI(p.ingredients);
-        renderInciOutput();
-        showToast(`已载入并解析：${p.name}`);
+        const clrBtn = $('#btn-clear-inci');
+        if (clrBtn) clrBtn.hidden = false;
+        const pasteBtn = $('#btn-paste-inci');
+        if (pasteBtn) pasteBtn.hidden = true;
+        renderInciOutput(true);
+        showToast(`已自动解析：${p.name}`);
       });
     });
   }
 
-  function renderInciOutput() {
+  function evaluateInFormulaPairs(tokens) {
+    if (!STATE.kg || !tokens) return [];
+    const activeSet = new Set(tokens.map((t) => t.activeId).filter(Boolean));
+    if (activeSet.size < 2) return [];
+    return (STATE.kg.compatibility_rules || []).filter((rule) => {
+      const [a1, a2] = rule.pair || [];
+      return activeSet.has(a1) && activeSet.has(a2);
+    });
+  }
+
+  function renderInciOutput(animate = false) {
     const wrap = $('#inci-output-wrap');
     if (!wrap) return;
     const r = STATE.inciResult;
     if (!r) { wrap.innerHTML = ''; return; }
 
+    const isAdv = STATE.level === 'advanced';
+    const formulaPairs = evaluateInFormulaPairs(r.tokens);
+
     wrap.innerHTML = `
-      <div class="card" style="animation: soft-swap 220ms var(--ease-spring) both;">
+      <div class="card" id="inci-report-card">
         <div class="card-top-row">
           <span class="badge badge-a">${esc(r.marketLabel)}</span>
           <span class="muted-xs" style="margin:0;">共 ${r.totalTokens} 项词元 / ${r.uniqueRanks} 个排位</span>
@@ -1202,7 +1814,7 @@
             <ul class="sci-list" style="margin-top:4px;color:inherit;">
               ${r.failClosed.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}
             </ul>
-            <div style="margin-top:5px;">请重新完整拍摄或粘贴全成分表后再行判断，避免 OCR 残缺漏筛致敏原。</div>
+            <div style="margin-top:5px;">请补全整段配料表，系统会自动解除熔断并更新核验。</div>
           </div>
         ` : ''}
 
@@ -1211,10 +1823,19 @@
           <span class="muted-xs" style="color:var(--ink-2);">${esc(r.boundary.explanation)}</span>
         </div>
 
+        ${formulaPairs.length ? `
+          <div class="takeaway-box" style="margin-top:8px;">
+            <strong>配方内活性物关系自动研判：</strong>
+            ${formulaPairs.map((fp) => `
+              <div style="margin-top:4px;">• <strong>${esc(fp.pair_labels.join(' + '))}</strong>：${esc(fp.verdict)}（${esc(isAdv ? fp.reason_advanced : fp.reason_basic)}）</div>
+            `).join('')}
+          </div>
+        ` : ''}
+
         ${r.summary.nanoItems.length ? `
           <div class="warn-box">
             <strong>欧盟 [nano] 纳米安全标记已强制保留 (${r.summary.nanoItems.length} 项)：</strong>
-            ${r.summary.nanoItems.map((n) => esc(n.display)).join('、')} — 乳霜涂抹通常无吸入风险，但欧盟严格禁止纳米颗粒用于可产生肺部吸入暴露的喷雾与疏松散粉。
+            ${r.summary.nanoItems.map((n) => esc(n.display)).join('、')} — 乳霜涂抹通常无吸入风险，但欧盟严禁纳米颗粒用于可产生肺部吸入暴露的喷雾与疏松散粉。
           </div>
         ` : ''}
 
@@ -1227,7 +1848,7 @@
           </div>
         ` : (!r.failClosed.tripped ? `
           <div class="takeaway-box" style="background:var(--grade-reg-bg);color:var(--grade-reg-ink);">
-            <strong>香料与常见致敏精油核查：</strong>未在已提供文本中检出合成香精 (Parfum) 或 30+ 常见氧化致敏精油组分（仍须以完整瓶身标签为准）。
+            <strong>香料与常见致敏精油核查：</strong>未在当前文本中检出合成香精 (Parfum) 或 30+ 常见氧化致敏精油组分（仍须以完整瓶身标签为准）。
           </div>
         ` : '')}
 
@@ -1241,32 +1862,94 @@
         ` : ''}
 
         <div style="margin-top:10px;">
-          <div class="four-card-num" style="margin-bottom:4px;">结构化 INCI 词元流（点击高亮活性分子查看专论）</div>
-          <div class="inci-flow">
+          <div class="four-card-num" style="margin-bottom:4px;">结构化 INCI 词元流（点高亮分子看专论，点任意基质词元看职能，再点可收回）</div>
+          <div class="inci-flow" id="inci-parsed-flow">
             ${r.tokens.map((t, i) => {
               const divider = i === r.boundary.index
                 ? `<div class="boundary-divider">${r.market === 'CN' ? '▼ 0.1% 微量分界参照线（以下排序无浓度高低含义）▼' : '▼ ~1% 浓度推算锚点（以下允许无序排列）▼'}</div>`
                 : '';
               const cls = t.isNano || t.allergens.length ? 'is-warn' : (t.activeId ? 'is-active' : '');
+              const labelText = isAdv && t.canonical && t.canonical !== t.display
+                ? `#${t.rank} ${t.display} (${t.canonical})`
+                : `#${t.rank} ${t.display}`;
               const tag = t.activeId
-                ? `<button type="button" class="inci-chip ${cls}" data-open-entity="active:${t.activeId}">#${t.rank} ${esc(t.display)}${t.isPreblend ? ' [复配]' : ''} ↗</button>`
-                : `<span class="inci-chip ${cls}" title="${esc(t.role)}">#${t.rank} ${esc(t.display)}${t.isPreblend ? ' [复配]' : ''}${t.isColorant ? ' [色号]' : ''}</span>`;
+                ? `<button type="button" class="inci-chip ${cls}" data-open-entity="active:${t.activeId}">${esc(labelText)}${t.isPreblend ? ' [复配]' : ''} ↗</button>`
+                : `<button type="button" class="inci-chip ${cls}" data-inspect-idx="${i}">${esc(labelText)}${t.isPreblend ? ' [复配]' : ''}${t.isColorant ? ' [色号]' : ''}</button>`;
               return divider + tag;
             }).join('')}
+          </div>
+          <div class="collapsible-panel" id="inci-token-inspector-collapse" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="inci-inspector-card" id="inci-token-inspector-body"></div>
+            </div>
           </div>
         </div>
       </div>
     `;
+
+    bindTokenInspectorEvents(wrap, r.tokens, r.boundary.index, r.market, '#inci-token-inspector-collapse', '#inci-token-inspector-body');
+
+    if (animate) {
+      runMotion($('#inci-report-card', wrap), [
+        { opacity: 0, transform: 'translate3d(0, 6px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ], 210);
+    }
+  }
+
+  function bindTokenInspectorEvents(container, tokens, boundaryIdx, market, collapseSel, bodySel) {
+    let openIdx = -1;
+    $$('[data-inspect-idx]', container).forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.inspectIdx);
+        const collapseEl = $(collapseSel, container);
+        const bodyEl = $(bodySel, container);
+        if (!collapseEl || !bodyEl) return;
+
+        // Tap same chip again -> retract cleanly!
+        if (openIdx === idx) {
+          openIdx = -1;
+          chip.classList.remove('is-selected');
+          setCollapsible(collapseEl, false);
+          return;
+        }
+
+        openIdx = idx;
+        $$('[data-inspect-idx]', container).forEach((c) => c.classList.toggle('is-selected', c === chip));
+        const t = tokens[idx];
+        if (!t) return;
+        const zoneNote = boundaryIdx >= 0
+          ? (idx < boundaryIdx
+            ? `位于分界线前（按含量降序排列，第 #${t.rank} 位主体/功能区）`
+            : `位于 ${market === 'CN' ? '0.1% 微量线' : '1% 推算锚点'}之后（低添加/微量区，排序不代表浓度高低）`)
+          : `配方排位第 #${t.rank} 位`;
+
+        bodyEl.innerHTML = `
+          <div class="card-top-row" style="margin-bottom:3px;">
+            <strong>#${t.rank} ${esc(t.cnName ? `${t.cnName} · ${t.canonical}` : t.display)}</strong>
+            <button type="button" class="qtag" data-close-inspector="1" style="padding:2px 8px;font-size:0.7rem;">收起</button>
+          </div>
+          <div><strong>配方职能：</strong>${esc(t.role)}</div>
+          <div class="muted-xs" style="margin-top:2px;"><strong>排位解读：</strong>${esc(zoneNote)}${t.riskTag ? ` · ${esc(t.riskTag)}` : ''}</div>
+        `;
+        setCollapsible(collapseEl, true);
+
+        $('[data-close-inspector]', bodyEl)?.addEventListener('click', () => {
+          openIdx = -1;
+          chip.classList.remove('is-selected');
+          setCollapsible(collapseEl, false);
+        });
+      });
+    });
   }
 
   // =========================================================================
-  // TAB 5: GLOBAL LIVE FEED & ON-DEMAND BIOMEDICAL SEARCH
+  // TAB 5: GLOBAL LIVE FEED & ON-DEMAND BIOMEDICAL SEARCH (Counts + Skeleton)
   // =========================================================================
   function getMergedFeedItems() {
     const cloud = STATE.feed?.items || [];
     const seen = new Set();
     const out = [];
-    // Prefer fresh browser CORS live items first, deduplicate by title
     [...STATE.liveBrowserItems, ...cloud].forEach((it) => {
       const key = String(it.title || '').toLowerCase().slice(0, 60);
       if (!key || seen.has(key)) return;
@@ -1276,35 +1959,71 @@
     return out;
   }
 
-  function renderFeed() {
+  function updateFeedFilterChipCounts(sourceList) {
+    const counts = { all: sourceList.length, paper: 0, trial: 0, regulatory: 0, tech: 0 };
+    sourceList.forEach((it) => {
+      if (counts[it.category] !== undefined) counts[it.category]++;
+    });
+    const labels = { all: '全部动态', paper: '顶刊论文', trial: '注册临床', regulatory: '官方监管', tech: '技术报道' };
+    $$('#feed-cat-filters .chip').forEach((btn) => {
+      const cat = btn.dataset.cat;
+      const c = counts[cat] ?? 0;
+      btn.innerHTML = `${esc(labels[cat] || cat)} <span class="chip-count">${c}</span>`;
+    });
+  }
+
+  function renderFeed(animate = false) {
     const listEl = $('#live-feed-list');
     if (!listEl) return;
 
     const sourceList = STATE.liveSearchResults ? STATE.liveSearchResults.items : getMergedFeedItems();
+    updateFeedFilterChipCounts(sourceList);
+
     const filtered = STATE.feedCat === 'all'
       ? sourceList
       : sourceList.filter((it) => it.category === STATE.feedCat);
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="card"><p class="card-body" style="text-align:center;">该分类下暂无条目，可点击右上角一键实时抓取或切换“全部动态”。</p></div>`;
+      listEl.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <p class="card-body">当前分类暂无匹配条目。</p>
+          ${STATE.feedCat !== 'all' ? `
+            <div class="btn-row" style="justify-content:center;">
+              <button type="button" class="btn-secondary" id="btn-reset-feed-cat" style="min-height:34px;font-size:0.78rem;">切回全部动态 (${sourceList.length})</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      $('#btn-reset-feed-cat', listEl)?.addEventListener('click', () => {
+        STATE.feedCat = 'all';
+        $$('#feed-cat-filters .chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === 'all'));
+        renderFeed(true);
+      });
       return;
     }
 
-    listEl.innerHTML = filtered.slice(0, 40).map((it) => `
-      <article class="card">
+    const isAdv = STATE.level === 'advanced';
+    listEl.innerHTML = filtered.slice(0, 42).map((it) => `
+      <article class="card feed-card">
         <div class="card-top-row">
           <span class="badge ${gradeBadgeClass(it.grade)}">${esc(it.grade_label || gradeShortText(it.grade))}</span>
           <span class="muted-xs" style="margin:0;">${esc(it.published_at || '最新')}</span>
         </div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <p class="muted-xs" style="margin-bottom:6px;">
-          ${esc(it.source)} · ${esc(it.topic_label || it.category_label)}
+          ${esc(it.source)} · ${esc(isAdv ? `${it.source_tier || ''} · ${it.topic_label || it.category_label}` : (it.topic_label || it.category_label))}
           ${it.is_live_browser ? ' · <strong style="color:var(--accent-ink);">实时直连</strong>' : ''}
         </p>
-        <p class="card-body">${esc(it.summary)}</p>
-        <div class="takeaway-box" style="margin-top:8px;font-size:0.78rem;">
-          <strong>循证边界提醒：</strong>${esc(it.boundary_note)}
-        </div>
+        ${isAdv
+          ? `<p class="card-body">${esc(it.summary)}</p>
+             <div class="takeaway-box" style="margin-top:8px;font-size:0.78rem;">
+               <strong>方法学与循证边界：</strong>${esc(it.boundary_note)}
+             </div>`
+          : `<div class="takeaway-box" style="margin-top:4px;margin-bottom:8px;font-size:0.8rem;">
+               <strong>小白读文献防坑：</strong>${esc(it.boundary_note)}
+             </div>
+             <p class="card-body">${esc(it.summary)}</p>`
+        }
         <div class="cite-list">
           <a class="cite-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
             <span>直达权威原始出处核验${it.cited_by ? `（被引 ${it.cited_by} 次）` : ''}</span>
@@ -1313,6 +2032,13 @@
         </div>
       </article>
     `).join('');
+
+    if (animate) {
+      runMotion(listEl, [
+        { opacity: 0.6, transform: 'translate3d(0, 5px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ], 200);
+    }
   }
 
   function renderCitations(citations) {
@@ -1330,18 +2056,57 @@
   }
 
   // =========================================================================
-  // 7. GLOBAL MULTI-HOP SEARCH (Radar Tab)
+  // 8. SMART GLOBAL SEARCH (Full Graph + Auto INCI List Detection + Toggle Tags)
   // =========================================================================
   function runGlobalSearch(rawQuery) {
+    const collapseEl = $('#global-search-collapse');
     const wrap = $('#global-search-results');
+    const gInput = $('#global-search-input');
     const clearBtn = $('#btn-clear-search');
     const q = String(rawQuery || '').trim();
-    if (clearBtn) clearBtn.hidden = !q;
+
+    if (gInput && clearBtn) syncClearButton(gInput, clearBtn);
+
+    // Sync active quick tag highlight
+    $$('#quick-search-tags .qtag').forEach((b) => {
+      b.classList.toggle('active', Boolean(q && b.dataset.query === q));
+    });
+
     if (!wrap || !STATE.kg) return;
     if (!q) {
-      wrap.hidden = true;
-      wrap.innerHTML = '';
+      STATE.activeQuickTag = '';
+      setCollapsible(collapseEl, false);
       return;
+    }
+
+    // 1. "系统能判断的，不留给用户": Auto-detect if user pasted a full INCI ingredient list!
+    if (window.DermaINCI && window.DermaINCI.isLikelyIngredientList(q)) {
+      const preview = window.DermaINCI.analyzeINCI(q);
+      if (preview && preview.totalTokens >= 3) {
+        wrap.innerHTML = `
+          <div class="takeaway-box" style="margin-top:0;">
+            <div class="card-top-row" style="margin-bottom:4px;">
+              <span class="badge badge-a">系统已自动识别为配料表</span>
+              <span class="muted-xs" style="margin:0;">${preview.totalTokens} 项词元 · ${esc(preview.marketLabel)}</span>
+            </div>
+            <div style="font-size:0.82rem;margin-bottom:8px;">
+              检出 <strong>${preview.summary.activesCount}</strong> 项核心活性分子、<strong>${preview.summary.allergens.length}</strong> 项香精/精油潜在致敏原${preview.failClosed.tripped ? '（触发残缺熔断提醒）' : ''}。
+            </div>
+            <button type="button" class="btn-primary" id="btn-jump-auto-inci" style="min-height:36px;font-size:0.8rem;">一键展开完整 6 规则透视报告 ↗</button>
+          </div>
+        `;
+        setCollapsible(collapseEl, true);
+        $('#btn-jump-auto-inci', wrap)?.addEventListener('click', () => {
+          STATE.inciInput = q;
+          STATE.activeSampleId = '';
+          STATE.inciResult = preview;
+          STATE.toolsSub = 'inci';
+          syncSubSegActive('#tools-sub-seg', 'inci');
+          renderToolsStage();
+          switchTab('tools');
+        });
+        return;
+      }
     }
 
     const low = q.toLowerCase();
@@ -1350,11 +2115,7 @@
     STATE.kg.actives.forEach((a) => {
       const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product}`).join(' ');
       if (`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${a.basic} ${prodsText}`.toLowerCase().includes(low)) {
-        const repShort = (a.representative_products || []).slice(0, 2).map((p) => {
-          const firstPart = p.brand.split('/')[0].trim();
-          const cnOnly = firstPart.match(/[\u4e00-\u9fa5]{2,}/);
-          return cnOnly ? cnOnly[0] : firstPart.split('（')[0].trim();
-        }).join(' / ');
+        const repShort = (a.representative_products || []).slice(0, 2).map((p) => shortBrandLabel(p.brand)).join(' / ');
         hits.push({
           kind: '分子专论',
           title: a.cn_name,
@@ -1375,57 +2136,144 @@
       }
     });
     STATE.kg.foundations.forEach((f) => {
-      if (`${f.title} ${f.subtitle} ${f.basic.lead}`.toLowerCase().includes(low)) {
+      if (`${f.title} ${f.subtitle} ${f.basic.lead} ${f.advanced.lead}`.toLowerCase().includes(low)) {
         hits.push({ kind: '经典基石', title: f.title, sub: f.module, ref: `foundation:${f.id}`, badge: 'badge-reg' });
       }
     });
+    STATE.kg.frontier_radar.forEach((fr) => {
+      if (`${fr.name} ${fr.basic} ${fr.advanced} ${(fr.key_signals || []).join(' ')}`.toLowerCase().includes(low)) {
+        hits.push({ kind: '前沿航道', title: fr.name, sub: fr.horizon, action: () => {
+          STATE.openAccordions.add(fr.id);
+          renderRadar();
+          const card = $(`[data-acc-id="${fr.id}"]`);
+          card?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'center' });
+        }, badge: 'badge-a' });
+      }
+    });
+    STATE.kg.patents_and_history.patent_cliff_calendar.forEach((pt) => {
+      if (`${pt.title} ${pt.patent_no} ${pt.owner} ${pt.impact_basic} ${pt.impact_advanced}`.toLowerCase().includes(low)) {
+        hits.push({ kind: '专利里程碑', title: pt.title, sub: `${pt.expiry_date} · ${pt.patent_no}`, url: pt.url, badge: 'badge-b' });
+      }
+    });
+    getMergedFeedItems().slice(0, 50).forEach((it) => {
+      if (`${it.title} ${it.source} ${it.summary}`.toLowerCase().includes(low)) {
+        hits.push({ kind: '公开文献', title: it.title, sub: `${it.source} · ${it.citation_id}`, url: it.url, badge: 'badge-d' });
+      }
+    });
 
-    wrap.hidden = false;
     if (!hits.length) {
       wrap.innerHTML = `
-        <div style="padding:8px 4px;">
-          <p class="muted-xs" style="margin:0 0 8px;">本地核心图谱未直接命中「${esc(q)}」，可直接一键向全球医学库实时深搜：</p>
-          <button type="button" class="btn-primary" id="btn-jump-live-search" style="min-height:36px;font-size:0.8rem;">去 Europe PMC &amp; ClinicalTrials 实时搜「${esc(q)}」</button>
+        <div style="padding:6px 4px;">
+          <p class="muted-xs" style="margin:0 0 8px;">本地知识图谱未直接命中「${esc(q)}」，可一键向全球医学库实时深搜：</p>
+          <button type="button" class="btn-primary" id="btn-jump-live-search" style="min-height:36px;font-size:0.8rem;">直连 Europe PMC &amp; ClinicalTrials 搜「${esc(q)}」</button>
         </div>
       `;
-      const jumpBtn = $('#btn-jump-live-search', wrap);
-      if (jumpBtn) {
-        jumpBtn.addEventListener('click', () => {
-          switchTab('feed');
-          const inp = $('#live-science-input');
-          if (inp) inp.value = q;
-          executeLiveScienceSearch(q);
-        });
-      }
+      setCollapsible(collapseEl, true);
+      $('#btn-jump-live-search', wrap)?.addEventListener('click', () => {
+        switchTab('feed');
+        const inp = $('#live-science-input');
+        const clr = $('#btn-clear-live-input');
+        if (inp) { inp.value = q; syncClearButton(inp, clr); }
+        executeLiveScienceSearch(q);
+      });
       return;
     }
 
-    wrap.innerHTML = hits.slice(0, 8).map((h) => `
-      <button type="button" class="search-hit" data-open-entity="${esc(h.ref)}">
-        <div style="min-width:0;">
-          <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</div>
-          <div class="muted-xs" style="margin:0;">${esc(h.sub)}</div>
-        </div>
-        <span class="badge ${h.badge}">${esc(h.kind)}</span>
-      </button>
-    `).join('');
+    wrap.innerHTML = hits.slice(0, 9).map((h, i) => {
+      if (h.url) {
+        return `
+          <a class="search-hit" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">
+            <div style="min-width:0;">
+              <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-1);">${highlightMatch(h.title, q)}</div>
+              <div class="muted-xs" style="margin:0;">${highlightMatch(h.sub, q)} ↗</div>
+            </div>
+            <span class="badge ${h.badge}">${esc(h.kind)}</span>
+          </a>
+        `;
+      }
+      return `
+        <button type="button" class="search-hit" ${h.ref ? `data-open-entity="${esc(h.ref)}"` : `data-hit-action="${i}"`}>
+          <div style="min-width:0;">
+            <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${highlightMatch(h.title, q)}</div>
+            <div class="muted-xs" style="margin:0;">${highlightMatch(h.sub, q)}</div>
+          </div>
+          <span class="badge ${h.badge}">${esc(h.kind)}</span>
+        </button>
+      `;
+    }).join('');
+
+    $$('[data-hit-action]', wrap).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hit = hits[Number(btn.dataset.hitAction)];
+        if (hit && typeof hit.action === 'function') hit.action();
+      });
+    });
+
+    setCollapsible(collapseEl, true);
   }
 
   // =========================================================================
-  // 8. APPLE-STYLE DRAG-TO-DISMISS DETAIL BOTTOM SHEET
+  // 9. COMPOSITOR-ONLY BOTTOM SHEET WITH BACK STACK & 1:1 SCRIM VELOCITY DRAG
   // =========================================================================
-  function openSheet(kicker, title, htmlContent, contextObj = null) {
+  function syncSheetBackButton() {
+    const backBtn = $('#btn-sheet-back');
+    const backLbl = $('#sheet-back-label');
+    if (!backBtn) return;
+    if (STATE.sheetHistory.length > 0) {
+      const prev = STATE.sheetHistory[STATE.sheetHistory.length - 1];
+      const shortPrev = String(prev.title || '上一层').split('（')[0].slice(0, 8);
+      if (backLbl) backLbl.textContent = shortPrev;
+      backBtn.hidden = false;
+    } else {
+      backBtn.hidden = true;
+    }
+  }
+
+  function openSheet(kicker, title, htmlContent, contextObj = null, navOpts = {}) {
     const backdrop = $('#sheet-backdrop');
+    const scrim = $('#sheet-scrim');
     const dialog = $('#sheet-dialog');
-    if (!backdrop || !dialog) return;
+    const bodyEl = $('#sheet-body');
+    if (!backdrop || !dialog || !bodyEl) return;
+
+    const alreadyOpen = !backdrop.hidden && backdrop.classList.contains('visible');
+
+    // Push previous entity onto back stack when drilling deeper inside an open sheet
+    if (alreadyOpen && !navOpts.replaceCurrent && !navOpts.isPop && STATE.openSheetContext) {
+      if (STATE.openSheetContext.ref !== contextObj?.ref) {
+        STATE.sheetHistory.push({
+          ...STATE.openSheetContext,
+          kicker: $('#sheet-kicker')?.textContent || '',
+          title: $('#sheet-title')?.textContent || '',
+          scrollTop: bodyEl.scrollTop,
+        });
+      }
+    } else if (!alreadyOpen && !navOpts.isPop) {
+      STATE.sheetHistory = [];
+    }
 
     STATE.openSheetContext = contextObj;
     $('#sheet-kicker').textContent = kicker;
     $('#sheet-title').textContent = title;
-    $('#sheet-body').innerHTML = htmlContent;
-    $('#sheet-body').scrollTop = 0;
+    bodyEl.innerHTML = htmlContent;
+    bodyEl.scrollTop = navOpts.preserveScroll ?? 0;
+    syncSheetBackButton();
+
+    $('#btn-settings')?.classList.toggle('active', contextObj?.type === 'settings');
+
+    if (alreadyOpen) {
+      if (!navOpts.replaceCurrent) {
+        const dx = navOpts.isPop ? -16 : 16;
+        runMotion(bodyEl, [
+          { opacity: 0.45, transform: `translate3d(${dx}px, 0, 0)` },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ], 200);
+      }
+      return;
+    }
 
     dialog.style.transform = '';
+    if (scrim) scrim.style.opacity = '';
     backdrop.hidden = false;
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.classList.add('sheet-open');
@@ -1435,83 +2283,156 @@
     });
   }
 
+  function popSheetHistory() {
+    if (!STATE.sheetHistory.length) {
+      closeSheet();
+      return;
+    }
+    const prev = STATE.sheetHistory.pop();
+    if (prev.type === 'entity' && prev.ref) {
+      openEntitySheet(prev.ref, { isPop: true, preserveScroll: prev.scrollTop || 0 });
+    } else {
+      closeSheet();
+    }
+  }
+
   function closeSheet() {
     const backdrop = $('#sheet-backdrop');
+    const scrim = $('#sheet-scrim');
     const dialog = $('#sheet-dialog');
     if (!backdrop || backdrop.hidden) return;
 
     STATE.openSheetContext = null;
+    STATE.sheetHistory = [];
+    $('#btn-settings')?.classList.remove('active');
     backdrop.classList.remove('visible');
     dialog.style.transform = '';
+    if (scrim) scrim.style.opacity = '';
     document.body.classList.remove('sheet-open');
 
+    const waitMs = prefersReducedMotion() ? 10 : 320;
     setTimeout(() => {
       if (!backdrop.classList.contains('visible')) {
         backdrop.hidden = true;
         backdrop.setAttribute('aria-hidden', 'true');
       }
-    }, 320);
-  }
-
-  function reopenSheetInPlace() {
-    const ctx = STATE.openSheetContext;
-    if (!ctx) return;
-    if (ctx.type === 'entity') openEntitySheet(ctx.ref);
+    }, waitMs);
   }
 
   function initSheetGestures() {
     const zone = $('#sheet-drag-zone');
+    const header = $('.sheet-header');
+    const bodyEl = $('#sheet-body');
     const dialog = $('#sheet-dialog');
+    const scrim = $('#sheet-scrim');
     if (!zone || !dialog) return;
 
     let startY = 0;
+    let lastY = 0;
+    let lastT = 0;
+    let velocityY = 0;
     let currentY = 0;
     let dragging = false;
 
-    const onStart = (y) => {
+    const beginDrag = (y) => {
       dragging = true;
       startY = y;
+      lastY = y;
+      lastT = performance.now();
+      velocityY = 0;
       currentY = 0;
       dialog.classList.add('dragging');
+      scrim?.classList.add('dragging');
     };
-    const onMove = (y) => {
+
+    const moveDrag = (y) => {
       if (!dragging) return;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT);
+      velocityY = (y - lastY) / dt; // px per ms
+      lastY = y;
+      lastT = now;
+
       const dy = y - startY;
-      // 1:1 follow downward, damped elastic resistance upward
-      currentY = dy > 0 ? dy : dy * 0.16;
+      currentY = dy > 0 ? dy : dy * 0.15;
       dialog.style.transform = `translate3d(0, ${currentY}px, 0)`;
-    };
-    const onEnd = () => {
-      if (!dragging) return;
-      dragging = false;
-      dialog.classList.remove('dragging');
-      if (currentY > 105) {
-        closeSheet();
-      } else {
-        dialog.style.transform = '';
+      if (scrim && currentY >= 0) {
+        const progress = Math.min(0.88, currentY / 360);
+        scrim.style.opacity = String(1 - progress);
       }
     };
 
-    zone.addEventListener('touchstart', (e) => onStart(e.touches[0].clientY), { passive: true });
-    zone.addEventListener('touchmove', (e) => onMove(e.touches[0].clientY), { passive: true });
-    zone.addEventListener('touchend', onEnd);
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      dialog.classList.remove('dragging');
+      scrim?.classList.remove('dragging');
+      // Dismiss on distance (>95px) OR natural downward flick velocity (>0.55 px/ms)
+      if (currentY > 95 || (currentY > 28 && velocityY > 0.55)) {
+        closeSheet();
+      } else {
+        dialog.style.transform = '';
+        if (scrim) scrim.style.opacity = '';
+      }
+    };
 
+    // Handle + Header drag
+    [zone, header].forEach((el) => {
+      if (!el) return;
+      el.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        beginDrag(e.touches[0].clientY);
+      }, { passive: true });
+      el.addEventListener('touchmove', (e) => moveDrag(e.touches[0].clientY), { passive: true });
+      el.addEventListener('touchend', endDrag);
+    });
+
+    // Pointer drag on handle for desktop mouse testing
     zone.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return;
       zone.setPointerCapture(e.pointerId);
-      onStart(e.clientY);
+      beginDrag(e.clientY);
     });
     zone.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      onMove(e.clientY);
+      moveDrag(e.clientY);
     });
     zone.addEventListener('pointerup', (e) => {
       if (e.pointerType === 'touch') return;
-      onEnd();
+      endDrag();
     });
+
+    // Natural iOS pull-down-from-top inside sheet-body when scrollTop === 0
+    if (bodyEl) {
+      let bodyTouchStartY = 0;
+      let canPullSheet = false;
+      bodyEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('input[type="range"]')) { canPullSheet = false; return; }
+        bodyTouchStartY = e.touches[0].clientY;
+        canPullSheet = bodyEl.scrollTop <= 0;
+      }, { passive: true });
+
+      bodyEl.addEventListener('touchmove', (e) => {
+        if (!canPullSheet) return;
+        const y = e.touches[0].clientY;
+        const dy = y - bodyTouchStartY;
+        if (!dragging && dy > 10 && bodyEl.scrollTop <= 0) {
+          beginDrag(y);
+        }
+        if (dragging) {
+          if (e.cancelable) e.preventDefault();
+          moveDrag(y);
+        }
+      }, { passive: false });
+
+      bodyEl.addEventListener('touchend', () => {
+        if (dragging) endDrag();
+        canPullSheet = false;
+      });
+    }
   }
 
-  function openEntitySheet(ref) {
+  function openEntitySheet(ref, navOpts = {}) {
     if (!STATE.kg || !ref) return;
     const [kind, id] = ref.split(':');
 
@@ -1619,7 +2540,7 @@
 
         ${renderCitations(a.citations)}
       `;
-      openSheet('规范活性分子专论 · Canonical Active', a.cn_name, html, { type: 'entity', ref });
+      openSheet('规范活性分子专论 · Canonical Active', a.cn_name, html, { type: 'entity', ref }, navOpts);
       return;
     }
 
@@ -1645,7 +2566,7 @@
         </div>
         ${renderCitations(t.citations)}
       `;
-      openSheet('底层递送与工艺工程 · Technology', t.name, html, { type: 'entity', ref });
+      openSheet('底层递送与工艺工程 · Technology', t.name, html, { type: 'entity', ref }, navOpts);
       return;
     }
 
@@ -1659,14 +2580,24 @@
         <div class="takeaway-box"><strong>核心结论：</strong>${esc(layer.takeaway)}</div>
         ${renderCitations(fd.citations)}
       `;
-      openSheet(fd.module, fd.title, html, { type: 'entity', ref });
+      openSheet(fd.module, fd.title, html, { type: 'entity', ref }, navOpts);
       return;
     }
 
     if (kind === 'dossier') {
       const d = STATE.kg.dossiers.find((x) => x.id === id);
       if (!d) return;
-      const localNote = STATE.sensoryJournal[d.id] || { ...d.rheology_baseline, savedAt: null };
+      const savedEntry = STATE.sensoryJournal[d.id];
+      const localNote = savedEntry || { ...d.rheology_baseline };
+      const hasCustomJournal = Boolean(savedEntry);
+
+      // Parse dossier ingredients with the exact same 6-rule engine so every chip is interactive ("同一件事，处处一样")
+      const rawIngString = d.ingredients.join('\n').replace(/--- 中国法规 0\.1% 其他微量成分分界线 ---/, '其他微量成分：');
+      const parsedDossierInci = window.DermaINCI ? window.DermaINCI.analyzeINCI(rawIngString) : null;
+      const dTokens = parsedDossierInci ? parsedDossierInci.tokens : [];
+      const dBoundaryIdx = parsedDossierInci && parsedDossierInci.boundary.index >= 0
+        ? parsedDossierInci.boundary.index
+        : d.concentration_boundary.anchor_index;
 
       const html = `
         <div class="dossier-spine-box">
@@ -1676,26 +2607,33 @@
           版本锚点：${esc(d.spine.gtin_note)}
         </div>
 
-        <!-- CARD 1: COMPLIANCE INCI & BOUNDARY -->
-        <section class="four-card-block">
+        <!-- CARD 1: COMPLIANCE INCI & BOUNDARY (Interactive Tokens!) -->
+        <section class="four-card-block" id="dossier-card-1">
           <div class="four-card-head">
             <span class="four-card-num">第一卡 · 合规配料与浓度分界线</span>
             <span class="badge badge-c">${esc(d.concentration_boundary.rule.split('（')[0])}</span>
           </div>
-          <p class="muted-xs" style="margin-bottom:8px;">${esc(d.concentration_boundary.note)}</p>
+          <p class="muted-xs" style="margin-bottom:6px;">${esc(d.concentration_boundary.note)}</p>
+          <p class="muted-xs" style="margin-bottom:6px;color:var(--accent-ink);">点高亮活性物可直达专论，点任意基质词元可展开职能（再点收回）：</p>
           <div class="inci-flow">
-            ${d.ingredients.map((ing, idx) => {
-              if (ing.startsWith('---')) {
-                return `<div class="boundary-divider">▼ 中国法规 0.1% 其他微量成分强制分界线（以下排序无浓度高低含义）▼</div>`;
-              }
-              const divider = (!d.ingredients.some((x) => x.startsWith('---')) && idx === d.concentration_boundary.anchor_index)
-                ? `<div class="boundary-divider">▼ ~1% 浓度经验推算锚点 ▼</div>`
+            ${dTokens.map((t, idx) => {
+              const divider = idx === dBoundaryIdx
+                ? `<div class="boundary-divider">${d.ingredients.some((x) => x.startsWith('---')) ? '▼ 中国法规 0.1% 其他微量成分强制分界线（以下排序无浓度高低含义）▼' : '▼ ~1% 浓度经验推算锚点 ▼'}</div>`
                 : '';
-              return `${divider}<span class="inci-chip">${esc(ing)}</span>`;
+              const cls = t.isNano || t.allergens.length ? 'is-warn' : (t.activeId ? 'is-active' : '');
+              const chipHtml = t.activeId
+                ? `<button type="button" class="inci-chip ${cls}" data-open-entity="active:${t.activeId}">#${t.rank} ${esc(t.display)} ↗</button>`
+                : `<button type="button" class="inci-chip ${cls}" data-inspect-idx="${idx}">#${t.rank} ${esc(t.display)}</button>`;
+              return divider + chipHtml;
             }).join('')}
           </div>
+          <div class="collapsible-panel" id="dossier-token-inspector-collapse" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="inci-inspector-card" id="dossier-token-inspector-body"></div>
+            </div>
+          </div>
           <div class="btn-row">
-            <button type="button" class="btn-secondary" id="btn-send-dossier-to-inci" style="min-height:34px;font-size:0.78rem;">送入 6 规则 INCI 解析器深度透视 ↗</button>
+            <button type="button" class="btn-secondary" id="btn-send-dossier-to-inci" style="min-height:34px;font-size:0.78rem;">在 6 规则 INCI 工具中打开完整报告 ↗</button>
           </div>
         </section>
 
@@ -1741,14 +2679,16 @@
           </div>
         </section>
 
-        <!-- CARD 4: PHYSICALLY ISOLATED RHEOLOGY BASELINE & LOCAL PERSONAL JOURNAL -->
-        <section class="four-card-block" style="border-style:dashed;">
+        <!-- CARD 4: AUTO-SAVING DUAL-MARKER RHEOLOGY & LOCAL PERSONAL JOURNAL -->
+        <section class="four-card-block" style="border-style:dashed;" id="dossier-card-4">
           <div class="four-card-head">
             <span class="four-card-num">第四卡 · 物理隔离流变基线 &amp; 个人实测手账</span>
-            <span class="badge badge-neutral">绝不干扰科学定级</span>
+            <span class="badge ${hasCustomJournal ? 'badge-a' : 'badge-neutral'}" id="sensory-save-badge">
+              ${hasCustomJournal ? `已自动保存至本机 (${esc(savedEntry.savedAt || '刚刚')})` : '客观流变基线 · 拖动即自动记录'}
+            </span>
           </div>
           <p class="muted-xs" style="margin-bottom:10px;">
-            本平台坚持<strong>零伪造网友评分</strong>。下方基线基于溶剂/乳化体系客观推演（${esc(d.rheology_baseline.note)}）；您可拖动滑块记录仅存于本机 iPhone 的个人真实肤感。
+            坚持<strong>零伪造网友评分</strong>。竖线刻度代表配方客观流变基线（${esc(d.rheology_baseline.note)}）；拖动滑块即<strong>自动保存</strong>您本机专属肤感，绝不打断阅读。
           </p>
 
           ${renderSensorySliderRow('texture', '质地轻薄度', '极稀水感', '丰润厚霜', d.rheology_baseline.texture, localNote.texture)}
@@ -1757,9 +2697,8 @@
           ${renderSensorySliderRow('pilling_risk', '叠搭搓泥感', '极难搓泥', '较易搓泥', d.rheology_baseline.pilling_risk, localNote.pilling_risk)}
           ${renderSensorySliderRow('scent', '气味存在感', '几乎无味', '气味明显', d.rheology_baseline.scent, localNote.scent)}
 
-          <div class="btn-row" style="margin-top:10px;">
-            <button type="button" class="btn-primary" id="btn-save-sensory" style="min-height:36px;font-size:0.8rem;">保存至本机个人手账</button>
-            ${STATE.sensoryJournal[d.id] ? '<button type="button" class="btn-secondary" id="btn-reset-sensory" style="min-height:36px;font-size:0.8rem;">恢复流变基线</button>' : ''}
+          <div class="btn-row" id="sensory-reset-row" ${!hasCustomJournal ? 'hidden' : ''} style="margin-top:8px;">
+            <button type="button" class="btn-secondary" id="btn-reset-sensory" style="min-height:34px;font-size:0.78rem;">恢复客观流变基线</button>
           </div>
         </section>
 
@@ -1768,71 +2707,149 @@
         </div>
       `;
 
-      openSheet(`${d.brand} · 四卡分离循证档案`, d.name, html, { type: 'entity', ref });
+      openSheet(`${d.brand} · 四卡分离循证档案`, d.name, html, { type: 'entity', ref }, navOpts);
 
-      // Bind sheet-specific interactions
-      const sendBtn = $('#btn-send-dossier-to-inci');
-      if (sendBtn) {
-        sendBtn.addEventListener('click', () => {
-          const text = d.ingredients.filter((x) => !x.startsWith('---')).join(', ');
-          STATE.inciInput = d.ingredients.join('\n').replace(/--- 中国法规 0\.1% 其他微量成分分界线 ---/, '其他微量成分：');
-          STATE.inciResult = window.DermaINCI.analyzeINCI(STATE.inciInput);
-          closeSheet();
-          STATE.toolsSub = 'inci';
-          switchTab('tools');
-          renderToolsStage();
-          showToast('已将该单品全成分送入 6 规则 INCI 解析器');
-        });
+      const card1El = $('#dossier-card-1');
+      if (card1El && parsedDossierInci) {
+        bindTokenInspectorEvents(card1El, dTokens, dBoundaryIdx, parsedDossierInci.market, '#dossier-token-inspector-collapse', '#dossier-token-inspector-body');
       }
 
-      const saveBtn = $('#btn-save-sensory');
-      if (saveBtn) {
-        saveBtn.addEventListener('click', () => {
-          const record = { savedAt: new Date().toLocaleDateString('zh-CN') };
-          $$('.sensory-slider').forEach((sl) => { record[sl.dataset.metric] = Number(sl.value); });
+      // Send to Tool 1
+      $('#btn-send-dossier-to-inci')?.addEventListener('click', () => {
+        STATE.inciInput = rawIngString;
+        STATE.activeSampleId = '';
+        STATE.inciResult = parsedDossierInci;
+        closeSheet();
+        STATE.toolsSub = 'inci';
+        syncSubSegActive('#tools-sub-seg', 'inci');
+        renderToolsStage();
+        switchTab('tools');
+        showToast('已将该单品全成分载入 6 规则 INCI 解析器');
+      });
+
+      // Instant 1:1 Auto-Save Sensory Sliders (Zero scroll jump, zero manual Save click!)
+      const card4El = $('#dossier-card-4');
+      const saveBadge = $('#sensory-save-badge');
+      const resetRow = $('#sensory-reset-row');
+
+      const persistSlidersSilent = () => {
+        const record = { savedAt: new Date().toLocaleDateString('zh-CN') };
+        let differsFromBaseline = false;
+        $$('.sensory-slider', card4El).forEach((sl) => {
+          const k = sl.dataset.metric;
+          const v = Number(sl.value);
+          record[k] = v;
+          if (v !== d.rheology_baseline[k]) differsFromBaseline = true;
+        });
+
+        if (differsFromBaseline) {
           STATE.sensoryJournal[d.id] = record;
           saveJson(STORAGE_KEYS.journal, STATE.sensoryJournal);
-          renderDossiersStage();
-          showToast('已保存个人实测肤感手账（仅存于本机）');
-          openEntitySheet(ref);
-        });
-      }
-
-      const resetBtn = $('#btn-reset-sensory');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          const backup = STATE.sensoryJournal[d.id];
+          if (saveBadge) {
+            saveBadge.className = 'badge badge-a';
+            saveBadge.textContent = '已自动保存至本机';
+          }
+          if (resetRow) resetRow.hidden = false;
+        } else {
           delete STATE.sensoryJournal[d.id];
           saveJson(STORAGE_KEYS.journal, STATE.sensoryJournal);
-          renderDossiersStage();
-          openEntitySheet(ref);
+          if (saveBadge) {
+            saveBadge.className = 'badge badge-neutral';
+            saveBadge.textContent = '与流变基线一致';
+          }
+          if (resetRow) resetRow.hidden = true;
+        }
+        if (STATE.dossiersSub === 'products') renderDossiersStage();
+      };
+
+      $$('.sensory-slider', card4El).forEach((sl) => {
+        const key = sl.dataset.metric;
+        const fillEl = $(`#fill-${key}`, card4El);
+        const valEl = $(`#val-${key}`, card4El);
+        const baseVal = d.rheology_baseline[key];
+
+        sl.addEventListener('pointerdown', () => fillEl?.classList.add('dragging'));
+        sl.addEventListener('pointerup', () => fillEl?.classList.remove('dragging'));
+        sl.addEventListener('input', () => {
+          const v = Number(sl.value);
+          if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.01, v / 100)})`;
+          if (valEl) {
+            const delta = v - baseVal;
+            valEl.textContent = delta === 0 ? `${v}` : `${v} (${delta > 0 ? `+${delta}` : delta})`;
+          }
+          persistSlidersSilent();
+        });
+      });
+
+      // Smooth in-place reset to baseline with 1-tap Undo (Zero scroll jump!)
+      $('#btn-reset-sensory')?.addEventListener('click', () => {
+        const backup = STATE.sensoryJournal[d.id] ? { ...STATE.sensoryJournal[d.id] } : null;
+        delete STATE.sensoryJournal[d.id];
+        saveJson(STORAGE_KEYS.journal, STATE.sensoryJournal);
+
+        const applyValuesInPlace = (vals, isCustom) => {
+          $$('.sensory-slider', card4El).forEach((sl) => {
+            const k = sl.dataset.metric;
+            const v = vals[k];
+            const baseV = d.rheology_baseline[k];
+            sl.value = String(v);
+            const fillEl = $(`#fill-${k}`, card4El);
+            if (fillEl) {
+              fillEl.classList.remove('dragging');
+              fillEl.style.transform = `scaleX(${Math.max(0.01, v / 100)})`;
+            }
+            const valEl = $(`#val-${k}`, card4El);
+            if (valEl) {
+              const delta = v - baseV;
+              valEl.textContent = delta === 0 ? `${v}` : `${v} (${delta > 0 ? `+${delta}` : delta})`;
+            }
+          });
+          if (saveBadge) {
+            saveBadge.className = isCustom ? 'badge badge-a' : 'badge badge-neutral';
+            saveBadge.textContent = isCustom ? '已恢复您的个人记录' : '已回归客观流变基线';
+          }
+          if (resetRow) resetRow.hidden = !isCustom;
+          if (STATE.dossiersSub === 'products') renderDossiersStage();
+        };
+
+        applyValuesInPlace(d.rheology_baseline, false);
+
+        if (backup) {
           showToast('已恢复客观流变基线', {
             actionLabel: '撤销',
             onAction: () => {
               STATE.sensoryJournal[d.id] = backup;
               saveJson(STORAGE_KEYS.journal, STATE.sensoryJournal);
-              renderDossiersStage();
+              applyValuesInPlace(backup, true);
             },
           });
-        });
-      }
+        }
+      });
     }
   }
 
   function renderSensorySliderRow(key, title, leftLbl, rightLbl, baselineVal, currentVal) {
+    const delta = currentVal - baselineVal;
+    const valText = delta === 0 ? `${currentVal}` : `${currentVal} (${delta > 0 ? `+${delta}` : delta})`;
     return `
       <div class="spectrum-row">
         <div class="spectrum-labels">
-          <span><strong>${esc(title)}</strong>（${esc(leftLbl)}）</span>
-          <span>基线 ${baselineVal} · 当前 <strong id="val-${key}">${currentVal}</strong>（${esc(rightLbl)}）</span>
+          <span><strong>${esc(title)}</strong>（${esc(leftLbl)} → ${esc(rightLbl)}）</span>
+          <span style="font-variant-numeric:tabular-nums;">基线 ${baselineVal} · 当前 <strong id="val-${key}" style="color:var(--accent-ink);">${esc(valText)}</strong></span>
         </div>
-        <input type="range" class="sensory-slider" min="0" max="100" value="${currentVal}" data-metric="${key}" oninput="document.getElementById('val-${key}').textContent=this.value">
+        <div class="sensory-track-wrap">
+          <div class="baseline-tick" style="left:${baselineVal}%;" title="配方客观流变基线 ${baselineVal}"></div>
+          <div class="spectrum-track">
+            <div class="spectrum-fill" id="fill-${key}" style="transform:scaleX(${Math.max(0.01, currentVal / 100)});"></div>
+          </div>
+          <input type="range" class="sensory-slider" min="0" max="100" value="${currentVal}" data-metric="${key}" aria-label="${esc(title)}">
+        </div>
       </div>
     `;
   }
 
   // =========================================================================
-  // 9. PROVENANCE AUDIT SHEET & SETTINGS / COMPLIANCE SHEET
+  // 10. PROVENANCE AUDIT SHEET & SETTINGS / COMPLIANCE SHEET
   // =========================================================================
   function openProvenanceSheet() {
     const p = STATE.provenance;
@@ -1863,13 +2880,16 @@
         </div>
       ` : '<p class="card-body">正在读取溯源清单…</p>'}
     `;
-    openSheet('透明可查证治理底座', '全球公开数据源溯源审计', html);
+    openSheet('透明可查证治理底座', '全球公开数据源溯源审计', html, { type: 'provenance' });
   }
 
   function openSettingsSheet() {
     const savedPat = localStorage.getItem(STORAGE_KEYS.pat) || '';
     const journalCount = Object.keys(STATE.sensoryJournal).length;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
     const html = `
+      ${!isStandalone ? `
       <div class="four-card-block">
         <div class="four-card-num" style="margin-bottom:6px;">添加到 iPhone 主屏幕（获得原生 App 体验）</div>
         <ol class="sci-list" style="margin-top:0;">
@@ -1878,24 +2898,30 @@
           <li>下滑选择 <strong>「添加到主屏幕」</strong>，即可获得独立图标、灵动岛全屏适配与 0ms 离线秒开体验。</li>
         </ol>
       </div>
+      ` : ''}
 
       <div class="four-card-block">
-        <div class="four-card-num" style="margin-bottom:6px;">可选引擎三：远程一键唤醒 GitHub Actions 云端重抓</div>
-        <p class="muted-xs" style="margin-bottom:8px;">
-          日常点右上角刷新已自动从手机直连 Europe PMC &amp; ClinicalTrials 实时拉取；如需立刻触发 GitHub 云端全量深抓（含专业媒体与监管汇总），可填入仅存于本机的 Fine-Grained PAT（仅需 <code>actions:write</code> 权限）。
-        </p>
-        <input type="password" class="text-input" id="pat-input" style="padding:9px 12px;" value="${esc(savedPat)}" placeholder="github_pat_...（仅保存在当前 iPhone 本地）">
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="btn-trigger-actions">保存并唤醒云端抓取</button>
-          ${savedPat ? '<button type="button" class="btn-danger-ghost" id="btn-clear-pat">清除本地 Token</button>' : ''}
-        </div>
+        <div class="four-card-num" style="margin-bottom:6px;">本机个人肤感手账管理（已记录 ${journalCount} 款）</div>
+        ${journalCount > 0 ? `
+          <p class="muted-xs" style="margin-bottom:8px;">手账数据仅保存在当前手机本地，绝不上传任何第三方服务器。</p>
+          <div class="btn-row" style="margin-top:4px;">
+            <button type="button" class="btn-secondary" id="btn-export-journal">导出手账 JSON 备份</button>
+            <button type="button" class="btn-danger-ghost" id="btn-wipe-journal">清空全部本地手账</button>
+          </div>
+        ` : `
+          <p class="muted-xs" style="margin:0;">暂无本机手账记录（在任意单品档案「第四卡」拖动肤感滑块即可自动保存）。</p>
+        `}
       </div>
 
       <div class="four-card-block">
-        <div class="four-card-num" style="margin-bottom:6px;">本机个人肤感手账数据管理（共 ${journalCount} 条）</div>
-        <div class="btn-row" style="margin-top:4px;">
-          <button type="button" class="btn-secondary" id="btn-export-journal">导出手账 JSON 备份</button>
-          <button type="button" class="btn-danger-ghost" id="btn-wipe-journal">清空全部本地手账</button>
+        <div class="four-card-num" style="margin-bottom:6px;">高级选项：远程一键唤醒 GitHub Actions 云端重抓</div>
+        <p class="muted-xs" style="margin-bottom:8px;">
+          日常点右上角刷新已自动从手机直连 Europe PMC &amp; ClinicalTrials 实时拉取；如需立刻触发 GitHub 云端全量深抓，可填入仅存于本机的 Fine-Grained PAT（仅需 <code>actions:write</code> 权限）。
+        </p>
+        <input type="password" class="text-input" id="pat-input" style="padding:9px 12px;" value="${esc(savedPat)}" placeholder="github_pat_...（仅保存在当前设备本地）">
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-trigger-actions">保存并唤醒云端抓取</button>
+          ${savedPat ? '<button type="button" class="btn-danger-ghost" id="btn-clear-pat">清除本地 Token</button>' : ''}
         </div>
       </div>
 
@@ -1906,7 +2932,7 @@
         </ul>
       </div>
     `;
-    openSheet('偏好、离线备份与合规治理', '循证美研 · 系统设置', html);
+    openSheet('偏好、离线备份与合规治理', '循证美研 · 系统设置', html, { type: 'settings' }, { replaceCurrent: STATE.openSheetContext?.type === 'settings' });
 
     STATE.clearJournalArmed = false;
     STATE.clearPatArmed = false;
@@ -1923,76 +2949,109 @@
         triggerBtn.disabled = false;
         triggerBtn.textContent = '保存并唤醒云端抓取';
         showToast(res.message, { ms: 4200 });
+        openSettingsSheet();
       });
     }
 
     const clearPatBtn = $('#btn-clear-pat');
     if (clearPatBtn) {
+      let patArmTimer = null;
       clearPatBtn.addEventListener('click', () => {
         if (!STATE.clearPatArmed) {
           STATE.clearPatArmed = true;
           clearPatBtn.textContent = '再点一次确认清除';
+          patArmTimer = setTimeout(() => {
+            STATE.clearPatArmed = false;
+            if (clearPatBtn.isConnected) clearPatBtn.textContent = '清除本地 Token';
+          }, 3500);
           return;
         }
+        clearTimeout(patArmTimer);
+        const prevPat = localStorage.getItem(STORAGE_KEYS.pat);
         localStorage.removeItem(STORAGE_KEYS.pat);
-        showToast('已清除本地保存的 GitHub Token');
         openSettingsSheet();
+        showToast('已清除本地保存的 GitHub Token', {
+          actionLabel: '撤销',
+          onAction: () => {
+            if (prevPat) localStorage.setItem(STORAGE_KEYS.pat, prevPat);
+            if (STATE.openSheetContext?.type === 'settings') openSettingsSheet();
+          },
+        });
       });
     }
 
-    const exportBtn = $('#btn-export-journal');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(STATE.sensoryJournal, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `derma-evidence-journal-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('已导出个人手账 JSON 备份');
-      });
-    }
+    $('#btn-export-journal')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(STATE.sensoryJournal, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `derma-evidence-journal-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出个人手账 JSON 备份');
+    });
 
     const wipeBtn = $('#btn-wipe-journal');
     if (wipeBtn) {
+      let wipeArmTimer = null;
       wipeBtn.addEventListener('click', () => {
-        if (!Object.keys(STATE.sensoryJournal).length) {
-          showToast('当前本地手账为空');
-          return;
-        }
         if (!STATE.clearJournalArmed) {
           STATE.clearJournalArmed = true;
           wipeBtn.textContent = '再点一次确认清空';
+          wipeArmTimer = setTimeout(() => {
+            STATE.clearJournalArmed = false;
+            if (wipeBtn.isConnected) wipeBtn.textContent = '清空全部本地手账';
+          }, 3500);
           return;
         }
+        clearTimeout(wipeArmTimer);
+        const backup = { ...STATE.sensoryJournal };
         STATE.sensoryJournal = {};
         saveJson(STORAGE_KEYS.journal, {});
         renderDossiersStage();
-        showToast('已清空全部本地个人肤感手账');
         openSettingsSheet();
+        showToast('已清空全部本地个人手账', {
+          actionLabel: '撤销',
+          onAction: () => {
+            STATE.sensoryJournal = backup;
+            saveJson(STORAGE_KEYS.journal, backup);
+            renderDossiersStage();
+            if (STATE.openSheetContext?.type === 'settings') openSettingsSheet();
+          },
+        });
       });
     }
   }
 
   // =========================================================================
-  // 10. ON-DEMAND GLOBAL BIOMEDICAL LIVE SEARCH (Feed Tab)
+  // 11. ON-DEMAND GLOBAL BIOMEDICAL LIVE SEARCH (With Calm Skeletons & Retry)
   // =========================================================================
   async function executeLiveScienceSearch(query) {
+    const collapseEl = $('#live-search-status-collapse');
     const statusEl = $('#live-search-status');
+    const listEl = $('#live-feed-list');
     const btn = $('#btn-live-science-go');
     const clean = String(query || '').trim();
+
     if (!clean) {
       STATE.liveSearchResults = null;
-      if (statusEl) statusEl.hidden = true;
-      renderFeed();
+      setCollapsible(collapseEl, false);
+      renderFeed(true);
       return;
     }
 
     if (btn) { btn.disabled = true; btn.textContent = '直连中…'; }
     if (statusEl) {
-      statusEl.hidden = false;
-      statusEl.innerHTML = `<p class="muted-xs" style="margin-top:8px;">正在从手机浏览器直连 Europe PMC &amp; ClinicalTrials.gov 检索「${esc(clean)}」…</p>`;
+      statusEl.innerHTML = `<p class="muted-xs" style="margin-top:8px;">正在从浏览器直连 Europe PMC &amp; ClinicalTrials.gov 检索「${esc(clean)}」…</p>`;
+      setCollapsible(collapseEl, true);
+    }
+    if (listEl) {
+      listEl.innerHTML = `
+        <div class="skeleton-stack" aria-hidden="true">
+          <div class="skeleton-card"><div class="skel-line w-40"></div><div class="skel-line w-75"></div><div class="skel-line w-95"></div></div>
+          <div class="skeleton-card"><div class="skel-line w-40"></div><div class="skel-line w-75"></div><div class="skel-line w-95"></div></div>
+        </div>
+      `;
     }
 
     const res = await window.DermaLiveAPI.fetchLiveGlobalScience(clean);
@@ -2000,34 +3059,42 @@
 
     if (res.ok && res.items.length) {
       STATE.liveSearchResults = res;
+      STATE.feedCat = 'all';
+      $$('#feed-cat-filters .chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === 'all'));
       if (statusEl) {
         statusEl.innerHTML = `
           <div class="card-top-row" style="margin-top:9px;margin-bottom:0;">
-            <span class="muted-xs" style="margin:0;">已直连 ${esc(res.sources.join(' + '))} 命中 <strong>${res.items.length}</strong> 条（映射学术检索词：<code>${esc(res.mappedQuery)}</code>）</span>
+            <span class="muted-xs" style="margin:0;">已直连 ${esc(res.sources.join(' + '))} 命中 <strong>${res.items.length}</strong> 条（映射学术词：<code>${esc(res.mappedQuery)}</code>）</span>
             <button type="button" class="qtag" id="btn-exit-live-search">返回全部实时流</button>
           </div>
         `;
-        const exitBtn = $('#btn-exit-live-search', statusEl);
-        if (exitBtn) {
-          exitBtn.addEventListener('click', () => {
-            STATE.liveSearchResults = null;
-            const inp = $('#live-science-input');
-            if (inp) inp.value = '';
-            statusEl.hidden = true;
-            renderFeed();
-          });
-        }
+        $('#btn-exit-live-search', statusEl)?.addEventListener('click', () => {
+          STATE.liveSearchResults = null;
+          const inp = $('#live-science-input');
+          const clr = $('#btn-clear-live-input');
+          if (inp) { inp.value = ''; syncClearButton(inp, clr); }
+          setCollapsible(collapseEl, false);
+          renderFeed(true);
+        });
       }
-      renderFeed();
+      renderFeed(true);
     } else {
+      STATE.liveSearchResults = null;
+      renderFeed(false);
       if (statusEl) {
-        statusEl.innerHTML = `<p class="muted-xs" style="margin-top:8px;color:var(--grade-warn-ink);">暂未检索到对应英文文献或当前网络受限，请尝试更换更通用的成分名（如 retinol / ceramide / sunscreen）。</p>`;
+        statusEl.innerHTML = `
+          <div class="card-top-row" style="margin-top:8px;margin-bottom:0;">
+            <span class="muted-xs" style="margin:0;color:var(--grade-warn-ink);">暂未命中「${esc(clean)}」或当前外网受限，已保留下方本地循证流。</span>
+            <button type="button" class="qtag" id="btn-retry-live-search">重试</button>
+          </div>
+        `;
+        $('#btn-retry-live-search', statusEl)?.addEventListener('click', () => executeLiveScienceSearch(clean));
       }
     }
   }
 
   // =========================================================================
-  // 11. EVENT DELEGATION & BINDINGS
+  // 12. EVENT DELEGATION & BINDINGS
   // =========================================================================
   function bindStaticEvents() {
     // Bottom Tab Bar
@@ -2040,76 +3107,114 @@
       btn.addEventListener('click', () => {
         if (btn.dataset.level !== STATE.level) {
           applyReadingLevel(btn.dataset.level, true);
-          showToast(btn.dataset.level === 'basic' ? '已切至「通俗基础版」· 结论直给' : '已切至「硬核进阶版」· 展开机理与文献参数');
+          showToast(btn.dataset.level === 'basic' ? '已切至「通俗基础版」· 结论直给' : '已切至「硬核进阶版」· 展开通路与文献参数');
         }
       });
     });
 
-    // Sub-segmented controls (Science / Dossiers / Tools)
-    bindSubSeg('#science-sub-seg', '#science-sub-thumb', (val) => {
+    // Sub-segmented controls (Science / Dossiers / Tools) with directional stage swap
+    bindSubSeg('#science-sub-seg', '#science-sub-thumb', (val, dirX) => {
       STATE.scienceSub = val;
-      triggerSwap('#science-stage');
       renderScienceStage();
+      animateStageSwap('#science-stage', dirX);
     });
-    bindSubSeg('#dossiers-sub-seg', '#dossiers-sub-thumb', (val) => {
+    bindSubSeg('#dossiers-sub-seg', '#dossiers-sub-thumb', (val, dirX) => {
       STATE.dossiersSub = val;
-      triggerSwap('#dossiers-stage');
       renderDossiersStage();
+      animateStageSwap('#dossiers-stage', dirX);
     });
-    bindSubSeg('#tools-sub-seg', '#tools-sub-thumb', (val) => {
+    bindSubSeg('#tools-sub-seg', '#tools-sub-thumb', (val, dirX) => {
       STATE.toolsSub = val;
-      triggerSwap('#tools-stage');
       renderToolsStage();
+      animateStageSwap('#tools-stage', dirX);
     });
 
     // Top Actions
     $('#btn-live-refresh')?.addEventListener('click', handleOneTapRefresh);
     $('#btn-provenance')?.addEventListener('click', openProvenanceSheet);
-    $('#btn-settings')?.addEventListener('click', openSettingsSheet);
+    $('#btn-settings')?.addEventListener('click', () => {
+      // Tap gear while settings is open -> retract cleanly ("按下去有回应，再按能收回")
+      if (STATE.openSheetContext?.type === 'settings') closeSheet();
+      else openSettingsSheet();
+    });
     $('#btn-theme')?.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(next);
     });
 
-    // Global Search
+    // Global Search + Toggleable Quick Tags
     const gSearch = $('#global-search-input');
-    gSearch?.addEventListener('input', (e) => runGlobalSearch(e.target.value));
-    $('#btn-clear-search')?.addEventListener('click', () => {
+    const gClear = $('#btn-clear-search');
+    gSearch?.addEventListener('input', (e) => {
+      if (e.isComposing) return;
+      runGlobalSearch(e.target.value);
+    });
+    gSearch?.addEventListener('compositionend', (e) => runGlobalSearch(e.target.value));
+    gSearch?.addEventListener('paste', () => {
+      setTimeout(() => runGlobalSearch(gSearch.value), 0);
+    });
+    gClear?.addEventListener('click', () => {
       if (gSearch) { gSearch.value = ''; gSearch.focus(); }
       runGlobalSearch('');
     });
+
     $$('#quick-search-tags .qtag').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (gSearch) gSearch.value = btn.dataset.query;
-        runGlobalSearch(btn.dataset.query);
+        const q = btn.dataset.query;
+        // Tap same active quick tag again -> retract cleanly!
+        if (gSearch && gSearch.value.trim() === q) {
+          gSearch.value = '';
+          runGlobalSearch('');
+          return;
+        }
+        if (gSearch) gSearch.value = q;
+        scrollChipIntoCenter(btn);
+        runGlobalSearch(q);
       });
     });
 
-    // Feed Category Filter Pills
+    // Feed Category Filter Pills (Tap active category again -> retract to 'all')
     $$('#feed-cat-filters .chip').forEach((btn) => {
       btn.addEventListener('click', () => {
-        STATE.feedCat = btn.dataset.cat;
-        $$('#feed-cat-filters .chip').forEach((c) => c.classList.toggle('active', c === btn));
-        renderFeed();
+        const clicked = btn.dataset.cat;
+        const nextCat = (STATE.feedCat === clicked && clicked !== 'all') ? 'all' : clicked;
+        if (nextCat === STATE.feedCat) return;
+        STATE.feedCat = nextCat;
+        $$('#feed-cat-filters .chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === nextCat));
+        scrollChipIntoCenter(btn);
+        renderFeed(true);
       });
     });
 
-    // Feed Live Biomedical Search Form
+    // Feed Live Biomedical Search Form + Unified Clear Button
+    const liveInp = $('#live-science-input');
+    const liveClr = $('#btn-clear-live-input');
+    liveInp?.addEventListener('input', () => syncClearButton(liveInp, liveClr));
+    liveClr?.addEventListener('click', () => {
+      if (liveInp) { liveInp.value = ''; liveInp.focus(); }
+      syncClearButton(liveInp, liveClr);
+      if (STATE.liveSearchResults) {
+        STATE.liveSearchResults = null;
+        setCollapsible('#live-search-status-collapse', false);
+        renderFeed(true);
+      }
+    });
     $('#live-science-search-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      executeLiveScienceSearch($('#live-science-input')?.value || '');
+      executeLiveScienceSearch(liveInp?.value || '');
     });
 
-    // Bottom Sheet Close
+    // Bottom Sheet Navigation Back & Close
+    $('#btn-sheet-back')?.addEventListener('click', popSheetHistory);
     $('#btn-sheet-close')?.addEventListener('click', closeSheet);
     $('#sheet-backdrop')?.addEventListener('click', (e) => {
-      if (e.target.id === 'sheet-backdrop') closeSheet();
+      if (e.target.id === 'sheet-backdrop' || e.target.id === 'sheet-scrim') closeSheet();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeSheet();
     });
 
-    // Global Event Delegation for Accordions, Entity Cross-Links & KPI Jumps
+    // Global Delegation for Accordions (persisting state!), Entity Cross-Links & KPI Jumps
     document.addEventListener('click', (e) => {
       const accBtn = e.target.closest('.acc-trigger');
       if (accBtn) {
@@ -2117,6 +3222,11 @@
         if (item) {
           const isOpen = item.classList.toggle('open');
           accBtn.setAttribute('aria-expanded', String(isOpen));
+          const accId = item.dataset.accId;
+          if (accId) {
+            if (isOpen) STATE.openAccordions.add(accId);
+            else STATE.openAccordions.delete(accId);
+          }
         }
         return;
       }
@@ -2138,6 +3248,10 @@
           STATE.dossiersSub = sub;
           syncSubSegActive('#dossiers-sub-seg', sub);
           renderDossiersStage();
+        } else if (tab === 'feed' && sub) {
+          STATE.feedCat = sub;
+          $$('#feed-cat-filters .chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === sub));
+          renderFeed(false);
         }
         switchTab(tab);
       }
@@ -2147,16 +3261,19 @@
   function bindSubSeg(segSel, thumbSel, onChange) {
     const seg = $(segSel);
     if (!seg) return;
-    $$('.seg-btn', seg).forEach((btn) => {
+    const btns = $$('.seg-btn', seg);
+    btns.forEach((btn, nextIdx) => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('active')) return;
-        $$('.seg-btn', seg).forEach((b) => {
+        const prevIdx = btns.findIndex((b) => b.classList.contains('active'));
+        const dirX = nextIdx >= prevIdx ? 10 : -10;
+        btns.forEach((b) => {
           const on = b === btn;
           b.classList.toggle('active', on);
           b.setAttribute('aria-selected', String(on));
         });
         positionSegThumb(segSel, thumbSel, btn);
-        onChange(btn.dataset.sub);
+        onChange(btn.dataset.sub, dirX);
       });
     });
   }
@@ -2171,12 +3288,13 @@
     });
   }
 
-  function triggerSwap(stageSel) {
+  function animateStageSwap(stageSel, dirX = 8) {
     const el = $(stageSel);
     if (!el) return;
-    el.classList.remove('fade-swap');
-    void el.offsetWidth;
-    el.classList.add('fade-swap');
+    runMotion(el, [
+      { opacity: 0, transform: `translate3d(${dirX}px, 0, 0)` },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+    ], 200);
   }
 
   document.addEventListener('DOMContentLoaded', init);

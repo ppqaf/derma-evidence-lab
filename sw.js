@@ -1,7 +1,9 @@
 /* ==========================================================================
-   DermaEvidence Service Worker — Offline-First Shell + Network-First Live Data
+   DermaEvidence Service Worker (v1.2.1)
+   - Network-first with fast offline fallback so deployed updates take effect
+     immediately on first load, while offline iPhone mode remains 100% intact.
    ========================================================================== */
-const CACHE_NAME = 'derma-evidence-v1.1.0';
+const CACHE_NAME = 'derma-evidence-v1.2.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -39,40 +41,26 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // External live APIs (Europe PMC, PubMed, ClinicalTrials, OpenFDA, OpenBeautyFacts): always network
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
-  // Data JSON snapshots: Network-First so one-tap refresh always gets fresh Actions commits
-  if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
+  // Icons & static images: Cache-First for 0ms visual paint
+  if (url.pathname.includes('/icons/')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req))
     );
     return;
   }
 
-  // App shell: Stale-While-Revalidate for 0ms instant iPhone open + silent background upgrade
+  // HTML, CSS, JS, and Data JSONs: Network-First with cache fallback for instant updates + offline resilience
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });

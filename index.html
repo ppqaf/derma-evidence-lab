@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
-  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/style.css?v=1.2.1">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -23,7 +23,7 @@
     <header class="top-bar" id="top-bar">
       <div class="top-bar-inner">
         <div class="brand-cluster">
-          <img src="./icons/apple-touch-icon.png" alt="循证美研图标" class="brand-mark" width="32" height="32">
+          <img src="./icons/apple-touch-icon.png" alt="循证美研图标" class="brand-mark" width="34" height="34">
           <div class="brand-text">
             <h1 class="brand-title">循证美研</h1>
             <button type="button" class="sync-pill" id="btn-provenance" aria-label="查看数据源溯源审计">
@@ -44,6 +44,9 @@
             <svg class="ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path class="check-path" d="M5 13l4 4L19 7"/>
             </svg>
+            <svg class="ic ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/>
+            </svg>
           </button>
 
           <button type="button" class="icon-btn" id="btn-theme" aria-label="切换日间或夜间主题" title="切换深浅色">
@@ -57,7 +60,7 @@
           </button>
 
           <button type="button" class="icon-btn" id="btn-settings" aria-label="合规声明与云端更新设置" title="设置与合规">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="ic ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
             </svg>
@@ -65,7 +68,7 @@
         </div>
       </div>
 
-      <!-- Dual-Layer Reading Mode Segmented Control (UpToDate Basics vs Beyond) -->
+      <!-- Dual-Layer Reading Mode Segmented Control (Works Consistently Across All 5 Tabs) -->
       <div class="level-bar">
         <div class="seg-control" id="reading-level-seg" role="tablist" aria-label="科普阅读深度切换">
           <div class="seg-thumb" id="reading-level-thumb" aria-hidden="true"></div>
@@ -86,18 +89,18 @@
          =================================================================== -->
     <main class="main-content" id="main-content">
 
-      <!-- TAB 1: 总览雷达 (Radar & Multi-Hop Graph Search) -->
+      <!-- TAB 1: 总览雷达 (Radar & Multi-Hop Graph Search + Auto INCI Detection) -->
       <section class="tab-panel active" id="panel-radar" data-tab="radar" aria-label="总览雷达">
         <div class="search-card">
-          <label for="global-search-input" class="sr-only">检索护肤科学图谱</label>
+          <label for="global-search-input" class="sr-only">检索护肤科学图谱或直接粘贴配料表</label>
           <div class="search-field">
             <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
-            <input type="search" id="global-search-input" placeholder="搜成分、通路、递送技术、单品或法规（如：麦色滤、玻色因、玫瑰痤疮）" autocomplete="off">
-            <button type="button" class="search-clear" id="btn-clear-search" hidden aria-label="清空搜索">×</button>
+            <input type="search" class="unified-search-input" id="global-search-input" placeholder="搜成分、品牌、专利，或直接粘贴整段配料表" autocomplete="off">
+            <button type="button" class="search-clear" id="btn-clear-search" aria-label="清空搜索" tabindex="-1">×</button>
           </div>
-          <div class="quick-tags" id="quick-search-tags">
+          <div class="quick-tags" id="quick-search-tags" aria-label="高频话题快筛（再点一次可收回）">
             <button type="button" class="qtag" data-query="麦色滤">麦色滤 400</button>
             <button type="button" class="qtag" data-query="玻色因">玻色因专利</button>
             <button type="button" class="qtag" data-query="视黄醇">视黄醇 / SLP</button>
@@ -105,7 +108,11 @@
             <button type="button" class="qtag" data-query="500">500 Da 纠偏</button>
             <button type="button" class="qtag" data-query="玫瑰痤疮">妆械边界</button>
           </div>
-          <div class="search-results-wrap" id="global-search-results" hidden></div>
+          <div class="collapsible-panel" id="global-search-collapse" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="search-results-wrap" id="global-search-results"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Calm Manifesto Strip -->
@@ -114,7 +121,7 @@
             <span class="badge badge-reg">Evidence Bench v1.0</span>
             <span class="principle-tagline">不打红绿灯安全分 · 不编造网友评分 · 每条结论可查源头</span>
           </div>
-          <p class="principle-copy" id="principle-copy">
+          <p class="principle-copy dual-text" id="principle-copy">
             皮肤安全遵循毒理学公式 <strong>风险 = 危害 × 暴露量</strong>。点击下方卡片随时穿透「生理通路 ↔ 活性分子 ↔ 递送工程 ↔ 真实单品四卡档案」。
           </p>
         </div>
@@ -191,17 +198,27 @@
           <div class="live-search-head">
             <div>
               <h2 class="card-title-sm">全球公开医学库实时深搜</h2>
-              <p class="muted-xs">手机直连 Europe PMC &amp; ClinicalTrials.gov（支持输入中文成分名，系统自动译为专业英文检索）</p>
+              <p class="muted-xs">直连 Europe PMC &amp; ClinicalTrials.gov（输入中文自动译为学术英文检索）</p>
             </div>
           </div>
           <form class="live-search-form" id="live-science-search-form">
-            <input type="search" id="live-science-input" placeholder="如：神经酰胺、视黄醇、麦色滤、玫瑰痤疮、bakuchiol" autocomplete="off">
+            <div class="search-field" style="flex:1;">
+              <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="search" class="unified-search-input" id="live-science-input" placeholder="如：神经酰胺、视黄醇、麦色滤、玫瑰痤疮" autocomplete="off">
+              <button type="button" class="search-clear" id="btn-clear-live-input" aria-label="清空检索词" tabindex="-1">×</button>
+            </div>
             <button type="submit" class="btn-primary" id="btn-live-science-go">实时检索</button>
           </form>
-          <div class="live-search-status" id="live-search-status" hidden></div>
+          <div class="collapsible-panel" id="live-search-status-collapse" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="live-search-status" id="live-search-status"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- Category Filter Pills -->
+        <!-- Category Filter Pills (Counts dynamically hydrated) -->
         <div class="filter-bar" id="feed-cat-filters" role="group" aria-label="文献类别筛选">
           <button type="button" class="chip active" data-cat="all">全部动态</button>
           <button type="button" class="chip" data-cat="paper">顶刊论文</button>
@@ -260,14 +277,21 @@
   </div>
 
   <!-- ===================================================================
-       INTERACTIVE APPLE-STYLE DRAG-TO-DISMISS BOTTOM SHEET
+       INTERACTIVE APPLE-STYLE DRAG-TO-DISMISS BOTTOM SHEET WITH BACK STACK
        =================================================================== -->
   <div class="sheet-backdrop" id="sheet-backdrop" hidden aria-hidden="true">
+    <div class="sheet-scrim" id="sheet-scrim" aria-hidden="true"></div>
     <div class="sheet-dialog" id="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-drag-zone" id="sheet-drag-zone">
         <div class="sheet-handle" aria-hidden="true"></div>
       </div>
       <div class="sheet-header">
+        <button type="button" class="sheet-back" id="btn-sheet-back" hidden aria-label="返回上一层详情">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span id="sheet-back-label">返回</span>
+        </button>
         <div class="sheet-title-wrap">
           <span class="sheet-kicker" id="sheet-kicker"></span>
           <h2 class="sheet-title" id="sheet-title">详情</h2>
@@ -291,10 +315,10 @@
   </div>
 
   <!-- 0ms Instant Offline Hydration Bundle -->
-  <script src="./data/snapshot.js"></script>
-  <script src="./js/inci-engine.js"></script>
-  <script src="./js/routine-engine.js"></script>
-  <script src="./js/live-api.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./data/snapshot.js?v=1.2.1"></script>
+  <script src="./js/inci-engine.js?v=1.2.1"></script>
+  <script src="./js/routine-engine.js?v=1.2.1"></script>
+  <script src="./js/live-api.js?v=1.2.1"></script>
+  <script src="./js/app.js?v=1.2.1"></script>
 </body>
 </html>
