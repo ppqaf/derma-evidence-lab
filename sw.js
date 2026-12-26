@@ -1,7 +1,7 @@
 /* ==========================================================================
    DermaEvidence Service Worker — Offline-First Shell + Network-First Live Data
    ========================================================================== */
-const CACHE_NAME = 'derma-evidence-v1.0.0';
+const CACHE_NAME = 'derma-evidence-v1.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -568,15 +568,26 @@
       const q = STATE.activeFilter.trim().toLowerCase();
       const filtered = kg.actives.filter((a) => {
         if (!q) return true;
-        return `${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category}`.toLowerCase().includes(q);
+        const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product} ${p.formula_ratio}`).join(' ');
+        const usageText = a.usage_guide ? `${a.usage_guide.timing} ${a.usage_guide.pairing_do}` : '';
+        return `${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${prodsText} ${usageText}`.toLowerCase().includes(q);
       });
 
       stage.innerHTML = `
         <div class="search-card" style="margin-bottom:12px;">
-          <input type="search" class="text-input" id="active-filter-input" style="padding:9px 12px;" value="${esc(STATE.activeFilter)}" placeholder="筛选分子（如：视黄醇、烟酰胺、377、防晒、神经酰胺）">
+          <input type="search" class="text-input" id="active-filter-input" style="padding:9px 12px;" value="${esc(STATE.activeFilter)}" placeholder="搜分子、品牌或产品名（如：视黄醇、修丽可、宝拉珍选、晚间）">
         </div>
         <div class="card-stack">
-          ${filtered.map((a) => `
+          ${filtered.map((a) => {
+            const reps = a.representative_products || [];
+            const brandPreview = reps.slice(0, 2).map((p) => {
+              const firstPart = p.brand.split('/')[0].trim();
+              const cnMatch = firstPart.match(/[\u4e00-\u9fa5A-Za-z0-9·]+$/);
+              const cnOnly = firstPart.match(/[\u4e00-\u9fa5]{2,}/);
+              return cnOnly ? cnOnly[0] : (cnMatch ? firstPart.split('（')[0].trim() : firstPart);
+            }).join(' · ');
+            const shortTiming = a.usage_guide ? a.usage_guide.timing.split('（')[0].split('，')[0] : '';
+            return `
             <button type="button" class="card card-interactive" data-open-entity="active:${a.id}">
               <div class="card-top-row">
                 <span class="badge ${gradeBadgeClass(a.grade)}">${esc(gradeShortText(a.grade))}</span>
@@ -586,10 +597,13 @@
               <p class="muted-xs" style="margin-bottom:6px;">INCI: ${esc(a.inci)} · ${esc(a.category)}</p>
               <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
               <div class="pill-row">
-                <span class="signal-tag">常见起效区间：${esc(a.typical_conc)}</span>
+                <span class="signal-tag">起效比例：${esc(a.typical_conc.split('（')[0])}</span>
+                ${shortTiming ? `<span class="signal-tag">${esc(shortTiming)}</span>` : ''}
+                ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 · 看配方与用法 ↗</span>` : ''}
               </div>
             </button>
-          `).join('') || '<p class="muted-xs" style="text-align:center;padding:24px;">未匹配到对应活性分子</p>'}
+          `;
+          }).join('') || '<p class="muted-xs" style="text-align:center;padding:24px;">未匹配到对应活性分子或涉及品牌</p>'}
         </div>
       `;
 
@@ -1334,8 +1348,20 @@
     const hits = [];
 
     STATE.kg.actives.forEach((a) => {
-      if (`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${a.basic}`.toLowerCase().includes(low)) {
-        hits.push({ kind: '分子专论', title: a.cn_name, sub: `${a.inci} · ${a.category}`, ref: `active:${a.id}`, badge: gradeBadgeClass(a.grade) });
+      const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product}`).join(' ');
+      if (`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${a.basic} ${prodsText}`.toLowerCase().includes(low)) {
+        const repShort = (a.representative_products || []).slice(0, 2).map((p) => {
+          const firstPart = p.brand.split('/')[0].trim();
+          const cnOnly = firstPart.match(/[\u4e00-\u9fa5]{2,}/);
+          return cnOnly ? cnOnly[0] : firstPart.split('（')[0].trim();
+        }).join(' / ');
+        hits.push({
+          kind: '分子专论',
+          title: a.cn_name,
+          sub: `${a.inci}${repShort ? ` · 涉及 ${repShort} 等` : ''}`,
+          ref: `active:${a.id}`,
+          badge: gradeBadgeClass(a.grade),
+        });
       }
     });
     STATE.kg.dossiers.forEach((d) => {
@@ -1493,16 +1519,80 @@
       const a = STATE.kg.actives.find((x) => x.id === id);
       if (!a) return;
       const linkedDossiers = STATE.kg.dossiers.filter((d) => (d.engineering.linked_actives || []).includes(a.id));
+      const fg = a.formula_ratio_guide;
+      const reps = a.representative_products || [];
+      const ug = a.usage_guide;
       const html = `
         <div class="card-top-row" style="margin-bottom:10px;">
           <span class="badge ${gradeBadgeClass(a.grade)}">${esc(a.grade_label)}</span>
           <span class="badge badge-neutral">MW ${a.mw_da} Da · CAS ${esc(a.cas)}</span>
         </div>
         <p class="muted-xs" style="margin-bottom:10px;">PCPC INCI: <strong>${esc(a.inci)}</strong> · 常见起效区间：${esc(a.typical_conc)}</p>
+
         <div class="four-card-block">
           <div class="four-card-num" style="margin-bottom:5px;">${STATE.level === 'basic' ? '通俗基础版机理' : '硬核进阶版药理与构效机制'}</div>
           <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
         </div>
+
+        ${(fg || reps.length) ? `
+        <div class="four-card-block">
+          <div class="four-card-head">
+            <span class="four-card-num">涉及化妆品牌、代表产品与配方比例</span>
+            <span class="badge badge-a">收录 ${reps.length} 款代表品</span>
+          </div>
+          ${fg ? `
+            <div class="takeaway-box" style="margin-top:0;margin-bottom:8px;font-size:0.8rem;">
+              <div><strong>有效浓度阶梯：</strong>${esc(fg.effective_range)}</div>
+              <div style="margin-top:4px;"><strong>经典协同比例：</strong>${esc(fg.golden_ratio)}</div>
+              <div style="margin-top:4px;color:var(--ink-2);"><strong>配方防坑提示：</strong>${esc(fg.formulation_notes)}</div>
+            </div>
+          ` : ''}
+          <div class="rep-prod-list">
+            ${reps.map((p) => `
+              <div class="rep-prod-item">
+                <div class="rep-prod-head">
+                  <span class="rep-prod-brand">${esc(p.brand)}</span>
+                  ${p.dossier_id ? `<button type="button" class="entity-pill" style="padding:3px 8px;font-size:0.7rem;" data-open-entity="dossier:${esc(p.dossier_id)}">穿透四卡档案</button>` : ''}
+                </div>
+                <p class="rep-prod-name">${esc(p.product)}</p>
+                <p class="rep-prod-ratio"><strong>配方比例：</strong>${esc(p.formula_ratio)}</p>
+              </div>
+            `).join('')}
+          </div>
+          <p class="muted-xs" style="margin-top:8px;">依据《商标法》第73条仅作客观科普列举，未公开商业机密比例项如实标注行业公开典型区间，无商业合作或带货导流。</p>
+        </div>
+        ` : ''}
+
+        ${ug ? `
+        <div class="four-card-block">
+          <div class="four-card-head">
+            <span class="four-card-num">科学使用说明（时段 · 频次 · 步骤 · 避坑）</span>
+            <span class="badge badge-reg">实操指南</span>
+          </div>
+          <div class="usage-grid">
+            <div class="usage-cell">
+              <span class="usage-cell-lbl">推荐时段</span>
+              ${esc(ug.timing)}
+            </div>
+            <div class="usage-cell">
+              <span class="usage-cell-lbl">使用频次与耐受</span>
+              ${esc(ug.frequency)}
+            </div>
+            <div class="usage-cell usage-cell-wide">
+              <span class="usage-cell-lbl">推荐用量与上脸步骤</span>
+              ${esc(ug.dosage_step)}
+            </div>
+            <div class="usage-cell usage-cell-wide">
+              <span class="usage-cell-lbl">黄金协同搭档</span>
+              ${esc(ug.pairing_do)}
+            </div>
+            <div class="usage-cell usage-cell-wide usage-cell-warn">
+              <span class="usage-cell-lbl">慎用、错开与特殊人群提醒</span>
+              ${esc(ug.pairing_avoid)}
+            </div>
+          </div>
+        </div>
+        ` : ''}
 
         <div class="four-card-block">
           <div class="four-card-num" style="margin-bottom:6px;">四大市场独立法规状态（非单一打分）</div>
