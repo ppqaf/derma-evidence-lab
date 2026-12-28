@@ -70,20 +70,58 @@
     { id: 'act-tinosorb-s', canonical: 'Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine', cn: 'Tinosorb S (广谱高稳定防晒剂)', role: '新一代广谱 UV 滤光剂', activeId: 'act-tinosorb-s', aliases: ['bis-ethylhexyloxyphenol methoxyphenyl triazine', 'bemotrizinol', '双-乙基己氧苯酚甲氧苯基三嗪'] },
     { id: 'act-mexoryl400', canonical: 'Methoxypropylamino Cyclohexenylidene Ethoxyethylcyanoacetate', cn: '麦色滤 400 (超长波 UVA1 防晒剂)', role: '超长波 380–400nm 滤光剂', activeId: 'act-mexoryl400', riskTag: '欧盟限用 3%，禁用于可吸入喷雾产品', aliases: ['methoxypropylamino cyclohexenylidene ethoxyethylcyanoacetate', '甲氧基丙氨基环己烯基亚乙基乙氧基乙基氰基乙酸酯'] },
     { id: 'uv-avobenzone', canonical: 'Butyl Methoxydibenzoylmethane', cn: '阿伏苯宗 (UVA 化学防晒剂)', role: '经典 UVA 滤光剂', riskTag: '单用易光降解，需 Tinosorb S 或奥克立林稳态；偶有白衣黄染', aliases: ['butyl methoxydibenzoylmethane', 'avobenzone', '丁基甲氧基二苯甲酰基甲烷'] },
-    { id: 'uv-tio2', canonical: 'Titanium Dioxide', cn: '二氧化钛', role: '物理防晒 / 白色着色剂', riskTag: '乳霜无吸入风险；欧盟严格限制用于可吸入散粉与喷雾，纳米级须标 [nano]', aliases: ['titanium dioxide', 'ci 77891', '二氧化钛'] },
-    { id: 'uv-zno', canonical: 'Zinc Oxide', cn: '氧化锌', role: '广谱物理防晒 / 舒缓', riskTag: '纳米级须保留欧盟 [nano] 标识并禁用于可吸入喷雾', aliases: ['zinc oxide', 'ci 77947', '氧化锌'] },
-    { id: 'act-377', canonical: 'Phenylethyl Resorcinol', cn: '苯乙基间苯二酚 (377)', role: '核心活性 · 酪氨酸酶抑制', activeId: 'act-377', riskTag: '中国仅限祛斑美白特证产品添加，极少数存在接触致敏', aliases: ['phenylethyl resorcinol', '苯乙基间苯二酚'] },
-    { id: 'act-azelaic', canonical: 'Azelaic Acid', cn: '壬二酸', role: '核心活性 · 褪红淡印/疏通', activeId: 'act-azelaic', aliases: ['azelaic acid', '壬二酸'] },
+    { id: 'uv-tio2', canonical: 'Titanium Dioxide', cn: '二氧化钛', role: '物理防晒 / 白色着色剂', activeId: 'act-titanium-dioxide', riskTag: '乳霜无吸入风险；欧盟严格限制用于可吸入散粉与喷雾，纳米级须标 [nano]', aliases: ['titanium dioxide', 'ci 77891', '二氧化钛', '钛白粉'] },
+    { id: 'uv-zno', canonical: 'Zinc Oxide', cn: '氧化锌', role: '广谱物理防晒 / 舒缓', activeId: 'act-zinc-oxide', riskTag: '纳米级须保留欧盟 [nano] 标识并禁用于可吸入喷雾', aliases: ['zinc oxide', 'ci 77947', '氧化锌'] },
+    { id: 'act-uvinul-a-plus', canonical: 'Diethylamino Hydroxybenzoyl Hexyl Benzoate', cn: 'Uvinul A Plus / DHHB (高稳态UVA防晒剂)', role: '新一代光稳定纯 UVA 滤光剂', activeId: 'act-uvinul-a-plus', aliases: ['diethylamino hydroxybenzoyl hexyl benzoate', 'uvinul a plus', 'dhhb', '二乙氨羟苯甲酰基苯甲酸己酯'] },
+    { id: 'act-377', canonical: 'Phenylethyl Resorcinol', cn: '苯乙基间苯二酚 (377)', role: '核心活性 · 酪氨酸酶抑制', activeId: 'act-377', riskTag: '中国仅限祛斑美白特证产品添加，极少数存在接触致敏', aliases: ['phenylethyl resorcinol', '苯乙基间苯二酚', 'symwhite 377', '377'] },
+    { id: 'act-alpha-arbutin', canonical: 'Alpha-Arbutin', cn: 'α-熊果苷', role: '核心活性 · 温和稳态酪氨酸酶抑制', activeId: 'act-alpha-arbutin', riskTag: '欧盟限值：面部 ≤2%、身体乳 ≤0.5%，严控对苯二酚残留', aliases: ['alpha-arbutin', 'alpha arbutin', 'α-熊果苷', 'α熊果苷', 'a-熊果苷', '阿尔法熊果苷'] },
+    { id: 'act-beta-arbutin', canonical: 'Arbutin', cn: 'β-熊果苷 (熊果苷)', role: '核心活性 · 经典植物源抑黑', activeId: 'act-beta-arbutin', riskTag: '欧盟面部上限 7%，避免高温低 pH 水解', aliases: ['arbutin', 'beta-arbutin', '熊果苷', 'β-熊果苷', 'β熊果苷', '熊果素'] },
+    { id: 'act-kojic-acid', canonical: 'Kojic Acid', cn: '曲酸', role: '核心活性 · 铜离子螯合抑黑', activeId: 'act-kojic-acid', riskTag: '欧盟最新法定上限 1%（面部/手部）；忌与蓝铜胜肽同用', aliases: ['kojic acid', '曲酸', '麹酸'] },
+    { id: 'act-glabridin', canonical: 'Glabridin / Glycyrrhiza Glabra Root Extract', cn: '光甘草定 (光果甘草根提取物)', role: '核心活性 · 高效抗炎抑黑植提', activeId: 'act-glabridin', aliases: ['glabridin', 'glycyrrhiza glabra root extract', 'glycyrrhiza glabra (licorice) root extract', '光甘草定', '光果甘草根提取物'] },
+    { id: 'act-577', canonical: '4-Butylresorcinol', cn: '4-丁基间苯二酚 (577)', role: '核心活性 · 双酶强效美白', activeId: 'act-577', riskTag: '高活性间苯二酚类，敏肌建议先局部试敏', aliases: ['4-butylresorcinol', 'butylresorcinol', 'rucinol', '4-丁基间苯二酚', '577'] },
+    { id: 'act-thiamidol', canonical: 'Isobutylamido Thiazolyl Resorcinol', cn: 'Thiamidol 630 (肽安密多)', role: '核心活性 · 人源酪氨酸酶靶向专利美白', activeId: 'act-thiamidol', aliases: ['isobutylamido thiazolyl resorcinol', 'thiamidol', '异丁酰胺基噻唑基间苯二酚', '肽安密多', '630'] },
+    { id: 'act-4msk', canonical: 'Potassium Methoxysalicylate', cn: '甲氧基水杨酸钾 (4MSK)', role: '核心活性 · 抑黑兼促异常角质排出', activeId: 'act-4msk', aliases: ['potassium methoxysalicylate', '4msk', '甲氧基水杨酸钾'] },
+    { id: 'act-eac', canonical: '3-O-Ethyl Ascorbic Acid', cn: '3-O-乙基抗坏血酸 (乙基VC)', role: '核心活性 · 高稳定两亲性维 C 衍生物', activeId: 'act-eac', aliases: ['3-o-ethyl ascorbic acid', 'ethyl ascorbic acid', '3-o-乙基抗坏血酸', '乙基vc'] },
+    { id: 'act-aa2g', canonical: 'Ascorbyl Glucoside', cn: '抗坏血酸葡糖苷 (AA2G)', role: '核心活性 · 温和中性稳态维 C 糖苷', activeId: 'act-aa2g', aliases: ['ascorbyl glucoside', 'aa2g', '抗坏血酸葡糖苷'] },
+    { id: 'act-ergothioneine', canonical: 'Ergothioneine', cn: '麦角硫因 (EGT)', role: '核心活性 · 线粒体靶向稳态抗氧', activeId: 'act-ergothioneine', aliases: ['ergothioneine', '麦角硫因', 'egt'] },
+    { id: 'act-astaxanthin', canonical: 'Astaxanthin', cn: '虾青素', role: '核心活性 · 亲脂单线态氧猝灭抗氧', activeId: 'act-astaxanthin', aliases: ['astaxanthin', 'haematococcus pluvialis extract', '虾青素', '雨生红球藻提取物'] },
+    { id: 'act-idebenone', canonical: 'Hydroxydecyl Ubiquinone', cn: '艾地苯醌 (羟癸基泛醌)', role: '核心活性 · 高能亲脂抗光老抗氧', activeId: 'act-idebenone', riskTag: '偶见敏感肌接触致敏，建议先局部试敏', aliases: ['hydroxydecyl ubiquinone', 'idebenone', '羟癸基泛醌', '艾地苯醌', '艾地苯'] },
+    { id: 'act-resveratrol', canonical: 'Resveratrol', cn: '白藜芦醇', role: '核心活性 · 夜间多酚 Nrf2 抗氧', activeId: 'act-resveratrol', aliases: ['resveratrol', '白藜芦醇'] },
+    { id: 'act-carnosine', canonical: 'Carnosine / Decarboxy Carnosine HCl', cn: '肌肽 / 脱羧肌肽', role: '核心活性 · 抗糖化 (抗 AGEs) 二肽', activeId: 'act-carnosine', aliases: ['carnosine', 'decarboxy carnosine hcl', '肌肽', '脱羧肌肽 hcl', '脱羧肌肽'] },
+    { id: 'act-glutathione', canonical: 'Glutathione', cn: '谷胱甘肽 (GSH)', role: '核心活性 · 巯基抗氧与褐黑素偏向', activeId: 'act-glutathione', aliases: ['glutathione', '谷胱甘肽'] },
+    { id: 'act-coq10', canonical: 'Ubiquinone', cn: '辅酶 Q10 (泛醌)', role: '核心活性 · 线粒体亲脂辅酶抗氧', activeId: 'act-coq10', aliases: ['ubiquinone', 'coenzyme q10', 'coq10', '泛醌', '辅酶q10'] },
+    { id: 'act-fullerene', canonical: 'Fullerenes', cn: '富勒烯 (C60)', role: '核心活性 · 耐光长效自由基清除剂', activeId: 'act-fullerene', aliases: ['fullerenes', 'fullerene', '富勒烯'] },
+    { id: 'act-caffeine', canonical: 'Caffeine', cn: '咖啡因', role: '核心活性 · 眼周微循环消肿', activeId: 'act-caffeine', aliases: ['caffeine', '咖啡因'] },
+    { id: 'act-azelaic', canonical: 'Azelaic Acid', cn: '壬二酸', role: '核心活性 · 褪红淡印/疏通', activeId: 'act-azelaic', aliases: ['azelaic acid', '壬二酸', '杜鹃花酸'] },
     { id: 'act-salicylic', canonical: 'Salicylic Acid', cn: '水杨酸 (BHA)', role: '核心活性 · 脂溶性角质疏通', activeId: 'act-salicylic', riskTag: '驻留上限 2%，3岁以下儿童禁用，避免与A醇同夜暴刷', aliases: ['salicylic acid', '水杨酸'] },
+    { id: 'act-lha', canonical: 'Capryloyl Salicylic Acid', cn: '辛酰水杨酸 (LHA)', role: '核心活性 · 亲脂逐层温和剥脱', activeId: 'act-lha', aliases: ['capryloyl salicylic acid', '辛酰水杨酸', 'lha'] },
     { id: 'act-glycolic', canonical: 'Glycolic Acid', cn: '乙醇酸 (果酸 AHA)', role: '核心活性 · 水溶性焕肤', activeId: 'act-glycolic', riskTag: '具光敏晒伤提醒，中国居家AHA总量 ≤6% 且 pH ≥3.5', aliases: ['glycolic acid', '乙醇酸', '甘醇酸'] },
+    { id: 'act-lactic-acid', canonical: 'Lactic Acid', cn: '乳酸 (温和果酸)', role: '核心活性 · 保湿型温和焕肤 AHA', activeId: 'act-lactic-acid', riskTag: '高浓度具光敏提醒，宜晚间使用', aliases: ['lactic acid', '乳酸'] },
+    { id: 'act-mandelic-acid', canonical: 'Mandelic Acid', cn: '杏仁酸 (扁桃酸)', role: '核心活性 · 亲脂温和焕肤 AHA', activeId: 'act-mandelic-acid', riskTag: '焕肤期晚间使用并注意日间防晒', aliases: ['mandelic acid', '杏仁酸', '扁桃酸'] },
+    { id: 'act-pha', canonical: 'Gluconolactone / Lactobionic Acid', cn: '葡糖酸内酯 / 乳糖酸 (PHA)', role: '核心活性 · 高耐受保湿多羟基酸', activeId: 'act-pha', aliases: ['gluconolactone', 'lactobionic acid', '葡糖酸内酯', '乳糖酸', 'pha'] },
+    { id: 'act-bpo', canonical: 'Benzoyl Peroxide', cn: '过氧化苯甲酰 (BPO)', role: '药品级活性 · 氧化杀菌祛痘金标准', activeId: 'act-bpo', riskTag: '中国/欧盟化妆品禁用，仅限正规 OTC/Rx 药品点涂，具漂白织物风险', aliases: ['benzoyl peroxide', '过氧化苯甲酰', '过氧苯甲酰', 'bpo'] },
     { id: 'act-ectoin', canonical: 'Ectoin', cn: '依克多因', role: '核心活性 · 渗透压舒缓保护', activeId: 'act-ectoin', aliases: ['ectoin', '四氢甲基嘧啶羧酸', '依克多因'] },
-    { id: 'act-ha', canonical: 'Sodium Hyaluronate', cn: '透明质酸钠', role: '多分子保湿成膜', activeId: 'act-ha', aliases: ['sodium hyaluronate', 'hydrolyzed hyaluronic acid', 'hyaluronic acid', '透明质酸钠', '水解透明质酸钠'] },
+    { id: 'act-ha', canonical: 'Sodium Hyaluronate', cn: '透明质酸钠', role: '多分子保湿成膜', activeId: 'act-ha', aliases: ['sodium hyaluronate', 'hydrolyzed hyaluronic acid', 'hyaluronic acid', '透明质酸钠', '水解透明质酸钠', '玻尿酸'] },
     { id: 'act-ferulic', canonical: 'Ferulic Acid', cn: '阿魏酸', role: '抗氧化协同稳定剂', activeId: 'act-ferulic', aliases: ['ferulic acid', '阿魏酸'] },
-    { id: 'act-txa', canonical: 'Tranexamic Acid', cn: '凝血酸 (传明酸)', role: '核心活性 · 抗炎抑黑', activeId: 'act-txa', aliases: ['tranexamic acid', '凝血酸', '氨甲环酸'] },
+    { id: 'act-txa', canonical: 'Tranexamic Acid', cn: '凝血酸 (传明酸)', role: '核心活性 · 抗炎抑黑', activeId: 'act-txa', aliases: ['tranexamic acid', '凝血酸', '氨甲环酸', '传明酸'] },
     { id: 'act-rcollagen', canonical: 'Soluble Collagen (Recombinant)', cn: '可溶性/重组胶原蛋白', role: '仿生保湿修护蛋白', activeId: 'act-rcollagen', aliases: ['soluble collagen', 'sh-polypeptide-123', '可溶性胶原', '重组胶原蛋白'] },
-    { id: 'ao-tocopherol', canonical: 'Tocopherol', cn: '生育酚 (维生素E)', role: '脂溶性抗氧化剂', aliases: ['tocopherol', 'tocopheryl acetate', '生育酚', '生育酚（维生素e）', '生育酚乙酸酯'] },
-    { id: 'hum-panthenol', canonical: 'Panthenol', cn: '泛醇 (维生素原B5)', role: '保湿舒缓修护', aliases: ['panthenol', '泛醇'] },
-    { id: 'emo-squalane', canonical: 'Squalane', cn: '角鲨烷', role: '仿生亲肤柔润油脂', aliases: ['squalane', '角鲨烷'] },
+    { id: 'ao-tocopherol', canonical: 'Tocopherol', cn: '生育酚 (维生素E)', role: '核心活性 · 脂溶性断链抗氧化剂', activeId: 'act-tocopherol', aliases: ['tocopherol', 'tocopheryl acetate', '生育酚', '生育酚（维生素e）', '生育酚乙酸酯', '维生素e'] },
+    { id: 'hum-panthenol', canonical: 'Panthenol', cn: '泛醇 (维生素原B5)', role: '核心活性 · 保湿舒缓表皮修护', activeId: 'act-panthenol', aliases: ['panthenol', 'd-panthenol', '泛醇', '维生素原b5'] },
+    { id: 'act-madecassoside', canonical: 'Madecassoside / Asiaticoside', cn: '羟基积雪草苷 / 积雪草苷', role: '核心活性 · 三萜皂苷抗炎修护', activeId: 'act-madecassoside', aliases: ['madecassoside', 'asiaticoside', 'centella asiatica extract', '羟基积雪草苷', '积雪草苷', '积雪草提取物'] },
+    { id: 'act-centella-asiatica-acid', canonical: 'Madecassic Acid / Asiatic Acid', cn: '羟基积雪草酸 / 积雪草酸', role: '核心活性 · 低分子高渗透舒缓苷元', activeId: 'act-centella-asiatica-acid', aliases: ['madecassic acid', 'asiatic acid', '羟基积雪草酸', '积雪草酸'] },
+    { id: 'act-bisabolol', canonical: 'Bisabolol', cn: '红没药醇', role: '核心活性 · 亲脂快速舒缓抗炎', activeId: 'act-bisabolol', aliases: ['bisabolol', '红没药醇', 'α-红没药醇'] },
+    { id: 'act-allantoin', canonical: 'Allantoin', cn: '尿囊素', role: '核心活性 · FDA 专论抗刺激皮肤保护', activeId: 'act-allantoin', aliases: ['allantoin', '尿囊素'] },
+    { id: 'act-colloidal-oatmeal', canonical: 'Colloidal Oatmeal', cn: '胶态燕麦粉', role: '核心活性 · FDA 湿疹止痒保护标杆', activeId: 'act-colloidal-oatmeal', aliases: ['colloidal oatmeal', 'avena sativa kernel flour', 'avena sativa (oat) kernel flour', '胶态燕麦', '燕麦仁细粉'] },
+    { id: 'act-dipotassium-glycyrrhizate', canonical: 'Dipotassium Glycyrrhizate', cn: '甘草酸二钾', role: '核心活性 · 水溶性抗炎褪红盐', activeId: 'act-dipotassium-glycyrrhizate', aliases: ['dipotassium glycyrrhizate', '甘草酸二钾'] },
+    { id: 'act-zinc-pca', canonical: 'Zinc PCA', cn: 'PCA 锌 (吡咯烷酮羧酸锌)', role: '核心活性 · 温和源头控油抑脂', activeId: 'act-zinc-pca', aliases: ['zinc pca', '吡咯烷酮羧酸锌', 'pca锌'] },
+    { id: 'act-olive-leaf', canonical: 'Olea Europaea (Olive) Leaf Extract', cn: '油橄榄叶提取物 (橄榄苦苷)', role: '核心活性 · 褪红舒缓多酚植提', activeId: 'act-olive-leaf', aliases: ['olea europaea leaf extract', 'olea europaea (olive) leaf extract', 'oleuropein', '油橄榄叶提取物', '橄榄苦苷'] },
+    { id: 'act-oct', canonical: 'Piroctone Olamine', cn: '吡罗克酮乙醇胺盐 (OCT)', role: '核心活性 · 温和抗马拉色菌去屑', activeId: 'act-oct', aliases: ['piroctone olamine', '吡罗克酮乙醇胺盐', 'oct'] },
+    { id: 'act-urea', canonical: 'Urea / Hydroxyethyl Urea', cn: '尿素 / 羟乙基脲', role: '核心活性 · NMF 保湿与角质软化', activeId: 'act-urea', aliases: ['urea', 'hydroxyethyl urea', '尿素', '羟乙基脲'] },
+    { id: 'act-b-glucan', canonical: 'Beta-Glucan', cn: 'β-葡聚糖', role: '核心活性 · 高保湿透气免疫舒缓多糖', activeId: 'act-b-glucan', aliases: ['beta-glucan', 'beta glucan', 'β-葡聚糖', '葡聚糖'] },
+    { id: 'act-glyceryl-glucoside', canonical: 'Glyceryl Glucoside', cn: '甘油葡糖苷 (复活草因子)', role: '核心活性 · 激活 AQP3 水通道保湿', activeId: 'act-glyceryl-glucoside', aliases: ['glyceryl glucoside', '甘油葡糖苷'] },
+    { id: 'emo-squalane', canonical: 'Squalane', cn: '角鲨烷', role: '核心活性 · 仿生亲肤饱和油脂', activeId: 'act-squalane', aliases: ['squalane', '角鲨烷'] },
+    { id: 'emo-shea', canonical: 'Butyrospermum Parkii (Shea) Butter', cn: '牛油果树果脂 (乳木果油)', role: '经典封闭保湿植物脂', aliases: ['butyrospermum parkii butter', 'butyrospermum parkii (shea) butter', 'shea butter', '牛油果树果脂', '乳木果油'] },
+    { id: 'emo-petrolatum', canonical: 'Petrolatum', cn: '矿脂 (凡士林)', role: '顶级物理封包锁水剂 (降低 TEWL >98%)', aliases: ['petrolatum', '矿脂', '凡士林'] },
     { id: 'emo-cct', canonical: 'Caprylic/Capric Triglyceride', cn: '辛酸/癸酸甘油三酯', role: '轻质润肤酯类', aliases: ['caprylic/capric triglyceride', '辛酸/癸酸甘油三酯'] },
     { id: 'emo-cetearyl', canonical: 'Cetearyl Alcohol', cn: '鲸蜡硬脂醇', role: '液晶乳化稳定脂肪醇', aliases: ['cetearyl alcohol', 'cetyl alcohol', '鲸蜡硬脂醇', '鲸蜡醇'] },
     { id: 'emo-dimethicone', canonical: 'Dimethicone', cn: '聚二甲基硅氧烷', role: '丝滑透气封闭硅油', aliases: ['dimethicone', 'cyclopentasiloxane', '聚二甲基硅氧烷', '环聚二甲基硅氧烷'] },
@@ -96,8 +134,9 @@
     { id: 'pres-12hd', canonical: '1,2-Hexanediol', cn: '1,2-己二醇', role: '多元醇溶剂兼辅助防腐', aliases: ['1,2-hexanediol', '1,2-己二醇'] },
     { id: 'rheo-carbomer', canonical: 'Carbomer', cn: '卡波姆', role: '凝胶增稠流变调节剂 (常 <1%)', isAnchor1Pct: true, aliases: ['carbomer', '卡波姆'] },
     { id: 'rheo-xanthan', canonical: 'Xanthan Gum', cn: '黄原胶', role: '天然多糖增稠剂 (常 <1%)', isAnchor1Pct: true, aliases: ['xanthan gum', '黄原胶'] },
+    { id: 'ph-citric', canonical: 'Citric Acid / Sodium Citrate', cn: '柠檬酸 / 柠檬酸钠', role: 'pH 酸碱缓冲调节剂', aliases: ['citric acid', 'sodium citrate', '柠檬酸', '柠檬酸钠'] },
     { id: 'chel-edta', canonical: 'Disodium EDTA', cn: 'EDTA 二钠', role: '金属离子螯合稳定剂 (常 ≤0.2%)', isAnchor1Pct: true, aliases: ['disodium edta', 'tetrasodium edta', 'edta 二钠', 'edta二钠'] },
-    { id: 'ferm-bifida', canonical: 'Bifida Ferment Lysate', cn: '二裂酵母发酵产物溶胞物', role: '发酵修护复合物', aliases: ['bifida ferment lysate', '二裂酵母发酵产物溶胞物'] }
+    { id: 'ferm-bifida', canonical: 'Bifida Ferment Lysate', cn: '二裂酵母发酵产物溶胞物', role: '核心活性 · 微生态发酵光修护复合物', activeId: 'act-bifida', aliases: ['bifida ferment lysate', '二裂酵母发酵产物溶胞物', '二裂酵母'] }
   ];
 
   // Build fast lookup map
@@ -111,6 +150,9 @@
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
+      .replace(/α/g, 'alpha')
+      .replace(/β/g, 'beta')
+      .replace(/γ/g, 'gamma')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -380,10 +422,24 @@
     return false;
   }
 
+  function searchBaseIngredients(rawQuery) {
+    const norm = normalizeKey(rawQuery).replace(/[-\s]/g, '');
+    if (!norm) return [];
+    return CANONICAL_DB.filter((entry) => {
+      if (entry.activeId) return false; // Curated actives already served by Tier-1 Knowledge Graph
+      const hay = normalizeKey(`${entry.cn} ${entry.canonical} ${entry.role} ${(entry.aliases || []).join(' ')}`);
+      const compact = hay.replace(/[-\s]/g, '');
+      return hay.includes(normalizeKey(rawQuery)) || compact.includes(norm);
+    });
+  }
+
   global.DermaINCI = {
     analyzeINCI,
     smartTokenize,
     isLikelyIngredientList,
+    searchBaseIngredients,
+    normalizeKey,
+    CANONICAL_DB,
     SAMPLE_FORMULAS,
   };
 })(window);

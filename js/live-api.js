@@ -11,60 +11,190 @@
 (function (global) {
   'use strict';
 
-  // Auto-translate common Chinese skincare queries into authoritative biomedical English terms
-  const CN_TO_EN_TERMS = [
-    ['玻色因', 'hydroxypropyl tetrahydropyrantriol OR pro-xylane skin'],
-    ['视黄醇', 'retinol skin aging'],
-    ['维a醇', 'retinol skin photoaging'],
-    ['a醇', 'retinol skin'],
-    ['a醛', 'retinaldehyde skin'],
-    ['补骨脂酚', 'bakuchiol skin'],
-    ['烟酰胺', 'niacinamide skin barrier hyperpigmentation'],
-    ['神经酰胺', 'ceramide skin barrier'],
-    ['蓝铜胜肽', 'copper tripeptide GHK-Cu skin'],
-    ['胜肽', 'cosmetic peptide skin wrinkle'],
-    ['环肽', 'cyclic peptide skin cosmetic'],
-    ['重组胶原', 'recombinant collagen skin'],
-    ['胶原蛋白', 'topical collagen skin'],
-    ['麦色滤', 'mexoryl 400 UVA1 sunscreen'],
-    ['防晒', 'sunscreen UV filter bemotrizinol photoprotection'],
-    ['左旋维c', 'topical ascorbic acid ferulic skin'],
-    ['维c', 'topical ascorbic acid skin'],
-    ['阿魏酸', 'ferulic acid skin photoprotection'],
-    ['依克多因', 'ectoine skin barrier'],
-    ['水杨酸', 'salicylic acid skin acne'],
-    ['果酸', 'glycolic acid skin'],
-    ['壬二酸', 'azelaic acid rosacea acne'],
-    ['传明酸', 'tranexamic acid melasma skin'],
-    ['氨甲环酸', 'tranexamic acid melasma skin'],
-    ['377', 'phenylethyl resorcinol skin whitening'],
-    ['玫瑰痤疮', 'rosacea topical treatment barrier'],
-    ['微生态', 'skin microbiome cosmetic aging'],
-    ['皮肤长寿', 'skin longevity cellular senescence aging'],
-    ['神经美容', 'neurocosmetics skin stress'],
-    ['玻尿酸', 'hyaluronic acid skin hydration'],
-    ['透明质酸', 'sodium hyaluronate skin'],
+  // Comprehensive CN -> Canonical Chemical/INCI Dictionary (110+ high-frequency & rare cosmetic molecules)
+  const CN_TO_CHEM_MAP = [
+    ['脱氧熊果苷', 'deoxyarbutin'],
+    ['α-熊果苷', 'alpha-arbutin'],
+    ['a-熊果苷', 'alpha-arbutin'],
+    ['阿尔法熊果苷', 'alpha-arbutin'],
+    ['β-熊果苷', 'arbutin'],
+    ['熊果苷', 'arbutin'],
+    ['熊果素', 'arbutin'],
+    ['曲酸', 'kojic acid'],
+    ['光甘草定', 'glabridin'],
+    ['甘草查尔酮', 'licochalcone A'],
+    ['甘草酸二钾', 'dipotassium glycyrrhizate'],
+    ['4-丁基间苯二酚', '4-butylresorcinol'],
+    ['577', '4-butylresorcinol'],
+    ['苯乙基间苯二酚', 'phenylethyl resorcinol'],
+    ['377', 'phenylethyl resorcinol'],
+    ['异丁酰胺基噻唑基间苯二酚', 'thiamidol'],
+    ['肽安密多', 'thiamidol'],
+    ['630', 'thiamidol'],
+    ['甲氧基水杨酸钾', 'potassium methoxysalicylate'],
+    ['4msk', 'potassium methoxysalicylate'],
+    ['壬二酰二甘氨酸钾', 'potassium azeloyl diglycinate'],
+    ['十一碳烯酰基苯丙氨酸', 'undecylenoyl phenylalanine'],
+    ['氢醌', 'hydroquinone'],
+    ['对苯二酚', 'hydroquinone'],
+    ['3-o-乙基抗坏血酸', '3-O-ethyl ascorbic acid'],
+    ['乙基vc', '3-O-ethyl ascorbic acid'],
+    ['抗坏血酸葡糖苷', 'ascorbyl glucoside'],
+    ['aa2g', 'ascorbyl glucoside'],
+    ['抗坏血酸四异棕榈酸酯', 'ascorbyl tetraisopalmitate'],
+    ['vc-ip', 'ascorbyl tetraisopalmitate'],
+    ['左旋维c', 'ascorbic acid'],
+    ['抗坏血酸', 'ascorbic acid'],
+    ['维c', 'ascorbic acid'],
+    ['玻色因', 'hydroxypropyl tetrahydropyrantriol'],
+    ['视黄醇', 'retinol'],
+    ['维a醇', 'retinol'],
+    ['a醇', 'retinol'],
+    ['视黄醛', 'retinaldehyde'],
+    ['a醛', 'retinaldehyde'],
+    ['维a酸', 'tretinoin'],
+    ['全反式维a酸', 'tretinoin'],
+    ['阿达帕林', 'adapalene'],
+    ['他扎罗汀', 'tazarotene'],
+    ['补骨脂酚', 'bakuchiol'],
+    ['烟酰胺', 'niacinamide'],
+    ['烟酸', 'niacin'],
+    ['神经酰胺', 'ceramide'],
+    ['蓝铜胜肽', 'copper tripeptide-1'],
+    ['三肽-1铜', 'copper tripeptide-1'],
+    ['乙酰基六肽-8', 'acetyl hexapeptide-8'],
+    ['六胜肽', 'acetyl hexapeptide-8'],
+    ['棕榈酰五肽-4', 'palmitoyl pentapeptide-4'],
+    ['麦角硫因', 'ergothioneine'],
+    ['虾青素', 'astaxanthin'],
+    ['艾地苯', 'idebenone'],
+    ['白藜芦醇', 'resveratrol'],
+    ['肌肽', 'carnosine'],
+    ['谷胱甘肽', 'glutathione'],
+    ['辅酶q10', 'coenzyme Q10'],
+    ['泛醌', 'ubiquinone'],
+    ['富勒烯', 'fullerene C60'],
+    ['阿魏酸', 'ferulic acid'],
+    ['生育酚', 'alpha-tocopherol'],
+    ['维生素e', 'alpha-tocopherol'],
+    ['维e', 'alpha-tocopherol'],
+    ['水飞蓟素', 'silibinin'],
+    ['水飞蓟宾', 'silibinin'],
+    ['姜黄素', 'curcumin'],
+    ['绿茶多酚', 'epigallocatechin gallate'],
+    ['儿茶素', 'epigallocatechin gallate'],
+    ['egcg', 'epigallocatechin gallate'],
+    ['硫辛酸', 'alpha-lipoic acid'],
+    ['泛醇', 'panthenol'],
+    ['维生素原b5', 'panthenol'],
+    ['b5', 'panthenol'],
+    ['羟基积雪草苷', 'madecassoside'],
+    ['积雪草苷', 'asiaticoside'],
+    ['积雪草酸', 'asiatic acid'],
+    ['积雪草', 'madecassoside'],
+    ['红没药醇', 'bisabolol'],
+    ['尿囊素', 'allantoin'],
+    ['角鲨烷', 'squalane'],
+    ['角鲨烯', 'squalene'],
+    ['依克多因', 'ectoine'],
+    ['透明质酸', 'hyaluronic acid'],
+    ['玻尿酸', 'hyaluronic acid'],
+    ['尿素', 'urea'],
+    ['羟乙基脲', 'hydroxyethyl urea'],
+    ['葡聚糖', 'beta-glucan'],
+    ['甘油葡糖苷', 'glyceryl glucoside'],
+    ['海藻糖', 'trehalose'],
+    ['甜菜碱', 'betaine'],
+    ['油橄榄', 'oleuropein'],
+    ['橄榄苦苷', 'oleuropein'],
+    ['羟基酪醇', 'hydroxytyrosol'],
+    ['七叶树皂苷', 'aescin'],
+    ['马齿苋', 'portulaca oleracea'],
+    ['咖啡因', 'caffeine'],
+    ['辛酰水杨酸', 'capryloyl salicylic acid'],
+    ['水杨酸', 'salicylic acid'],
+    ['乙醇酸', 'glycolic acid'],
+    ['果酸', 'glycolic acid'],
+    ['乳酸', 'lactic acid'],
+    ['杏仁酸', 'mandelic acid'],
+    ['扁桃酸', 'mandelic acid'],
+    ['乳糖酸', 'lactobionic acid'],
+    ['葡糖酸内酯', 'gluconolactone'],
+    ['壬二酸', 'azelaic acid'],
+    ['杜鹃花酸', 'azelaic acid'],
+    ['传明酸', 'tranexamic acid'],
+    ['氨甲环酸', 'tranexamic acid'],
+    ['凝血酸', 'tranexamic acid'],
+    ['过氧化苯甲酰', 'benzoyl peroxide'],
+    ['过氧苯甲酰', 'benzoyl peroxide'],
+    ['班赛', 'benzoyl peroxide'],
+    ['pca锌', 'zinc PCA'],
+    ['吡罗克酮乙醇胺盐', 'piroctone olamine'],
+    ['酮康唑', 'ketoconazole'],
+    ['二硫化硒', 'selenium sulfide'],
+    ['氯咪巴唑', 'climbazole'],
+    ['辛酰甘氨酸', 'capryloyl glycine'],
+    ['氧化锌', 'zinc oxide'],
+    ['二氧化钛', 'titanium dioxide'],
+    ['麦色滤', 'mexoryl 400'],
+    ['阿伏苯宗', 'avobenzone'],
+    ['奥克立林', 'octocrylene'],
+    ['苯氧乙醇', 'phenoxyethanol'],
+    ['羟苯甲酯', 'methylparaben'],
+    ['对羟基苯乙酮', 'hydroxyacetophenone'],
+    ['1,2-己二醇', '1,2-hexanediol'],
+    ['甘油', 'glycerin'],
+    ['丁二醇', 'butylene glycol'],
+    ['丙二醇', 'propanediol'],
+    ['凡士林', 'petrolatum'],
+    ['矿脂', 'petrolatum'],
+    ['pdrn', 'polydeoxyribonucleotide'],
+    ['外泌体', 'exosome'],
+    ['重组胶原', 'recombinant collagen'],
+    ['胶原蛋白', 'collagen'],
+    ['胜肽', 'peptide'],
+    ['环肽', 'cyclic peptide'],
+    ['二裂酵母', 'Bifida ferment lysate'],
+    ['玫瑰痤疮', 'rosacea'],
+    ['微生态', 'skin microbiome'],
+    ['皮肤长寿', 'skin longevity cellular senescence'],
+    ['神经美容', 'neurocosmetics'],
+    ['防晒', 'sunscreen UV filter'],
   ];
 
-  function mapQueryToScientificEnglish(raw) {
+  function resolveChemicalName(raw) {
     const q = String(raw || '').trim();
-    if (!q) return 'skin barrier ceramide retinol';
-    const low = q.toLowerCase();
-    for (const [cn, en] of CN_TO_EN_TERMS) {
-      if (low.includes(cn)) return en;
+    if (!q) return '';
+    const low = q.toLowerCase().replace(/α/g, 'α').replace(/\s+/g, '');
+    for (const [cn, en] of CN_TO_CHEM_MAP) {
+      if (low.includes(cn.replace(/\s+/g, ''))) return en;
     }
     return q;
   }
 
-  async function fetchJsonWithTimeout(url, ms = 7000) {
+  function mapQueryToScientificEnglish(raw) {
+    const q = String(raw || '').trim();
+    if (!q) return 'skin barrier ceramide retinol';
+    const chem = resolveChemicalName(q);
+    if (/skin|rosacea|sunscreen|neurocosmetic|microbiome/i.test(chem)) return chem;
+    return `${chem} skin`;
+  }
+
+  async function fetchJsonWithTimeout(url, ms = 7000, extSignal = null) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
+    const onExtAbort = () => ctrl.abort();
+    if (extSignal) {
+      if (extSignal.aborted) { clearTimeout(timer); throw new Error('Aborted'); }
+      extSignal.addEventListener('abort', onExtAbort, { once: true });
+    }
     try {
       const res = await fetch(url, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     } finally {
       clearTimeout(timer);
+      if (extSignal) extSignal.removeEventListener('abort', onExtAbort);
     }
   }
 
@@ -250,10 +380,121 @@
     }
   }
 
+  const MOLECULE_INTEL_CACHE = new Map();
+
+  /**
+   * Tier-3 Live Molecular Intelligence Resolver (NIH PubChem + Europe PMC + ClinicalTrials.gov)
+   * Automatically resolves ANY uncurated substance (e.g. 水飞蓟素, 脱氧熊果苷, 阿达帕林, PDRN, 硫辛酸)
+   */
+  async function fetchLiveMoleculeIntel(rawQuery, extSignal = null) {
+    const clean = String(rawQuery || '').trim();
+    if (!clean) return { ok: false };
+
+    const chemName = resolveChemicalName(clean);
+    const cacheKey = chemName.toLowerCase();
+    if (MOLECULE_INTEL_CACHE.has(cacheKey)) {
+      return { ...MOLECULE_INTEL_CACHE.get(cacheKey), query: clean };
+    }
+
+    const sciQuery = mapQueryToScientificEnglish(clean);
+    const pubchemUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(chemName)}/property/MolecularFormula,MolecularWeight,IUPACName,XLogP/JSON`;
+    const epmcUrl = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(sciQuery)}&format=json&pageSize=4&sort_date=y`;
+    const ctUrl = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(sciQuery)}&pageSize=3&sort=LastUpdatePostDate:desc`;
+
+    const [pcRes, epmcRes, ctRes] = await Promise.allSettled([
+      fetchJsonWithTimeout(pubchemUrl, 6000, extSignal),
+      fetchJsonWithTimeout(epmcUrl, 6500, extSignal),
+      fetchJsonWithTimeout(ctUrl, 6500, extSignal),
+    ]);
+
+    let pubchem = null;
+    if (pcRes.status === 'fulfilled') {
+      const prop = pcRes.value?.PropertyTable?.Properties?.[0];
+      if (prop && prop.CID) {
+        const mw = parseFloat(prop.MolecularWeight);
+        const xlogp = prop.XLogP !== undefined ? Number(prop.XLogP) : null;
+        let daltonNote = '';
+        if (Number.isFinite(mw)) {
+          daltonNote = mw <= 500
+            ? `分子量 ${mw} Da ≤ 500 Da，符合 Bos 经皮渗透规律，具备良好被动透皮吸收基础。`
+            : `分子量 ${mw} Da > 500 Da，完整屏障下主要作用于角质层/表皮表层，若宣称深层起效须核查微囊或促渗载体实证。`;
+        }
+        let logpNote = '';
+        if (xlogp !== null && Number.isFinite(xlogp)) {
+          if (xlogp < 0) logpNote = `XLogP ${xlogp}（偏水溶性，亲和表皮水相环境，透皮需考量角质层脂质阻隔）`;
+          else if (xlogp <= 3) logpNote = `XLogP ${xlogp}（水油分配处于理想 0–3 窗口，透皮相容性良好）`;
+          else logpNote = `XLogP ${xlogp}（高亲脂性，易溶于皮脂与角质层脂质间质，配方常需油脂/微乳分散）`;
+        }
+        pubchem = {
+          cid: prop.CID,
+          formula: prop.MolecularFormula || '',
+          mw: Number.isFinite(mw) ? mw : null,
+          iupac: prop.IUPACName || '',
+          xlogp,
+          daltonNote,
+          logpNote,
+          url: `https://pubchem.ncbi.nlm.nih.gov/compound/${prop.CID}`,
+        };
+      }
+    }
+
+    const papers = [];
+    if (epmcRes.status === 'fulfilled') {
+      (epmcRes.value?.resultList?.result || []).slice(0, 4).forEach((r) => {
+        const title = (r.title || '').replace(/<[^>]+>/g, '').trim();
+        if (!title) return;
+        const doi = r.doi || '';
+        const pmid = r.pmid || '';
+        const ev = classifyPaperGrade(title, r.pubTypeList?.pubType || []);
+        papers.push({
+          title,
+          journal: r.journalTitle || 'Europe PMC',
+          year: r.pubYear || '',
+          citedBy: Number(r.citedByCount || 0),
+          grade: ev.grade,
+          gradeLabel: ev.grade_label,
+          citationId: doi ? `DOI: ${doi}` : (pmid ? `PMID: ${pmid}` : `EPMC: ${r.id}`),
+          url: doi ? `https://doi.org/${doi}` : (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : `https://europepmc.org/article/MED/${r.id}`),
+        });
+      });
+    }
+
+    const trials = [];
+    if (ctRes.status === 'fulfilled') {
+      (ctRes.value?.studies || []).slice(0, 3).forEach((st) => {
+        const proto = st.protocolSection || {};
+        const ident = proto.identificationModule || {};
+        const stat = proto.statusModule || {};
+        if (!ident.nctId) return;
+        trials.push({
+          nct: ident.nctId,
+          title: ident.briefTitle || ident.officialTitle || ident.nctId,
+          status: stat.overallStatus || '',
+          url: `https://clinicaltrials.gov/study/${ident.nctId}`,
+        });
+      });
+    }
+
+    const result = {
+      ok: Boolean(pubchem || papers.length || trials.length),
+      query: clean,
+      chemName,
+      sciQuery,
+      pubchem,
+      papers,
+      trials,
+      cosingUrl: `https://ec.europa.eu/growth/tools-databases/cosing/?fuseaction=search.results&search_simple=${encodeURIComponent(chemName)}`,
+    };
+    if (result.ok) MOLECULE_INTEL_CACHE.set(cacheKey, result);
+    return result;
+  }
+
   global.DermaLiveAPI = {
     fetchLiveGlobalScience,
+    fetchLiveMoleculeIntel,
     searchOpenBeautyFacts,
     triggerCloudWorkflow,
     mapQueryToScientificEnglish,
+    resolveChemicalName,
   };
 })(window);

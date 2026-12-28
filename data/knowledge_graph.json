@@ -9,7 +9,9 @@
       "严禁以原料细胞/体外文献直接替代终端成品人体临床功效证明，所有条目均标注 GRADE 证据确定性阶梯。",
       "单品采用包装版本脊柱（市场 + 备案/注册证 + 配料指纹哈希），精准追踪跨代改版与跨国同品不同方。",
       "全站恪守 2026《网络测评活动规范》、《商标法》第73条指示性合理使用、《广告法》与《AI标识办法》。"
-    ]
+    ],
+    "version": "1.4.0",
+    "actives_count": 64
   },
   "foundations": [
     {
@@ -190,7 +192,15 @@
         "act-mexoryl400",
         "act-tinosorb-s",
         "act-txa",
-        "act-ectoin"
+        "act-ectoin",
+        "act-glabridin",
+        "act-madecassoside",
+        "act-bisabolol",
+        "act-zinc-oxide",
+        "act-uvinul-a-plus",
+        "act-titanium-dioxide",
+        "act-dipotassium-glycyrrhizate",
+        "act-olive-leaf"
       ]
     },
     {
@@ -203,7 +213,16 @@
       "advanced": "酪氨酸酶（Tyrosinase, TYR）含双铜催化活性中心，催化 L-酪氨酸羟化为 L-多巴及多巴醌。间苯二酚衍生物（如苯乙基间苯二酚 377、异丁酰胺基噻唑基间苯二酚 Thiamidol）作为高效竞争性抑制剂显著降低人类酪氨酸酶催化速率。",
       "linked_actives": [
         "act-377",
-        "act-azelaic"
+        "act-azelaic",
+        "act-alpha-arbutin",
+        "act-beta-arbutin",
+        "act-kojic-acid",
+        "act-glabridin",
+        "act-577",
+        "act-thiamidol",
+        "act-eac",
+        "act-glutathione",
+        "act-4msk"
       ]
     },
     {
@@ -216,7 +235,15 @@
       "advanced": "L-抗坏血酸通过与酪氨酸酶活性位点铜离子交互，并将多巴醌（Dopaquinone）还原回 L-多巴（L-DOPA），同时淬灭 ROS 阻断脂质过氧化驱动的继发性色素沉着；阿魏酸与 α-生育酚协同形成电子再生循环。",
       "linked_actives": [
         "act-laa",
-        "act-ferulic"
+        "act-ferulic",
+        "act-eac",
+        "act-aa2g",
+        "act-ergothioneine",
+        "act-astaxanthin",
+        "act-resveratrol",
+        "act-tocopherol",
+        "act-glutathione",
+        "act-fullerene"
       ]
     },
     {
@@ -243,7 +270,14 @@
         "act-glycolic",
         "act-salicylic",
         "act-retinol",
-        "act-retinal"
+        "act-retinal",
+        "act-lactic-acid",
+        "act-pha",
+        "act-bpo",
+        "act-lha",
+        "act-mandelic-acid",
+        "act-urea",
+        "act-4msk"
       ]
     },
     {
@@ -262,7 +296,14 @@
         "act-matrixyl",
         "act-ghkcu",
         "act-rcollagen",
-        "act-bakuchiol"
+        "act-bakuchiol",
+        "act-laa",
+        "act-argireline",
+        "act-eac",
+        "act-aa2g",
+        "act-idebenone",
+        "act-carnosine",
+        "act-coq10"
       ]
     },
     {
@@ -278,7 +319,18 @@
         "act-laa",
         "act-ferulic",
         "act-ectoin",
-        "act-ghkcu"
+        "act-ghkcu",
+        "act-bakuchiol",
+        "act-ergothioneine",
+        "act-astaxanthin",
+        "act-idebenone",
+        "act-resveratrol",
+        "act-carnosine",
+        "act-tocopherol",
+        "act-bifida",
+        "act-caffeine",
+        "act-coq10",
+        "act-fullerene"
       ]
     },
     {
@@ -293,7 +345,26 @@
         "act-ceramide",
         "act-ectoin",
         "act-niacinamide",
-        "act-azelaic"
+        "act-azelaic",
+        "act-rcollagen",
+        "act-ha",
+        "act-panthenol",
+        "act-madecassoside",
+        "act-bisabolol",
+        "act-allantoin",
+        "act-squalane",
+        "act-bifida",
+        "act-lactic-acid",
+        "act-pha",
+        "act-colloidal-oatmeal",
+        "act-dipotassium-glycyrrhizate",
+        "act-zinc-pca",
+        "act-olive-leaf",
+        "act-oct",
+        "act-urea",
+        "act-b-glucan",
+        "act-centella-asiatica-acid",
+        "act-glyceryl-glucoside"
       ]
     }
   ],
@@ -2009,6 +2080,3003 @@
         "dosage_step": "CEF 水基版洁面后直接取 3–5 滴轻拍；高浓度无水丙二醇版（如 TO 3%+3%）上脸有微热油润感，取 2–3 滴轻按或混入维 C/面霜减缓温热感",
         "pairing_do": "与左旋维 C、维生素 E、广谱防晒是天作之合，显著延长 VC 效价并倍增光防护",
         "pairing_avoid": "无水高浓度丙二醇基底在极敏肌上可能产生短暂发热泛红，初次建议减量至 2 滴混入面霜使用；避免阳光直射高温存放"
+      }
+    },
+    {
+      "id": "act-alpha-arbutin",
+      "cn_name": "α-熊果苷（阿尔法熊果苷）",
+      "inci": "Alpha-Arbutin",
+      "aliases": [
+        "熊果苷",
+        "熊果素",
+        "阿尔法熊果苷",
+        "a-熊果苷",
+        "a熊果苷",
+        "α熊果苷",
+        "Alpha Arbutin",
+        "Arbutin"
+      ],
+      "cas": "84380-01-8",
+      "mw_da": 272.25,
+      "category": "温和酪氨酸酶抑制美白剂",
+      "typical_conc": "0.5% – 2.0%（欧盟 2024/996 法规强制上限：面霜 ≤2%，身体乳 ≤0.5%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 经典稳态抑黑",
+      "pathways": [
+        "pw-melanin-2"
+      ],
+      "linked_techs": [],
+      "basic": "经典温和美白提亮明星，通过竞争性占住“黑色素生产开关（酪氨酸酶）”来减少新色素生成，且不杀死黑素细胞。比传统 β-熊果苷活性高约 9–10 倍、刺激更低；欧盟最新法规明确面霜安全上限 2%，正规稳定配方非常安全。",
+      "advanced": "对苯二酚的 α-D-吡喃葡萄糖苷异构体（4-Hydroxyphenyl-α-D-glucopyranoside），体外对人源/蘑菇酪氨酸酶呈竞争性可逆抑制，热与酸碱稳定性显著优于 β-熊果苷。欧盟 SCCS/1642/22 及 (EU) 2024/996 条例规定面部驻留产品上限 2%、身体乳上限 0.5%，并要求严格控制游离对苯二酚（Hydroquinone）杂质残留至技术最低水平。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录；宣称祛斑美白须取得“国妆特字”特殊化妆品注册",
+        "EU": "欧盟 (EU) 2024/996 限用：面部产品 ≤2%，身体乳 ≤0.5%，严控对苯二酚残留",
+        "US": "合法化妆品成分（FDA 禁止 OTC 非处方使用未获批氢醌，熊果苷作为合法化妆品成分使用）",
+        "CA": "合法化妆品成分，须监控游离氢醌不得检出超标"
+      },
+      "exposure_notes": [
+        "α-熊果苷在极低 pH（<3.5）或长期高温下存在微量水解生成对苯二酚的理论风险，宜选 pH 4.5–6.5 避光包装产品",
+        "孕期/哺乳期人群出于对潜在微量氢醌暴露的审慎原则，通常建议优先选择烟酰胺、传明酸或壬二酸替代"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1642/22 Final Opinion on the safety of alpha-arbutin and beta-arbutin in cosmetic products (2023)",
+          "id": "SCCS/1642/22",
+          "url": "https://health.ec.europa.eu/publications/safety-alpha-arbutin-and-beta-arbutin-cosmetic-products_en"
+        },
+        {
+          "label": "Commission Regulation (EU) 2024/996 amending Annex III to Regulation (EC) No 1223/2009",
+          "id": "EU 2024/996",
+          "url": "https://eur-lex.europa.eu/eli/reg/2024/996/oj"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效提亮区间 0.5%–2.0%（欧盟最新法定面部安全上限 2.0%，超过 2% 并无更高收益且增加水解隐患）",
+        "golden_ratio": "2% α-熊果苷（抑酪氨酸酶）+ 2%–5% 烟酰胺（拦转运）或 1%–2% 稳定 VC 衍生物（还原色素），兼顾温和与提亮效率",
+        "formulation_notes": "配方体系 pH 宜控制在 4.5–6.5 之间，避免与强酸（pH<3.5）同瓶复配以防糖苷键水解；开封后避光阴凉存放。"
+      },
+      "representative_products": [
+        {
+          "brand": "The Ordinary",
+          "product": "2% α-熊果苷 + 透明质酸精华（Alpha Arbutin 2% + HA）",
+          "formula_ratio": "公开标注 2% α-熊果苷（直达欧盟面部法定上限）+ 多分子透明质酸钠 + pH 约 4.9 稳态缓冲体系"
+        },
+        {
+          "brand": "自然堂 CHANDO",
+          "product": "雪润皙白晶采精华液（冰肌美白路线）",
+          "formula_ratio": "典型复配路线：α-熊果苷 + 烟酰胺 + 喜马拉雅植物抗氧提取物（国妆特字祛斑美白架构）"
+        },
+        {
+          "brand": "资生堂 Shiseido / 黛珂",
+          "product": "高纯熊果苷/曲酸温和亮肤路线（参考对照）",
+          "formula_ratio": "日系稳态亮肤常以 1%–2% α-熊果苷或同类糖苷衍生物搭配甘草酸二钾抗炎维稳"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），熊果苷本身无光敏性，白天使用配合防晒效果更佳",
+        "frequency": "耐受度高，可每日早晚连续使用，一般 6–8 周观察肤色匀净度变化",
+        "dosage_step": "洁面与爽肤水后取 3–4 滴涂抹全脸，晒斑或暗沉处可轻点加强，随后叠加乳液/面霜",
+        "pairing_do": "与烟酰胺、透明质酸、传明酸、温和 VC 衍生物及广谱防晒极佳协同",
+        "pairing_avoid": "避免与高浓度强酸（低 pH 乙醇酸/水杨酸）直接同层厚叠以减少刺激与局部低 pH 环境；孕期慎用"
+      }
+    },
+    {
+      "id": "act-beta-arbutin",
+      "cn_name": "β-熊果苷（天然/传统熊果苷）",
+      "inci": "Arbutin",
+      "aliases": [
+        "熊果苷",
+        "β熊果苷",
+        "b-熊果苷",
+        "b熊果苷",
+        "天然熊果苷",
+        "熊果叶苷",
+        "Beta-Arbutin",
+        "Bearberry Extract"
+      ],
+      "cas": "497-76-7",
+      "mw_da": 272.25,
+      "category": "经典植物源美白抑黑剂",
+      "typical_conc": "1.0% – 7.0%（欧盟 2024/996 法规上限：面霜 ≤7%；日本医药部外品经典浓度 3%）",
+      "grade": "C",
+      "grade_label": "中等证据 · 经典入门美白",
+      "pathways": [
+        "pw-melanin-2"
+      ],
+      "linked_techs": [],
+      "basic": "最早从熊果叶等植物中发现的“初代熊果苷”，在配料表里直接写“熊果苷（Arbutin）”时通常指的就是 β-熊果苷。抑黑效率弱于 α-熊果苷，需要更高浓度（2%–7%）才显效，且极端酸碱或高温下更容易变色失效。",
+      "advanced": "4-羟苯基-β-D-吡喃葡萄糖苷（4-Hydroxyphenyl-β-D-glucopyranoside），通过竞争性抑制酪氨酸酶活性减少黑色素合成。相较 α-异构体，β-熊果苷体外 IC50 较高且 β-糖苷键在皮肤微生物或低 pH 条件下水解倾向略高；欧盟 (EU) 2024/996 明确面部驻留产品上限 7%，不得用于身体乳大面积暴露。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录；宣称祛斑美白须通过特殊化妆品注册",
+        "EU": "欧盟 (EU) 2024/996 限用：面部面霜类 ≤7%，严控游离氢醌残留",
+        "US": "合法化妆品成分",
+        "CA": "合法化妆品成分"
+      },
+      "exposure_notes": [
+        "配料表写“熊果苷”未注明“α-”时默认为 β-熊果苷，优先避开变黄/氧化发暗的开封陈旧产品",
+        "孕期及大面积身体涂抹不建议高频使用高浓度 β-熊果苷"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1642/22 Final Opinion on Alpha-Arbutin and Beta-Arbutin (2023)",
+          "id": "SCCS/1642/22",
+          "url": "https://health.ec.europa.eu/publications/safety-alpha-arbutin-and-beta-arbutin-cosmetic-products_en"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效提亮区间 2%–5%（日本医药部外品经典核准 3%，欧盟面部法规上限 7%）",
+        "golden_ratio": "3% β-熊果苷 + 2% 抗坏血酸葡糖苷（AA2G）+ 甘草酸二钾（抗炎防反黑）",
+        "formulation_notes": "对金属离子与高温较敏感，优质配方通常会搭配焦亚硫酸钠或 EDTA 二钠螯合护色，且 pH 维持 5.0–6.5。"
+      },
+      "representative_products": [
+        {
+          "brand": "肌研 Hada Labo",
+          "product": "白润美白化妆水（经典日版/高纯熊果苷路线）",
+          "formula_ratio": "公开经典架构：高纯度 β-熊果苷（医药部外品有效成分）+ 维生素 C 衍生物 + 透明质酸钠"
+        },
+        {
+          "brand": "资生堂 Shiseido",
+          "product": "新透白美肌系列早期经典路线（现已迭代至 4MSK）",
+          "formula_ratio": "行业经典 3% β-熊果苷标准参照配方，后续迭代升级为甲氧基水杨酸钾（4MSK）"
+        },
+        {
+          "brand": "HFP（HomeFacialPro）",
+          "product": "熊果苷亮肤原液（入门提亮路线）",
+          "formula_ratio": "典型配方区间：2%–3% 熊果苷体系 + 烟酰胺/多元醇促渗保湿基质"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间搭配广谱防晒防止紫外线诱发新黑素",
+        "frequency": "温和度较好，可每日 1–2 次连续使用 8 周以上评估提亮效果",
+        "dosage_step": "水感精华/化妆水阶段全脸轻拍吸收，再叠加保湿乳霜锁水",
+        "pairing_do": "与烟酰胺、稳定 VC 衍生物、泛醇 B5 搭配温和提亮",
+        "pairing_avoid": "若发现精华明显氧化变褐应停止使用；孕期保守起见建议暂避"
+      }
+    },
+    {
+      "id": "act-kojic-acid",
+      "cn_name": "曲酸（Kojic Acid）",
+      "inci": "Kojic Acid",
+      "aliases": [
+        "曲酸",
+        "麹酸",
+        "Kojic"
+      ],
+      "cas": "501-30-4",
+      "mw_da": 142.11,
+      "category": "铜离子螯合型酪氨酸酶抑制美白剂",
+      "typical_conc": "0.5% – 1.0%（欧盟 2024/996 法规上限：面部及手部产品 ≤1.0%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 日系经典强效淡斑",
+      "pathways": [
+        "pw-melanin-2"
+      ],
+      "linked_techs": [],
+      "basic": "源自清酒发酵曲霉的经典美白成分，它像“磁铁”一样抓走黑色素生产酶（酪氨酸酶）必需的铜离子，让酶直接罢工。淡斑实力扎实，但部分敏肌可能对高浓度有轻微刺激，且欧盟最新法规把安全上限收紧到了 1%。",
+      "advanced": "5-羟基-2-羟甲基-4-吡喃酮，分子量仅 142 Da 透皮优异，通过螯合酪氨酸酶活性中心双核铜离子（Cu²⁺）实现强效非竞争/混合型抑制。欧盟 SCCS/1637/21 基于潜在内分泌干扰安全边际（MoS）评估，在 (EU) 2024/996 条例中规定仅限面部及手部产品使用且浓度 ≤1.0%。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录；宣称祛斑美白须具备特殊化妆品注册证",
+        "EU": "欧盟 (EU) 2024/996 限用：面部与手部产品 ≤1.0%（2025 年分阶段强制生效）",
+        "US": "合法化妆品成分（CIR 评估 ≤1% 安全）",
+        "CA": "合法使用，关注致敏与上限控制"
+      },
+      "exposure_notes": [
+        "超过 1% 浓度显著增加接触性皮炎及安全边际缩窄风险，不建议盲目追求 2%–4% 猛药",
+        "曲酸极易与空气/金属离子络合氧化变棕，须选避光密闭容器与稳定配方"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1637/21 Final Opinion on Kojic Acid (max 1% in face and hand products)",
+          "id": "SCCS/1637/21",
+          "url": "https://health.ec.europa.eu/publications/kojic-acid_en"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "法规安全兼顾有效区间 0.5%–1.0%（欧盟法定上限 1.0%）",
+        "golden_ratio": "1% 曲酸 + 3% 传明酸 + 5% 烟酰胺（经典修丽可/皮肤科淡斑鸡尾酒配比）",
+        "formulation_notes": "忌与蓝铜胜肽（GHK-Cu）同用（曲酸会螯合铜离子导致双方失活）；体系须加螯合剂与避光包装防变色。"
+      },
+      "representative_products": [
+        {
+          "brand": "黛珂 COSME DECORTE",
+          "product": "莹润粹白晶澈精华液（曲酸美白精华）",
+          "formula_ratio": "高丝集团王牌日系医药部外品路线：高纯曲酸（典型 ≤1%）+ 甘草/植物抗炎亮肤复配"
+        },
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "发光瓶（臻白焕彩精华液 Discoloration Defense）",
+          "formula_ratio": "公开标注：1% 曲酸 + 3% 传明酸 + 5% 烟酰胺 + 5% 磺酸（HEPES）多通路淡斑架构"
+        },
+        {
+          "brand": "城野医生 / PCA Skin",
+          "product": "PCA Skin 色素淡化精华（Pigment Gel 经典版）",
+          "formula_ratio": "典型院线配比：1% 级别曲酸 + 壬二酸/乳酸协同代谢色沉"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，若配伍酸类则优先晚间使用并严格日间防晒",
+        "frequency": "敏感肌先隔晚局部建立耐受 1–2 周，无泛红后再逐步升至每日 1–2 次",
+        "dosage_step": "爽肤水后全脸薄涂 3–4 滴，顽固晒斑/黄褐斑区域可少量点涂，再叠加屏障修护乳",
+        "pairing_do": "与传明酸、烟酰胺、神经酰胺及高倍防晒强强联合",
+        "pairing_avoid": "切忌与蓝铜胜肽（GHK-Cu）同层叠用（铜离子螯合失活）；敏肌屏障受损期与孕期慎用"
+      }
+    },
+    {
+      "id": "act-glabridin",
+      "cn_name": "光甘草定（“美白黄金”）",
+      "inci": "Glabridin / Glycyrrhiza Glabra (Licorice) Root Extract",
+      "aliases": [
+        "光甘草定",
+        "甘草黄酮",
+        "光果甘草根提取物",
+        "美白黄金",
+        "Glabridin"
+      ],
+      "cas": "59870-68-7",
+      "mw_da": 324.37,
+      "category": "高活性脂溶性抑黑兼抗炎植物单体",
+      "typical_conc": "纯品单体 0.02% – 0.1%（按 40% 规格原料折算约 0.05% – 0.25%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 温和强效抑黑抗炎",
+      "pathways": [
+        "pw-melanin-1",
+        "pw-melanin-2"
+      ],
+      "linked_techs": [
+        "tech-cil"
+      ],
+      "basic": "从光果甘草根提取的稀有活性分子，号称“美白黄金”。它极低浓度就能强效按住酪氨酸酶，同时还能强力抗炎褪红、中和自由基——所以对“容易发炎反黑”的敏肌和痘印肌特别友好，但难溶于水、非常考验品牌包裹促渗工艺。",
+      "advanced": "异黄烷类多酚单体（MW 324 Da，高脂溶性 LogP ≈ 3.9），体外抑制酪氨酸酶活性可达维生素 C 与熊果苷的数十至数百倍，同时抑制环氧化酶（COX）及超氧阴离子生成，兼顾抗炎退红与抗光氧化。因水溶性极差且易光氧降解，成品常须借助超分子共晶、环糊精或纳米脂质体包封实现生物利用度。",
+      "reg": {
+        "CN": "光果甘草根提取物已收录于已使用原料目录（按全提取物或单体备案，美白宣称须持特证）",
+        "EU": "CosIng 合法使用（无特定限值，按安全评估执行）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "光甘草定纯品价格极高，警惕配料表排在极末尾的“0.0001% 概念添加”，优先看品牌是否公开纯品折算浓度或包封促渗数据",
+        "脂溶性高且刺激极低，对敏肌与炎症后色沉（PIH）安全边际表现优秀"
+      ],
+      "citations": [
+        {
+          "label": "Yokota T et al. (1998). The inhibitory effect of glabridin from licorice extracts on melanogenesis and inflammation. Pigment Cell Res.",
+          "id": "PMID: 9870547",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/9870547/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "纯品起效极低（0.02%–0.1% 即可显著抑酶）；若标注“光果甘草根提取物”，需区分 40% 高纯与 1% 低纯规格",
+        "golden_ratio": "0.05%–0.1% 高纯光甘草定（脂质体/超分子包封）+ 2%–5% 烟酰胺 + 传明酸/AA2G",
+        "formulation_notes": "极难溶于纯水，无包封技术极易析出结晶失效；优质成品常呈现淡琥珀/浅米黄色并采用避光真空泵。"
+      },
+      "representative_products": [
+        {
+          "brand": "谷雨 GuYu",
+          "product": "光感美白奶罐 / 极光甘草美白精华",
+          "formula_ratio": "公开主打：自研“极光甘草”包裹体系（高纯光甘草定纳米包裹靶向递送）+ 抗氧抗炎复配（国妆特字）"
+        },
+        {
+          "brand": "润百颜 / 夸迪",
+          "product": "光甘草定美白淡斑次抛路线（对照参考）",
+          "formula_ratio": "采用次抛避光单支锁鲜：微囊包裹光甘草定 + 烟酰胺 + 透明质酸促渗体系"
+        },
+        {
+          "brand": "优色林 / 雅漾（敏感肌亮肤线）",
+          "product": "甘草查尔酮 A / 甘草根提取物舒缓褪红配方",
+          "formula_ratio": "利用同源光果甘草活性黄酮（如 Licochalcone A）在低浓度下实现高耐受抗炎抗氧化"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），温和无光敏，白天兼具辅助抗氧防晒黑作用",
+        "frequency": "敏感肌亦无需漫长耐受期，可每日早晚使用 4–8 周观察暗沉与红黑痘印改善",
+        "dosage_step": "水后精华或乳霜阶段全脸涂抹，重点暗沉与泛红区可轻柔按压吸收",
+        "pairing_do": "与神经酰胺、烟酰胺、VC 衍生物、依克多因完美适配，是敏肌美白的优选核心",
+        "pairing_avoid": "基本无明显配伍禁忌，仅需注意避光保存、开封后按建议周期用完防氧化"
+      }
+    },
+    {
+      "id": "act-577",
+      "cn_name": "4-丁基间苯二酚（577 / Rucinol）",
+      "inci": "4-Butylresorcinol",
+      "aliases": [
+        "577",
+        "4-丁基间苯二酚",
+        "鲁米诺",
+        "Rucinol",
+        "Butylresorcinol"
+      ],
+      "cas": "18979-61-8",
+      "mw_da": 166.22,
+      "category": "强效双靶点间苯二酚美白剂",
+      "typical_conc": "0.1% – 0.3%（高效低剂量起效；中国市场美白宣称须持国妆特字）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 强效双酶抑制",
+      "pathways": [
+        "pw-melanin-2"
+      ],
+      "linked_techs": [],
+      "basic": "和 377 是“亲兄弟”，分子量更小（166 Da）、透皮更快，能同时锁住黑色素生产链上的两个关键酶（酪氨酸酶 + TRP-1）。0.1%–0.3% 就能见效，但高浓度刺激略高，极敏肌须先试敏。",
+      "advanced": "强效间苯二酚衍生物，同步抑制人源酪氨酸酶（Tyr）与酪氨酸酶相关蛋白-1（TRP-1），在黄褐斑与日光性黑子随机双盲人体临床（0.1%–0.3% 脂质体剂型）中证实显著降低黑色素指数（MI）。需采用脂质体包封降低游离酚羟基刺激并防止氧化变色。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录；作祛斑美白用途须申报“国妆特字”特殊化妆品注册",
+        "EU": "CosIng 合法使用（须经毒理安全评估）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "与 377 同属间苯二酚家族，对间苯二酚敏感人群可能诱发接触性皮炎，首次使用须耳后/局部测试",
+        "低剂量即高效，勿盲目叠加多种高浓间苯二酚猛药"
+      ],
+      "citations": [
+        {
+          "label": "Kolbe L et al. (2013). 4-n-butylresorcinol, a highly effective tyrosinase inhibitor for the topical treatment of hyperpigmentation. J Eur Acad Dermatol Venereol.",
+          "id": "PMID: 23205541",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23205541/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "经典临床有效区间 0.1%–0.3%（超过 0.5% 刺激与致敏风险明显上升）",
+        "golden_ratio": "0.1%–0.3% 脂质体包裹 577 + 2%–5% 烟酰胺 + 甘草酸二钾/泛醇缓冲舒缓",
+        "formulation_notes": "对光、氧、金属离子敏感，优质配方常以脂质体包封并配合避光真空瓶防止发黄失效。"
+      },
+      "representative_products": [
+        {
+          "brand": "宝丽 POLA",
+          "product": "炫白精华露（White Shot CXS / SXS）",
+          "formula_ratio": "POLA 原研专利路线（Rucinol 鲁米诺，即 4-丁基间苯二酚）+ 苦参提取物/抗炎抑黑复配"
+        },
+        {
+          "brand": "优色林 Eucerin",
+          "product": "早期 Even Brighter 淡斑系列（后升级至 630 Thiamidol）",
+          "formula_ratio": "临床实证 0.3% 4-丁基间苯二酚 + 甘草次酸抗炎修护"
+        },
+        {
+          "brand": "润百颜 / 科颜氏（同源路线参照）",
+          "product": "脂质体 577 淡斑次抛 / 精华样本",
+          "formula_ratio": "行业典型合规区间 0.1%–0.3% 包裹 577 + 传明酸/烟酰胺（国妆特字）"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，若本身耐受偏弱建议先仅晚间使用，日间严密防晒",
+        "frequency": "首周隔晚局部试敏，耐受稳定后每日早晚使用 8–12 周",
+        "dosage_step": "水后取适量薄涂全脸或重点斑点区，随后用神经酰胺修护乳锁水缓冲",
+        "pairing_do": "与烟酰胺、传明酸、神经酰胺及广谱防晒协同淡斑",
+        "pairing_avoid": "避免与 377/高浓果酸/A醇同夜猛叠；敏肌破皮期及孕期谨慎暂避"
+      }
+    },
+    {
+      "id": "act-thiamidol",
+      "cn_name": "异丁酰胺基噻唑基间苯二酚（Thiamidol 630）",
+      "inci": "Isobutylamido Thiazolyl Resorcinol",
+      "aliases": [
+        "630",
+        "Thiamidol",
+        "肽安密多",
+        "异丁酰胺基噻唑基间苯二酚",
+        "Luminous 630"
+      ],
+      "cas": "1428450-95-6",
+      "mw_da": 294.37,
+      "category": "人源酪氨酸酶靶向专利美白剂",
+      "typical_conc": "0.1% – 0.2%（专有低剂量高亲和力靶向浓度）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 人源酶筛选 + 多项RCT",
+      "pathways": [
+        "pw-melanin-2"
+      ],
+      "linked_techs": [],
+      "basic": "过去几十年美白成分都是用“蘑菇酶”筛选的，而拜尔斯道夫从 5 万种分子中直接用**人源酪氨酸酶**筛出了第 630 号分子（Thiamidol）。极低浓度就能精准狙击黄褐斑、晒斑与深色痘印，且已正式获批中国 NMPA 美白新原料注册！",
+      "advanced": "首个基于重组人源酪氨酸酶（hTyr）高通量筛选获得的超强可逆竞争性抑制剂（对 hTyr 的 IC50 ≈ 1.1 μmol/L，显著强于氢醌、曲酸及 4-丁基间苯二酚）。多项双盲半脸人体 RCT（含黄褐斑及炎症后色沉 PIH）证实 0.1%–0.2% 每日 2–4 次涂抹 12 周显著改善 MASI 评分且无细胞毒性；2024 年 11 月获中国国家药监局首个祛斑美白新原料注册批准（国妆原注字）。",
+      "reg": {
+        "CN": "2024 年正式获批 NMPA 祛斑美白新原料注册（国妆原注字），须随特证产品合规使用",
+        "EU": "CosIng 合法使用（拜尔斯道夫核心专利保护期内）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "品牌临床指南通常建议含 Thiamidol 630 产品全脸每日总涂抹次数不超过 4 次（如早晚精华+面霜各 1 次）",
+        "部分欧美版含一定比例变性乙醇促渗，极干敏肌可优先选乳霜版或先做好保湿打底"
+      ],
+      "citations": [
+        {
+          "label": "Mann T et al. (2018). Inhibition of Human Tyrosinase Requires Molecular Motifs Distinctively Different from Mushroom Tyrosinase. J Invest Dermatol.",
+          "id": "PMID: 29427586",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29427586/"
+        },
+        {
+          "label": "Arrowitz C et al. (2019). Effective Tyrosinase Inhibition by Thiamidol Results in Significant Improvement of Mild to Moderate Melasma. J Invest Dermatol.",
+          "id": "PMID: 30779914",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30779914/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "极低浓度高效（典型 0.1%–0.2%），属于专有分子靶向路线而非堆浓度路线",
+        "golden_ratio": "Thiamidol 630 + 透明质酸/维生素 E + 甘草查尔酮 A（抗炎抗氧防复发）",
+        "formulation_notes": "目前处于拜尔斯道夫核心专利保护期，正规渠道仅见于优色林与妮维雅旗下系列，谨防市面山寨假标“630”。"
+      },
+      "representative_products": [
+        {
+          "brand": "优色林 Eucerin",
+          "product": "光引精华（Anti-Pigment Dual Serum）",
+          "formula_ratio": "专有核心浓度 Thiamidol 630 + 浓缩透明质酸钠（双管升级为单管稳态架构）"
+        },
+        {
+          "brand": "妮维雅 NIVEA",
+          "product": "Luminous 630 淡斑焕白精华（630 双能淡斑精华）",
+          "formula_ratio": "同集团核心专利 Thiamidol 630 + 维生素 E + 双重玻尿酸保湿基质"
+        },
+        {
+          "brand": "优色林 Eucerin",
+          "product": "光引淡斑日霜 SPF30 / 晚霜（Anti-Pigment Day & Night）",
+          "formula_ratio": "Thiamidol 630 + 日间广谱防晒 / 夜间泛醇 B5 协同修护"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间务必搭配广谱防晒（黄褐斑对长波 UVA1 极其敏感）",
+        "frequency": "每日早晚 1–2 次，含 630 的所有产品合计每日涂抹不超过 4 次；2 周可见初步提亮，12 周观察色斑淡化",
+        "dosage_step": "爽肤水后按压 1–2 泵均匀涂抹全脸及斑点区，待吸收后叠加乳霜/防晒",
+        "pairing_do": "与神经酰胺、泛醇 B5、超长波 UVA1 广谱防晒完美互补",
+        "pairing_avoid": "避免与高刺激酸类猛叠引起角质炎症反黑；含酒精版本极敏肌注意局部试敏"
+      }
+    },
+    {
+      "id": "act-eac",
+      "cn_name": "3-O-乙基抗坏血酸（乙基 VC）",
+      "inci": "3-O-Ethyl Ascorbic Acid",
+      "aliases": [
+        "乙基VC",
+        "3-O-乙基抗坏血酸",
+        "VC乙基醚",
+        "维C衍生物",
+        "VC衍生物",
+        "EAC"
+      ],
+      "cas": "86404-04-8",
+      "mw_da": 204.18,
+      "category": "高稳定两亲性维 C 衍生物",
+      "typical_conc": "1.0% – 5.0%（进阶亮白款可达 10%–15%，常见美白特证核心区间 1%–3%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 稳态两亲性VC",
+      "pathways": [
+        "pw-melanin-2",
+        "pw-melanin-3",
+        "pw-aging-ecm"
+      ],
+      "linked_techs": [],
+      "basic": "原型左旋维 C 怕氧化、刺痛还容易染黄角质？3-O-乙基抗坏血酸是目前综合实力最强、最省心的维 C 衍生物：同时亲水又亲油（透皮好），温和 pH 4–5.5 就能稳定存在，不容易发黄变质，早 C 怕刺激人群的首选平替路线。",
+      "advanced": "抗坏血酸 C-3 位羟基经乙基醚化修饰（MW 204 Da，有效维 C 理论摩尔占比高达 86.3%，高于 AA2G 与 MAP），兼具水油两亲性易于穿透角质层，进入活表皮后部分由酯酶/代谢转化发挥还原黑色素中间体、抑制酪氨酸酶及促胶原合成效应；在 pH 4.0–5.5 水基体系中热光稳定性极佳。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，广泛应用于国妆特字祛斑美白精华",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "刺激性显著低于低 pH 原型左旋维 C，但 10% 以上高浓度乙基 VC 仍可能在部分人群出现轻微泛红或温热感",
+        "高浓度产品注意瓶口清洁，避免空气接触后少量析出结晶"
+      ],
+      "citations": [
+        {
+          "label": "Iliopoulos F et al. (2019). 3-O-ethyl-l-ascorbic acid: Characterisation and investigation of single solvent systems for delivery to the skin. Int J Pharm.",
+          "id": "PMID: 31136800",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31136800/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日常抗氧提亮 1%–3%；强效淡斑亮肤 5%–15%（兼顾温和度与渗透效率）",
+        "golden_ratio": "2%–3% 3-O-乙基抗坏血酸 + 2% 烟酰胺 + 0.5% 阿魏酸/肌肽（抗氧+抗糖+抑黑三合一）",
+        "formulation_notes": "理论含 VC 当量高达 86.3%，pH 4.5–5.5 稳定度远胜原型 LAA，非常适合日间透明水基精华。"
+      },
+      "representative_products": [
+        {
+          "brand": "科颜氏 Kiehl's",
+          "product": "安·白瓶（新集焕白均衡亮肤淡斑精华液）",
+          "formula_ratio": "经典公开路线：高纯度 3-O-乙基抗坏血酸（“透明维 C”）+ 玻色因 + 低浓水杨酸温和代谢"
+        },
+        {
+          "brand": "珀莱雅 PROYA",
+          "product": "双抗精华 3.0（氧糖双抗路线）",
+          "formula_ratio": "抗氧组合：麦角硫因 + 虾青素 + 乙基 VC 等复配体系（抗氧抗糖去黄气）"
+        },
+        {
+          "brand": "NIOD",
+          "product": "ELAN（Ethylated L-Ascorbic Acid 30% Network）",
+          "formula_ratio": "高浓无水路线：30% 3-O-乙基抗坏血酸 + 超氧化物歧化酶 + 硒锌网络（耐受进阶款）"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，尤推日间作为“温和版早 C”打底，配合防晒增强抗光老化",
+        "frequency": "1%–3% 浓度大多数肤质可每日早晚直接使用；10%+ 高浓度建议先隔日建立耐受",
+        "dosage_step": "洁面与化妆水后取 3–5 滴均匀涂抹全脸，日间随后务必涂抹广谱防晒",
+        "pairing_do": "与烟酰胺、玻色因、麦角硫因、防晒极度友好，不易搓泥也极少引发染黄",
+        "pairing_avoid": "10% 以上高浓度仍不建议与强酸剥脱品同层厚叠；轻医美破皮期暂停"
+      }
+    },
+    {
+      "id": "act-aa2g",
+      "cn_name": "抗坏血酸葡糖苷（AA2G）",
+      "inci": "Ascorbyl Glucoside",
+      "aliases": [
+        "AA2G",
+        "抗坏血酸葡糖苷",
+        "VC糖苷",
+        "维C糖苷",
+        "VC衍生物"
+      ],
+      "cas": "129499-78-1",
+      "mw_da": 338.26,
+      "category": "温和中性稳态维 C 糖苷",
+      "typical_conc": "2.0%（日本医药部外品与中国美白特证最经典标准浓度，部分进阶款至 5%–12%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 极高耐受稳态VC",
+      "pathways": [
+        "pw-melanin-3",
+        "pw-aging-ecm"
+      ],
+      "linked_techs": [],
+      "basic": "给脆弱的维 C 分子穿上了一件“葡萄糖保护衣”：在瓶子里不怕氧化、不挑酸碱度（中性 pH 非常温和），上脸后才由皮肤自带的 α-葡萄糖苷酶缓慢拆开衣裳释放活维 C，是敏感肌最安心的维 C 美白路线之一。",
+      "advanced": "L-抗坏血酸 C-2 位与葡萄糖经 α-1,2 糖苷键缩合的水溶性衍生物（MW 338 Da，维 C 理论摩尔占比约 52%），在 pH 5.5–7.0 高度抗热氧分解。经皮吸收后依赖角质形成细胞内 α-葡萄糖苷酶水解释放游离抗坏血酸，呈现缓释长效抗氧化、抑制黑色素生成及辅助促胶原效应。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，国内美白特证产品高频经典活性物",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "刺激性极低，适合对低 pH 原型左旋维 C 不耐受的敏肌或干皮",
+        "因转化依赖皮肤酶切且摩尔占比 52%，瞬时起效速度较原型 VC 更温和渐进，须坚持 8 周以上"
+      ],
+      "citations": [
+        {
+          "label": "Yamamoto I et al. (1990). Enzymatic synthesis of 2-O-alpha-D-glucopyranosyl-L-ascorbic acid and its stability and bioavailability. J Nutr.",
+          "id": "PMID: 2112183",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/2112183/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "2% 为全球最经典临床有效与法规验证浓度（日本医药部外品核准主力）；高阶精华可达 5%–12%",
+        "golden_ratio": "2% AA2G + 2%–5% 烟酰胺 + 甘草酸二钾/泛醇（温和无痛提亮黄金搭档）",
+        "formulation_notes": "需在接近中性 pH（5.5–6.8）配方中发挥最佳稳定度，完美兼容烟酰胺、胜肽与玻色因。"
+      },
+      "representative_products": [
+        {
+          "brand": "倩碧 Clinique",
+          "product": "匀净淡斑多效精华露（302 镭射瓶）",
+          "formula_ratio": "复配路线：抗坏血酸葡糖苷（AA2G）+ 专研间苯二酚 UP302 + 玉露舒缓精粹"
+        },
+        {
+          "brand": "The Ordinary",
+          "product": "12% 抗坏血酸葡糖苷精华（Ascorbyl Glucoside Solution 12%）",
+          "formula_ratio": "公开标注 12% 高浓度水基 AA2G（pH 6.0–7.0），温和版日间亮肤精华"
+        },
+        {
+          "brand": "SK-II / 资生堂集团",
+          "product": "日系经典温和亮白乳液/精华（医药部外品 AA2G 2% 路线）",
+          "formula_ratio": "经典 2% AA2G 搭配 Pitera 或 4MSK/烟酰胺构成全天候温和提亮体系"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间搭配防晒实现温和“早 C”抗氧化",
+        "frequency": "耐受度极佳，可直接每日早晚坚持使用 8–12 周",
+        "dosage_step": "爽肤水后全脸涂抹 3–4 滴，质地偏水润，稍等 30 秒吸收后再叠防晒或乳霜",
+        "pairing_do": "与烟酰胺、蓝铜胜肽、玻色因、神经酰胺几乎零冲突，极度百搭",
+        "pairing_avoid": "极少冲突；仅需避免与强酸原液混匀后长期存放"
+      }
+    },
+    {
+      "id": "act-ergothioneine",
+      "cn_name": "麦角硫因（EGT）",
+      "inci": "Ergothioneine",
+      "aliases": [
+        "麦角硫因",
+        "EGT",
+        "L-麦角硫因",
+        "松茸抗氧化因子"
+      ],
+      "cas": "497-30-3",
+      "mw_da": 229.3,
+      "category": "线粒体靶向高稳态抗氧化剂",
+      "typical_conc": "有效抗氧区间 0.05% – 0.5%（进阶高纯精华可达 0.5%–2%；警惕 0.001% 概念添加）",
+      "grade": "C",
+      "grade_label": "中等证据 · 专属转运体靶向抗氧",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [],
+      "basic": "自然界稀有的含硫氨基酸抗氧化剂，人体细胞表面甚至专门长着它的“VIP 专属通道（OCTN1）”，能精准把它送进细胞发电厂（线粒体）灭火去黄气。性质超级稳定、不会像原型 VC 那样变黄失活，但买时要警惕低浓度概念添加。",
+      "advanced": "天然手性硫代组氨酸三甲基内盐（MW 229 Da），生理 pH 下主要以硫酮式（Thione）互变异构体存在，抗自氧化稳定性远高于谷胱甘肽与抗坏血酸。人类表皮角质形成细胞及成纤维细胞表达高亲和力专属转运蛋白 OCTN1（SLC22A4），介导其主动富集于线粒体保护 mtDNA 免受 UVA 诱导的 ROS 损伤。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录（合成生物学发酵量产已大幅拉低高纯成本）",
+        "EU": "CosIng 合法使用（同时获 EFSA 批准为新资源食品成分）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "麦角硫因在极低浓度（如 0.001%）仅具理论自由基清除力，选择时留意配料表排位与公开纯品浓度（建议 ≥0.05%）",
+        "几乎零刺激，敏肌、油皮及早间去黄抗暗沉极度友好"
+      ],
+      "citations": [
+        {
+          "label": "Markova NG et al. (2009). Skin cells and tissue are capable of using L-ergothioneine as an integral component of their antioxidant defense system. Free Radic Biol Med.",
+          "id": "PMID: 19439218",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19439218/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效护肤抗氧区间 0.05%–0.5%（高阶院线/专项精华 0.5%–2%）；排在 0.1% 线末尾极深处常属概念点缀",
+        "golden_ratio": "0.1%–0.5% 麦角硫因 + 肌肽/脱羧肌肽（抗糖化）+ 虾青素或 VC 衍生物（全天候氧糖双抗）",
+        "formulation_notes": "极度耐光耐热且不挑 pH，合成生物学发酵级高纯麦角硫因无异味、透明水溶，极易融入清透日间精华。"
+      },
+      "representative_products": [
+        {
+          "brand": "珀莱雅 PROYA",
+          "product": "双抗精华 3.0（氧糖双抗去黄精华）",
+          "formula_ratio": "核心抗氧抗糖矩阵：高纯麦角硫因 + 虾青素 + 脱羧肌肽（Collrepair）协同提亮防暗沉"
+        },
+        {
+          "brand": "雅诗兰黛 Estée Lauder",
+          "product": "高能小棕瓶 / 多效智妍抗氧系列",
+          "formula_ratio": "集团标志性辅抗氧组分：麦角硫因 + 二裂酵母/生育酚辅助抵御日间光氧化"
+        },
+        {
+          "brand": "米蓓尔 / 华熙生物",
+          "product": "高纯麦角硫因抗氧次抛（合成生物学高浓路线）",
+          "formula_ratio": "公开主打 0.1%–0.5%+ 级别高纯发酵麦角硫因 + 依克多因/透明质酸水润修护"
+        }
+      ],
+      "usage_guide": {
+        "timing": "首选日间（AM）打底防底妆氧化暗沉，晚间亦可叠加抗光老修护",
+        "frequency": "极其温和无光敏，每日早晚安心使用",
+        "dosage_step": "爽肤水后取 1–2 泵全脸涂抹，特别适合熬夜肤色发黄、底妆下午易暗沉人群",
+        "pairing_do": "与 VC 衍生物、肌肽、烟酰胺、神经酰胺及防晒全面兼容",
+        "pairing_avoid": "几乎无配伍禁忌，各类肤质与围术期非破皮阶段均可安心搭配"
+      }
+    },
+    {
+      "id": "act-astaxanthin",
+      "cn_name": "虾青素（Astaxanthin）",
+      "inci": "Astaxanthin / Haematococcus Pluvialis Extract",
+      "aliases": [
+        "虾青素",
+        "雨生红球藻提取物",
+        "虾红素",
+        "Astaxanthin"
+      ],
+      "cas": "472-61-7",
+      "mw_da": 596.84,
+      "category": "强效脂溶性单线态氧猝灭抗氧剂",
+      "typical_conc": "纯品单体 0.01% – 0.1%（常见为雨生红球藻油脂提取物复配）",
+      "grade": "C",
+      "grade_label": "中等证据 · 高效亲脂去黄抗氧",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [
+        "tech-cil"
+      ],
+      "basic": "让三文鱼和雨生红球藻呈现橘红色的天然超强脂溶性抗氧剂，专门扑灭紫外线晒出的“单线态氧自由基”。因为分子量近 600 Da 且只溶于油，优质产品会用微囊或脂质体把它变成轻爽橘色精华，早间防暗沉很顺手，只是略易沾染浅色衣领。",
+      "advanced": "酮式类胡萝卜素（MW 596.84 Da，含长共轭双键与两端极性酮/羟基），可横跨细胞膜磷脂双分子层同时捕获膜内外单线态氧（¹O₂）并阻断脂质过氧化链式反应。鉴于 MW > 500 Da 且极易光降解，成品须借纳米乳液/脂质体包封及避光包装保障活性留存。",
+      "reg": {
+        "CN": "虾青素与雨生红球藻提取物均收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "天然橙红色素，涂抹过厚或未吸收完全可能轻微沾染浅色衣领或枕套",
+        "若精华原本橘红色褪为无色透明，说明虾青素已严重光氧化失效"
+      ],
+      "citations": [
+        {
+          "label": "Davinelli S et al. (2018). Astaxanthin in Skin Health, Repair, and Disease: A Comprehensive Review. Nutrients.",
+          "id": "PMID: 29690549",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29690549/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "纯品 0.01%–0.05% 即可呈现明显橘红色并发挥膜抗氧化力（高阶复合剂可达 0.1%）",
+        "golden_ratio": "脂溶性虾青素（膜相抗氧）+ 水溶性麦角硫因/VC（水相抗氧）+ 肌肽（抗糖化）",
+        "formulation_notes": "极怕强光直射与高温，须采用避光瓶、双仓现混或次抛封装；水油两相抗氧协同效果最佳。"
+      },
+      "representative_products": [
+        {
+          "brand": "珀莱雅 PROYA",
+          "product": "双抗精华 3.0（橙色氧糖双抗精华）",
+          "formula_ratio": "脂溶虾青素（雨生红球藻源）+ 麦角硫因 + 脱羧肌肽水油同抗"
+        },
+        {
+          "brand": "富士胶片 ASTALIFT 艾诗缇",
+          "product": "纳米虾青素晶钻先导精华（Jelly Aquarysta）",
+          "formula_ratio": "将胶片纳米分散技术跨界用于护肤：纳米级虾青素 + 番茄红素 + 人型纳米神经酰胺"
+        },
+        {
+          "brand": "高丝 KOSE / 兰芝",
+          "product": "虾青素抗氧修护精华路线（对照参考）",
+          "formula_ratio": "典型脂质微乳包裹虾青素 + 维生素 E 稳定防氧化体系"
+        }
+      ],
+      "usage_guide": {
+        "timing": "首选日间（AM）抵御熬夜暗沉与光氧化，晚间亦可使用",
+        "frequency": "温和低敏，可每日早晚使用",
+        "dosage_step": "爽肤水后取适量均匀抹开，待 1 分钟充分吸收后再涂防晒，避免在发际线和白衣领残留橘渍",
+        "pairing_do": "与麦角硫因、VC 衍生物、维生素 E、防晒高度互补",
+        "pairing_avoid": "无明显生化冲突；请避免置于窗台暴晒，如明显褪色发白说明已失效"
+      }
+    },
+    {
+      "id": "act-idebenone",
+      "cn_name": "艾地苯醌（羟癸基泛醌）",
+      "inci": "Hydroxydecyl Ubiquinone",
+      "aliases": [
+        "艾地苯",
+        "艾地苯醌",
+        "羟癸基泛醌",
+        "Idebenone"
+      ],
+      "cas": "58186-27-9",
+      "mw_da": 338.44,
+      "category": "院线级强效亲脂抗氧抗光老分子",
+      "typical_conc": "0.1% – 1.0%（典型临床实证浓度 0.5%–1.0%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 强效光损伤抗氧",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-aging-ecm"
+      ],
+      "linked_techs": [],
+      "basic": "辅酶 Q10 的“短腿高能升级版”：分子量大幅缩小到 338 Da，能更顺畅钻进皮肤抵御强紫外线与熬夜带来的氧化暗黄，代表作就是雅顿橘灿精华。抗氧去黄效果很硬核，但少数敏感肌可能出现泛红或接触性过敏，一定要先试敏。",
+      "advanced": "辅酶 Q10（泛醌，MW 863 Da）的短链合成类似物（MW 338 Da），保留苯醌氧化还原环同时以 10 碳羟基侧链大幅提升透皮渗透性。在 McDaniel 等人体抗光老化评估（EPF 环保防护因子测试）及临床研究中，0.5%–1.0% 艾地苯醌显著改善皮肤粗糙度、细纹与氧化暗沉，但具一定剂量依赖性接触致敏潜能。",
+      "reg": {
+        "CN": "羟癸基泛醌已收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用（须关注致敏安全评估）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "艾地苯醌在部分敏感肌人群中存在明确接触性皮炎报道，首次使用强烈建议耳后或下颌线连测 3 天",
+        "本身呈鲜明橘黄色，易氧化失效且略微染色，务必选择真空避光泵装"
+      ],
+      "citations": [
+        {
+          "label": "McDaniel DH et al. (2005). Clinical efficacy assessment in photodamaged skin of 0.5% and 1.0% idebenone. J Cosmet Dermatol.",
+          "id": "PMID: 17168875",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17168875/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "温和入门 0.1%–0.5%；高阶强抗氧 0.5%–1.0%（1.0% 以上刺激与致敏风险明显抬头）",
+        "golden_ratio": "0.5% 艾地苯醌 + 麦角硫因 + 维生素 E + 绿茶多酚（四维抗氧网络）",
+        "formulation_notes": "对光氧极敏感，真空避光泵装及辅助抗氧剂（麦角硫因/VE）对维持货架期效力至关重要。"
+      },
+      "representative_products": [
+        {
+          "brand": "伊丽莎白雅顿 Elizabeth Arden",
+          "product": "橘灿精华 2.0（Prevage Anti-Aging Daily Serum 2.0）",
+          "formula_ratio": "经典标杆：0.5% 级别艾地苯醌 + 维生素 C 衍生物 + 维生素 E + 麦角硫因 + 肌肽十重抗氧体系"
+        },
+        {
+          "brand": "伊丽莎白雅顿 Elizabeth Arden",
+          "product": "橘灿铂粹御肤精华（Prevage 1.0% 院线高浓版）",
+          "formula_ratio": "公开标注 1.0% 艾地苯醌高阶路线，主打重度暗沉与光老化肌（耐受度要求更高）"
+        },
+        {
+          "brand": "PRIORI",
+          "product": "Idebenone Complex Superceuticals（原研共创线）",
+          "formula_ratio": "艾地苯醌原研团队路线：0.5% 艾地苯醌 + 乳酸温和协同抗光老"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，日间作为“高阶抗氧去黄”核心搭配防晒效果尤为突出",
+        "frequency": "敏感肌先耳后试敏 3 天，再从隔日 1 次过渡到每日早晚",
+        "dosage_step": "水后取 1 泵避开眼周薄涂全脸，随后叠加保湿霜与防晒（避开白衣领防沾染橘色）",
+        "pairing_do": "与神经酰胺修护霜、透明质酸及高倍防晒搭配，稳固抗光老防线",
+        "pairing_avoid": "若出现发痒、丘疹或持续泛红应立即停用；勿在屏障破损、轻医美围术期叠加"
+      }
+    },
+    {
+      "id": "act-resveratrol",
+      "cn_name": "白藜芦醇（Resveratrol）",
+      "inci": "Resveratrol",
+      "aliases": [
+        "白藜芦醇",
+        "虎杖提取物",
+        "葡萄多酚",
+        "Resveratrol"
+      ],
+      "cas": "501-36-0",
+      "mw_da": 228.24,
+      "category": "多酚类夜间抗氧化与长寿通路调节剂",
+      "typical_conc": "0.5% – 1.0%（进阶无水精华可达 3%）",
+      "grade": "C",
+      "grade_label": "中等证据 · 夜间多酚抗氧/Nrf2激活",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [],
+      "basic": "存在于红葡萄皮和虎杖中的明星植物多酚，不仅自己能中和自由基，还能像“拉响警报”一样激活皮肤自身抗氧化系统（Nrf2）。但它非常怕光、怕碱，白天容易氧化失活，最适合作为**夜间抗氧精华**搭档阿魏酸或维 E。",
+      "advanced": "反式-3,5,4'-三羟基二苯乙烯（trans-Resveratrol，MW 228 Da），通过激活 Nrf2/ARE 内源性抗氧化酶系（SOD/谷胱甘肽过氧化物酶）及调节 SIRT1 代谢通路缓解氧化应激与 MMP-1 胶原降解。反式构型遇紫外线易发生光异构化转为低活性顺式结构，因此夜间应用或无水避光复配阿魏酸更具工程合理性。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录（合成/发酵高纯白藜芦醇与虎杖根提取物均合法使用）",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "反式白藜芦醇遇 UV 易异构化降效，晚间使用收益高于日间",
+        "高浓度无水丙二醇基底（如 3%）涂抹瞬间常有明显温热感，属多元醇吸湿放热，敏肌建议稀释后少量试用"
+      ],
+      "citations": [
+        {
+          "label": "Farris P et al. (2014). Evaluation of efficacy and tolerance of a nighttime topical antioxidant containing resveratrol, baicalin, and vitamin E. J Drugs Dermatol.",
+          "id": "PMID: 25607790",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25607790/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "经典夜间修护区间 0.5%–1.0%（极简无水高浓款至 3%）",
+        "golden_ratio": "1% 白藜芦醇 + 0.5% 黄芩苷（Baicalin）+ 1% 维生素 E（修丽可夜间抗氧经典金三角）或 3% 白藜芦醇 + 3% 阿魏酸",
+        "formulation_notes": "极难溶于纯水且怕光怕碱，常采用高醇类/无水硅油或增溶体系配以深色滴管/真空瓶封装。"
+      },
+      "representative_products": [
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "夜间抗氧精华（Resveratrol B E）",
+          "formula_ratio": "公开标注：1% 纯白藜芦醇 + 0.5% 黄芩苷 + 1% α-生育酚（VE），经人体 12 周夜间临床评估"
+        },
+        {
+          "brand": "The Ordinary",
+          "product": "3% 白藜芦醇 + 3% 阿魏酸无水抗氧精华",
+          "formula_ratio": "公开标注：3% 白藜芦醇 + 3% 阿魏酸（无水丙二醇体系，可混入面霜稀释使用）"
+        },
+        {
+          "brand": "欧缇丽 Caudalie",
+          "product": "白藜芦醇紧致提升精华（Resveratrol-Lift）",
+          "formula_ratio": "葡萄藤白藜芦醇 + 多分子透明质酸 + 植物胶原增效复配路线"
+        }
+      ],
+      "usage_guide": {
+        "timing": "强烈推荐晚间（PM）使用，避免白天紫外线加速反式白藜芦醇光异构化",
+        "frequency": "每日晚间 1 次；3% 无水高浓款建议每次仅取 2 滴混入保湿霜中降低温热刺激",
+        "dosage_step": "晚间洁面爽肤后薄涂全脸，待吸收后叠加修护面霜",
+        "pairing_do": "与维生素 E、阿魏酸、黄芩苷、烟酰胺及神经酰胺夜间协同极佳",
+        "pairing_avoid": "不建议与高浓蓝铜胜肽混调（无水高醇或高酸体系易影响稳态）"
+      }
+    },
+    {
+      "id": "act-carnosine",
+      "cn_name": "肌肽 / 脱羧肌肽（抗糖化双肽）",
+      "inci": "Carnosine / Decarboxy Carnosine HCl",
+      "aliases": [
+        "肌肽",
+        "脱羧肌肽",
+        "抗糖化",
+        "Carnosine",
+        "L-Carnosine"
+      ],
+      "cas": "305-84-0",
+      "mw_da": 226.23,
+      "category": "抗糖化（抗 AGEs）与抗羰基化二肽",
+      "typical_conc": "肌肽 0.2% – 2.0%；脱羧肌肽 HCl 0.05% – 0.5%",
+      "grade": "C",
+      "grade_label": "中等证据 · 抗糖去黄靶向辅助",
+      "pathways": [
+        "pw-aging-ecm",
+        "pw-aging-longevity"
+      ],
+      "linked_techs": [],
+      "basic": "皮肤“糖化发黄变脆”就像胶原蛋白被焦糖烤焦了一样。肌肽像一只主动挡在胶原前面的“替身盾牌”，抢先与体内的游离糖和有害醛类结合牺牲自己，从而保护真皮胶原不发黄、不变硬，是“去黄抗糖”体系里的黄金配角。",
+      "advanced": "天然 β-丙氨酰-L-组氨酸内源性二肽（MW 226 Da），通过竞争性羰基清除与糖基化诱饵机制抑制晚期糖基化终产物（AGEs，如羧甲基赖氨酸 CML）在真皮胶原纤维上的不可逆交联。衍生物脱羧肌肽 HCl（Carcinine）耐皮肤肌肽酶降解能力更强，在低浓度（0.05%–0.5%）下即可维持更长驻留半衰期。",
+      "reg": {
+        "CN": "肌肽与脱羧肌肽 HCl 均收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "外用抗糖化无法替代饮食控糖与严格防晒（紫外线会令皮肤糖化速率倍增）",
+        "肌肽安全性和温和度极高，极少引发不耐受"
+      ],
+      "citations": [
+        {
+          "label": "Babizhayev MA et al. (2012). Skin beautification with oral and topical non-hydrolized versions of carnosine and carcinine. Rejuvenation Res.",
+          "id": "PMID: 22950431",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22950431/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "普通肌肽有效区间 0.5%–2.0%；耐酶解脱羧肌肽 HCl 有效区间 0.05%–0.5%",
+        "golden_ratio": "肌肽/脱羧肌肽（抗糖化）+ 麦角硫因/VC（抗自由基氧化）+ 烟酰胺（去暗黄）",
+        "formulation_notes": "水溶性优异且几乎无 pH 局限，常作为“氧糖双抗”精华或玻色因抗老面霜的核心协同二肽。"
+      },
+      "representative_products": [
+        {
+          "brand": "珀莱雅 PROYA",
+          "product": "双抗精华 3.0（氧糖双抗）",
+          "formula_ratio": "公开复配：脱羧肌肽 HCl（抗糖诱饵）+ 麦角硫因 + 虾青素"
+        },
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "A.G.E. 紧致塑颜面霜（A.G.E. Interrupter Advanced）",
+          "formula_ratio": "高浓玻色因溶液 + 蓝莓/石榴抗糖化多酚 + 抗糖修护体系（抗 AGEs 标杆对照）"
+        },
+        {
+          "brand": "润百颜 / HFP",
+          "product": "肌肽抗糖原液 / 抗氧抗糖次抛",
+          "formula_ratio": "典型 0.5%–2% 肌肽 + 脱羧肌肽双肽协同 + 透明质酸水润基质"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），白天抗氧防暗沉、夜间辅助减少 AGEs 累积",
+        "frequency": "极度温和，全肤质可每日早晚使用",
+        "dosage_step": "水后精华阶段涂抹全脸，搭配日常低 GI 饮食与硬防晒事半功倍",
+        "pairing_do": "与麦角硫因、虾青素、玻色因、烟酰胺、VC 全面协同",
+        "pairing_avoid": "无已知明显配伍禁忌，敏肌与孕期亦友好"
+      }
+    },
+    {
+      "id": "act-tocopherol",
+      "cn_name": "生育酚（维生素 E）",
+      "inci": "Tocopherol",
+      "aliases": [
+        "维生素E",
+        "维E",
+        "VE",
+        "生育酚",
+        "α-生育酚",
+        "Vitamin E",
+        "Alpha-Tocopherol"
+      ],
+      "cas": "59-02-9",
+      "mw_da": 430.71,
+      "category": "脂溶性膜相断链抗氧化剂",
+      "typical_conc": "0.5% – 1.0%（与原型 VC 协同经典比例 1%；配方油脂防酸败常为 0.05%–0.2%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · CEF 光防护黄金拍档",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [
+        "tech-cef-ph"
+      ],
+      "basic": "皮肤油脂层里最经典的“灭火队长”（脂溶性维 E），专门保护细胞膜脂质不被晒氧化。它和维 C 是教科书级 CP：维 E 扑灭火后自己被氧化，旁边的维 C 立刻把维 E 救活再生，两者搭配阿魏酸可把防晒抗光老能力拉高 8 倍！",
+      "advanced": "天然右旋 d-α-生育酚（MW 430.7 Da）是表皮脂质相最主要的断链抗氧化剂，可淬灭脂质过氧自由基生成生育酚自由基，再由水相抗坏血酸（VC）将其还原再生（经典 C+E 氧化还原循环）。注意：配方常见的**生育酚乙酸酯（Tocopheryl Acetate）**主要是瓶内护油稳定剂，在人体角质层内向游离生育酚转化率显著低于游离 α-生育酚。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全品安全合规",
+        "EU": "CosIng 合法使用",
+        "US": "CIR 评估安全，广泛使用",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "油痘肌不建议直接挤纯维生素 E 胶囊油糊全脸（高封闭油脂易闷闭口），应选择科学乳化复配的 0.5%–1% 成品",
+        "追求真实抗光老功效优选配料表中的“生育酚（Tocopherol）”，而非仅靠生育酚乙酸酯"
+      ],
+      "citations": [
+        {
+          "label": "Lin FH et al. (2005). Ferulic acid stabilizes a solution of vitamins C and E and doubles its photoprotection of skin. J Invest Dermatol.",
+          "id": "PMID: 16185284",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16185284/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "皮肤抗光老有效浓度 0.5%–1.0% 游离 α-生育酚；0.05%–0.2% 多用于保护配方油脂不哈败",
+        "golden_ratio": "1% α-生育酚（VE）+ 15% 左旋维 C（LAA）+ 0.5% 阿魏酸（杜克 CEF 黄金光防护配比）",
+        "formulation_notes": "游离生育酚属亲脂黏稠油状，需合理表面活性剂或助溶剂均匀分散，防止成品油水分层。"
+      },
+      "representative_products": [
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "维生素 CE 复合修护精华液（C E Ferulic）",
+          "formula_ratio": "经典 1% α-生育酚（VE）+ 15% 左旋维 C + 0.5% 阿魏酸",
+          "dossier_id": "dos-cef"
+        },
+        {
+          "brand": "蒂佳婷 / 适乐肤 / 玉泽",
+          "product": "各类仿生脂质保湿修护霜（保护不饱和脂肪酸体系）",
+          "formula_ratio": "典型 0.1%–0.5% 生育酚防止植物脂质/角鲨烯在角质层过氧化"
+        },
+        {
+          "brand": "Timeless",
+          "product": "20% Vitamin C + E Ferulic Acid Serum",
+          "formula_ratio": "公开标注：1% 维生素 E + 20% 左旋维 C + 0.5% 阿魏酸"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，日间与 VC、防晒协同发挥最大抗光老收益",
+        "frequency": "每日 1–2 次常规使用",
+        "dosage_step": "随复合抗氧精华或保湿乳霜正常涂抹；干皮冬季可叠轻盈含 VE 精华油",
+        "pairing_do": "与左旋维 C、阿魏酸、白藜芦醇、广谱防晒是天作之合",
+        "pairing_avoid": "油痘肌慎用高纯度纯油状 VE 胶囊直接厚敷全脸，以防毛孔闷堵"
+      }
+    },
+    {
+      "id": "act-panthenol",
+      "cn_name": "泛醇（维生素原 B5）",
+      "inci": "Panthenol",
+      "aliases": [
+        "B5",
+        "维生素原B5",
+        "泛醇",
+        "右泛醇",
+        "D-Panthenol",
+        "维生素B5"
+      ],
+      "cas": "81-13-0",
+      "mw_da": 205.25,
+      "category": "经典抓水保湿与表皮修护维生素原",
+      "typical_conc": "1.0% – 5.0%（强效修护霜/B5 精华经典浓度 5%，极高 10% 易偏黏）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 临床公认屏障修护",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "护肤界人手一瓶的“万金油修护神仙水”：分子量小（205 Da）能钻进角质层疯狂吸水，在皮肤里转变成维生素 B5（泛酸），加速受损表皮愈合、降低发红刺痛。刷酸翻车、换季干痒、轻医美后维稳都可以放心抓它救场。",
+      "advanced": "泛酸的光学活性右旋醇类前体（D-Panthenol / Dexpanthenol，MW 205 Da），经皮吸收后迅速酶促氧化为泛酸（CoA 辅酶 A 关键组分），上调角质形成细胞增殖与表皮脂质合成基因，临床 RCT 证实 1%–5% 外用可显著降低经皮失水（TEWL）、缓解 SDS 诱导的红斑及加速浅表创面再上皮化。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全人群（含婴幼儿与孕期）高度安全合规",
+        "EU": "CosIng 合法使用（亦广泛用于欧洲 OTC 皮肤修护软膏）",
+        "US": "CIR 评估安全，广泛使用",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "5% 以上纯水基高浓 B5 精华在部分肤质上可能偏黏或易与防晒搓泥，选配合理复配乳液体验更佳",
+        "外用安全边际极高，敏肌、干皮、孕期及非破皮轻医美围术期均可安心使用"
+      ],
+      "citations": [
+        {
+          "label": "Proksch E et al. (2017). Topical use of dexpanthenol: a 70th anniversary article. J Dermatolog Treat.",
+          "id": "PMID: 28503966",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28503966/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "基础保湿舒缓 1%–2%；密集屏障修护与泛红急救 5%（超过 5% 保湿增量趋缓而黏腻感上升）",
+        "golden_ratio": "5% 泛醇（B5）+ 羟基积雪草苷（抗炎）+ 神经酰胺/乳木果油（补脂封层）",
+        "formulation_notes": "右旋 D-泛醇生物活性显著高于消旋 DL-泛醇；搭配轻质硅氧烷或多元醇可改善高浓发黏肤感。"
+      },
+      "representative_products": [
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "B5 多效修护霜（Cicaplast Baume B5+）",
+          "formula_ratio": "经典标杆：5% 泛醇（维生素原 B5）+ 羟基积雪草苷 + Tribioma 微生态复合物 + 乳木果油"
+        },
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "维生素 B5 保湿凝胶（Hydrating B5 Gel）",
+          "formula_ratio": "极简高效水基：高纯泛醇（B5）+ 透明质酸钠（适合油皮/医美后零油感补水）"
+        },
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "B5 弹润修复精华（Hyalu B5 Serum）",
+          "formula_ratio": "双分子透明质酸 + 5% 级别泛醇 B5 + 羟基积雪草苷"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM），急救厚敷与日常打底均适用",
+        "frequency": "每日早晚常规使用；皮肤泛红刺痛或刷酸过猛时可连用数日维稳",
+        "dosage_step": "水基 B5 精华在爽肤水后涂抹；B5 修护霜（含乳木果油/氧化锌）宜在指腹乳化后薄涂，厚敷急救 15 分钟后可用温水轻柔拭去多余油脂",
+        "pairing_do": "与积雪草苷、神经酰胺、透明质酸、A 醇缓冲（打底防刺激）全面百搭",
+        "pairing_avoid": "无生化冲突；油痘肌慎将厚重版 B5 霜全脸过夜厚敷（局部点涂泛红处更佳）"
+      }
+    },
+    {
+      "id": "act-madecassoside",
+      "cn_name": "积雪草苷 / 羟基积雪草苷",
+      "inci": "Madecassoside / Asiaticoside",
+      "aliases": [
+        "积雪草",
+        "积雪草苷",
+        "羟基积雪草苷",
+        "积雪草总苷",
+        "积雪草提取物",
+        "Centella",
+        "Cica"
+      ],
+      "cas": "34540-22-2",
+      "mw_da": 975.12,
+      "category": "经典三萜皂苷抗炎舒缓修护剂",
+      "typical_conc": "高纯单体 0.1% – 0.5%（或积雪草总苷 TECA 0.2% – 1.0%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 抗炎舒缓与修护",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "敏感肌“灭火队”Cica 系列的真正灵魂！不要被“积雪草水 90%”忽悠，真正管用的是里面提纯出来的四大三萜活性单体（尤其是羟基积雪草苷和积雪草苷），只需 0.1%–0.5% 就能显著扑灭泛红发烫、辅助舒缓痘印发炎。",
+      "advanced": "积雪草核心五环三萜皂苷（羟基积雪草苷 MW 975 Da、积雪草苷 MW 959 Da）及其苷元（积雪草酸 MW 488 Da、羟基积雪草酸 MW 504 Da）。通过抑制 NF-κB 炎症通路、下调 IL-1α/PGE2 及调节 TGF-β/Smad 胶原重塑发挥舒缓抗炎与创面修复支持。因皂苷分子量较大，在屏障受损微裂隙或促渗载体协助下更易发挥局部表皮舒缓价值。",
+      "reg": {
+        "CN": "积雪草提取物、羟基积雪草苷、积雪草苷均收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "选购时优先看配料表是否明确列出高纯单体（羟基积雪草苷/积雪草苷/积雪草酸），而非仅靠廉价稀释“积雪草花水”撑排位",
+        "天然植物提取物在极少数菊科/伞形科过敏体质中仍有偶发个案致敏可能"
+      ],
+      "citations": [
+        {
+          "label": "Bylka W et al. (2014). Centella asiatica in dermatology: an overview. Phytother Res.",
+          "id": "PMID: 24399761",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24399761/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "高纯单体 0.1%–0.5% 即可强效舒缓（总苷 TECA 典型 0.2%–1.0%）",
+        "golden_ratio": "0.2% 羟基积雪草苷 + 5% 泛醇 B5 + 红没药醇/神经酰胺（敏肌褪红修护金三角）",
+        "formulation_notes": "积雪草酸（MW 488 Da）渗透更快偏油溶，羟基积雪草苷偏水溶且温和度更高，四组分复配（TECA）协同更完整。"
+      },
+      "representative_products": [
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "B5 多效修护霜（Cicaplast Baume B5+）",
+          "formula_ratio": "经典复配：高纯羟基积雪草苷 + 5% 泛醇 B5 + 铜锌锰微量修护因子"
+        },
+        {
+          "brand": "薇诺娜 Winona",
+          "product": "舒敏保湿特护霜（敏肌专研对照路线）",
+          "formula_ratio": "青刺果油 + 马齿苋提取物为主，同类舒敏精华线广泛结合积雪草苷协同褪红"
+        },
+        {
+          "brand": "欧莱雅 / 雅漾 / 蒂佳婷",
+          "product": "积雪草修护精华（Cica Repair 系列）",
+          "formula_ratio": "典型高纯 4 重积雪草精粹（羟基积雪草苷+积雪草苷+积雪草酸+羟基积雪草酸）复配泛醇"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），换季泛红、晒后发烫或刷酸后急救皆可",
+        "frequency": "高度温和，可每日早晚长期作为维稳基底",
+        "dosage_step": "爽肤水后全脸薄涂，泛红灼热处可叠加含 B5/神经酰胺的封闭面霜",
+        "pairing_do": "与泛醇 B5、依克多因、神经酰胺、红没药醇、油橄榄叶提取物强强联合",
+        "pairing_avoid": "基本无生化禁忌，极少数对伞形科植物提取物过敏者先局部试敏"
+      }
+    },
+    {
+      "id": "act-bisabolol",
+      "cn_name": "红没药醇（α-红没药醇）",
+      "inci": "Bisabolol",
+      "aliases": [
+        "红没药醇",
+        "α-红没药醇",
+        "甜没药醇",
+        "母菊舒缓因子",
+        "Bisabolol"
+      ],
+      "cas": "23089-26-1",
+      "mw_da": 222.37,
+      "category": "高亲脂性快速抗炎舒缓倍半萜醇",
+      "typical_conc": "0.1% – 0.5%（低剂量高效舒缓，过高无必要且增加气味）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 快速舒缓降灼痛",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "德国洋甘菊里最核心的舒缓分子，剔除了洋甘菊精油里容易致敏的杂成分，只留下最纯净的灭火成分。0.1%–0.5% 就能快速扑灭刺痛与发红，特别常和姜根提取物组队（德敏舒/馨敏舒）给酸类和维 A 当“保镖”。",
+      "advanced": "单环倍半萜醇（天然构型为 (-)-α-红没药醇，MW 222 Da，亲脂易渗），通过抑制促炎细胞因子（TNF-α、IL-6、IL-1β）释放与白细胞趋化迅速下调神经源性及 UV 诱导红斑；同时具一定角质层促渗辅助特性。天然提取及发酵纯化 (-)-α-构型活性显著优于消旋合成品。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全品合规安全",
+        "EU": "CosIng 合法使用（CIR 评估 ≤1% 安全，极低致敏）",
+        "US": "CIR 评估安全，广泛用于敏感肌及婴幼儿修护配方",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "因自身具有轻微促渗作用，极少数重度敏感肌在叠加高浓刺激酸类时需关注配方整体温和度",
+        "纯度高的天然/发酵 (-)-α-红没药醇致敏率极低，优于直接添加粗制洋甘菊精油"
+      ],
+      "citations": [
+        {
+          "label": "Kamatou GPP & Viljoen AM (2010). A review of the application and pharmacological properties of alpha-bisabolol and alpha-bisabolol-rich oils. J Am Oil Chem Soc.",
+          "id": "DOI: 10.1007/s11746-009-1483-3",
+          "url": "https://doi.org/10.1007/s11746-009-1483-3"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "黄金有效舒缓浓度 0.1%–0.5%（常规 0.2%–0.3% 已非常充分）",
+        "golden_ratio": "红没药醇 + 姜根提取物（SymRelief 100 黄金抗炎舒缓搭档）+ 神经酰胺/角鲨烷",
+        "formulation_notes": "纯亲脂油状液体，需溶于油脂相或经乳化/增溶分散，极度百搭且耐受各类 pH。"
+      },
+      "representative_products": [
+        {
+          "brand": "玉泽 Dr.Yu",
+          "product": "皮肤屏障修护保湿霜（PBS 屏障线）",
+          "formula_ratio": "PBS 植物仿生脂质 + 红没药醇/植物舒缓修护协同",
+          "dossier_id": "dos-dr-yu"
+        },
+        {
+          "brand": "珀莱雅 / 颐莲 / 润百颜",
+          "product": "高浓维 A / 刷酸配方中的内置“抗炎保镖”",
+          "formula_ratio": "典型 0.1%–0.5% 红没药醇 + 姜根提取物（SymRelief 100）缓冲维 A/酸类刺痛"
+        },
+        {
+          "brand": "妮维雅 / 妙思乐 / 优色林",
+          "product": "敏肌舒缓乳霜与晒后修护系列",
+          "formula_ratio": "经典德系舒缓架构：红没药醇 + 泛醇 B5 + 甘草查尔酮"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），晒后泛红、刷酸打底或风吹干敏期尤佳",
+        "frequency": "每日早晚安心使用",
+        "dosage_step": "随修护精华、精华油或屏障乳霜正常全脸涂抹",
+        "pairing_do": "与姜根提取物、神经酰胺、泛醇 B5、角鲨烷、积雪草苷协同极佳",
+        "pairing_avoid": "无生化冲突；敏肌及孕期整体温和友好"
+      }
+    },
+    {
+      "id": "act-allantoin",
+      "cn_name": "尿囊素（Allantoin）",
+      "inci": "Allantoin",
+      "aliases": [
+        "尿囊素",
+        "脲囊素",
+        "Allantoin"
+      ],
+      "cas": "97-59-6",
+      "mw_da": 158.12,
+      "category": "经典抗刺激皮肤保护与温和软化角质剂",
+      "typical_conc": "化妆品常见 0.1% – 0.5%（室温水溶上限约 0.5%；美国 FDA OTC 皮肤保护专论 0.5% – 2.0%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · FDA专论皮肤保护剂",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "别被名字吓到，现代护肤品里的尿囊素 100% 是高纯化学合成的，和“尿”毫无关系！它既是美国 FDA 认可的非处方皮肤保护剂，又是极其廉价高效的舒缓润肤小能手——只需 0.2%–0.5% 就能缓解紧绷起皮、帮粗糙皮肤恢复柔软。",
+      "advanced": "5-脲基海因（MW 158 Da），兼具温和角质水合软化（提升角质细胞间水结合力）与抗刺激保护活性，列入美国 FDA OTC Skin Protectant Monograph（0.5%–2.0% 用于干裂擦伤保护）。因其在 25°C 水中饱和溶解度仅约 0.5%，日常化妆水与精华中超过 0.5% 易低温析出针状结晶，因此 0.1%–0.5% 即为科学上限。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全年龄与全肤质高度安全",
+        "EU": "CosIng 合法使用（CIR 确认极高安全性）",
+        "US": "FDA OTC Skin Protectant 专论成分（0.5%–2.0%），化妆品常规 ≤0.5%",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "极低浓度（0.1%–0.5%）即达水相饱和有效区间，看到它排在配料表后半段并不代表“没诚意”，而是由溶解度决定的",
+        "零致敏、无光敏、无刺激，全人群友好"
+      ],
+      "citations": [
+        {
+          "label": "Becker LC et al. (2010). Final report of the safety assessment of Allantoin and its related complexes. Int J Toxicol (CIR).",
+          "id": "PMID: 20634505",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20634505/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "水基产品 0.1%–0.5%（受 0.5% 水溶度限制）；乳膏类 OTC 保护剂可达 0.5%–2.0%",
+        "golden_ratio": "0.2% 尿囊素 + 2%–5% 泛醇 B5 + 甘油/透明质酸（零成本超高性价比舒缓保湿基底）",
+        "formulation_notes": "不要用“排在 0.1% 线附近”去误判尿囊素偷工减料，它本身在 0.2%–0.5% 就是配方工程的满配浓度。"
+      },
+      "representative_products": [
+        {
+          "brand": "珂润 Curel",
+          "product": "润浸保湿滋养乳霜（敏感肌经典）",
+          "formula_ratio": "日本医药部外品有效舒缓抗炎成分：尿囊素（或甘草酸硬脂酯）+ 类神经酰胺鲸蜡基-PG 羟乙基棕榈酰胺"
+        },
+        {
+          "brand": "丝塔芙 Cetaphil / 适乐肤",
+          "product": "舒缓保湿修护霜与洁面体系",
+          "formula_ratio": "典型 0.1%–0.5% 尿囊素 + 泛醇 + 烟酰胺三重基础屏障维护"
+        },
+        {
+          "brand": "理肤泉 / 芙丽芳丝",
+          "product": "温和舒缓柔肤水与修护乳",
+          "formula_ratio": "0.1%–0.3% 尿囊素降低表面活性剂与环境干燥刺激"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM）",
+        "frequency": "全肤质（含干敏肌、婴幼儿、孕期）每日安心使用",
+        "dosage_step": "存在于爽肤水、乳霜、身体乳或护手霜中，按常规护肤步骤足量涂抹即可",
+        "pairing_do": "与任何活性成分均可安全共存，尤其适合缓解维 A 或刷酸期的干燥脱屑",
+        "pairing_avoid": "无配伍禁忌"
+      }
+    },
+    {
+      "id": "act-squalane",
+      "cn_name": "角鲨烷（Squalane）",
+      "inci": "Squalane",
+      "aliases": [
+        "角鲨烷",
+        "植物角鲨烷",
+        "甘蔗角鲨烷",
+        "橄榄角鲨烷",
+        "Squalane"
+      ],
+      "cas": "111-01-3",
+      "mw_da": 422.81,
+      "category": "仿生皮脂亲肤饱和柔润剂",
+      "typical_conc": "乳霜/乳液 2% – 15%；纯角鲨烷精华油可达 100%",
+      "grade": "A",
+      "grade_label": "高层级证据 · 极低致敏仿生皮脂",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [
+        "tech-lamellar"
+      ],
+      "basic": "人类皮脂里天然含有约 12% 的“角鲨烯”，但角鲨烯遇紫外线容易氧化闷痘；把角鲨烯加氢变成**角鲨烷**后，它既保留了和皮肤浑然一体的丝滑亲肤感，又极其稳定不会氧化致痘！干皮锁水、敏肌极简以油养肤的王牌安全油脂。",
+      "advanced": "C30 全饱和支链烷烃（2,6,10,15,19,23-六甲基二十四烷，MW 422.8 Da），现代主流为甘蔗发酵或橄榄来源加氢制得（取代历史上的鲨鱼肝油）。因无碳碳双键，彻底规避了皮脂角鲨烯光氧化生成促粉刺过氧化角鲨烯的风险；同时不被马拉色菌代谢利用，对脂溢性皮炎及高度敏感皮肤具卓越惰性润肤锁水价值。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全人群安全",
+        "EU": "CosIng 合法使用（倡导可持续甘蔗/植物来源）",
+        "US": "CIR 评估高度安全，广泛使用",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "不致粉刺、不喂养马拉色菌，但纯 100% 角鲨烷油仍属封闭性润肤油，大油皮夏季需控量（1–2 滴即可）",
+        "角鲨烷自身不含神经酰胺或水分，干皮宜先拍保湿水再按压角鲨烷锁水"
+      ],
+      "citations": [
+        {
+          "label": "Huang ZR et al. (2009). Biological and pharmacological activities of squalene and related compounds: potential uses in cosmetic dermatology. Molecules.",
+          "id": "PMID: 19202498",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19202498/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "乳液/面霜基础润肤 2%–10%；干敏肌急救油 50%–100%（甘蔗发酵来源纯度与肤感最轻盈）",
+        "golden_ratio": "角鲨烷（仿生皮脂膜）+ 神经酰胺/胆固醇（角质层灰浆）+ 透明质酸/甘油（底层补水）",
+        "formulation_notes": "化学惰性极高、无味不易氧化变质，亦常作为视黄醇/VC-IP 等脂溶性活性物的极简温和溶剂。"
+      },
+      "representative_products": [
+        {
+          "brand": "HABA",
+          "product": "纯海/植物角鲨烷美容油（SQ Oil / SQ II）",
+          "formula_ratio": "极简标杆：99.9%+ 高纯单一角鲨烷（极简零防腐零香精润肤封层）"
+        },
+        {
+          "brand": "科颜氏 Kiehl's",
+          "product": "高保湿面霜（Ultra Facial Cream）",
+          "formula_ratio": "典型 4.5% 级别甘蔗源角鲨烷 + 冰川保护蛋白 + 神经酰胺衍生物"
+        },
+        {
+          "brand": "The Ordinary / Biossance",
+          "product": "100% 甘蔗提取角鲨烷油（100% Plant-Derived Squalane）",
+          "formula_ratio": "100% 甘蔗发酵可持续角鲨烷，肤感清透不糊脸"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），干冷秋冬或空调房锁水尤佳",
+        "frequency": "干敏肌每日早晚使用；油皮仅在干燥换季或刷酸起皮时局部点涂",
+        "dosage_step": "拍完保湿水/精华趁脸部微湿，掌心滴 2–3 滴轻柔按压上脸，或滴 1–2 滴混入面霜/粉底防卡粉",
+        "pairing_do": "与神经酰胺、透明质酸、视黄醇、泛醇 B5 完美兼容",
+        "pairing_avoid": "无生化禁忌；油痘肌湿热天无需叠加高比例纯油"
+      }
+    },
+    {
+      "id": "act-bifida",
+      "cn_name": "二裂酵母发酵产物溶胞物",
+      "inci": "Bifida Ferment Lysate",
+      "aliases": [
+        "二裂酵母",
+        "比菲德氏菌",
+        "二裂酵母溶胞物",
+        "Bifida",
+        "小棕瓶核心"
+      ],
+      "cas": "96507-89-0",
+      "mw_da": "多组分溶胞复合物",
+      "category": "经典微生态发酵光修护复合物",
+      "typical_conc": "行业经典原料液添加 5% – 10%（注意：原料液本身含大量水分，并非纯干粉浓度）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 经典UV光损修护与维稳",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-aging-longevity"
+      ],
+      "linked_techs": [],
+      "basic": "雅诗兰黛小棕瓶和兰蔻小黑瓶用了几十年的王牌发酵成分——它不是活细菌，而是把双歧杆菌培养后打碎取出的营养精华液（含小分子氨基酸、多糖、维生素与代谢产物），主打**辅助修复白天晒伤的皮肤、让敏感皮肤更耐造、减少换季泛红**。",
+      "advanced": "长双歧杆菌（Bifidobacterium longum）经发酵灭活裂解制得的复合生物发酵滤液/溶胞物（非活菌，属后生元 Postbiotics 范畴）。动物及人体临床（Guéniche et al., 10% 溶胞物乳霜）证实其可显著降低辣椒素刺激诱导的皮肤反应性、加速胶带剥离后屏障恢复，并辅助下调 UV 暴露引起的免疫抑制与 DNA 光损伤压力。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录（合规经典发酵原料）",
+        "EU": "CosIng 合法使用（注意部分商用原料液含苯甲酸钠或苯氧乙醇防腐随带）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "切勿轻信“90% 二裂酵母原液”营销噱头：标准商用二裂酵母原料液本身含 90%+ 水分，10% 左右原料液即达经典临床起效量",
+        "属灭活溶胞物（后生元），极少引发感染，但对发酵产物或随带防腐体系不耐受者可先局部试敏"
+      ],
+      "citations": [
+        {
+          "label": "Guéniche A et al. (2010). Bifidobacterium longum lysate, a new ingredient for reactive skin. Exp Dermatol.",
+          "id": "PMID: 19624730",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19624730/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "国际临床实证经典区间为 5%–10% 标准原料液（CLR Repair Complex CLR PF 标杆）",
+        "golden_ratio": "10% 二裂酵母溶胞物 + 节律/信号肽（三肽-32）+ 透明质酸（抗光老维稳经典）",
+        "formulation_notes": "发酵来源原料存在批次气味与微酸 pH 特点，优质配方会做精细脱味与缓冲稳定。"
+      },
+      "representative_products": [
+        {
+          "brand": "雅诗兰黛 Estée Lauder",
+          "product": "特润修护肌活精华露（小棕瓶 第七代 ANR）",
+          "formula_ratio": "二裂酵母发酵产物溶胞物（高排位主力）+ 三肽-32 + 透明质酸钠 + 猴面包树籽提取物",
+          "dossier_id": "dos-anr"
+        },
+        {
+          "brand": "兰蔻 Lancôme",
+          "product": "全新精华肌底液（超修小黑瓶）",
+          "formula_ratio": "10% 级别二裂酵母溶胞物 + 益生元甘露糖/α-葡聚糖寡糖 + β-葡聚糖/维生素 C 衍生物"
+        },
+        {
+          "brand": "娇韵诗 / 珀莱雅 / 欧莱雅",
+          "product": "欧莱雅青春密码酵素精华肌底液（平替路线）",
+          "formula_ratio": "同集团高排位二裂酵母溶胞物 + 羟乙基哌嗪乙烷磺酸（HEPES）温和促代谢"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间抵御环境氧化、晚间辅助修护日晒损伤",
+        "frequency": "耐受度优异，可作为每日早晚常驻打底肌底精华",
+        "dosage_step": "爽肤水后取 1 滴管轻柔涂抹全脸及颈部，随后叠涂功能精华或保湿霜",
+        "pairing_do": "几乎百搭所有抗老、美白与修护体系（尤其适合给 A 醇或刷酸做夜间维稳搭档）",
+        "pairing_avoid": "极少数对酵母发酵液闭口或刺痛的人群建议先耳后/下颌试敏"
+      }
+    },
+    {
+      "id": "act-lactic-acid",
+      "cn_name": "乳酸（Lactic Acid / 温和果酸）",
+      "inci": "Lactic Acid",
+      "aliases": [
+        "乳酸",
+        "温和果酸",
+        "AHA",
+        "Lactic Acid"
+      ],
+      "cas": "50-21-5",
+      "mw_da": 90.08,
+      "category": "保湿型温和 α-羟基果酸（AHA）",
+      "typical_conc": "驻留焕肤 5% – 10%（中国居家法规：AHA 总量 ≤6% 且 pH ≥3.5）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 焕肤兼促神经酰胺",
+      "pathways": [
+        "pw-melanin-5",
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "比乙醇酸更温柔的“亲民果酸”！它的分子稍微大一点、钻进皮肤慢一点（刺激更小），而且乳酸本身就是人类皮肤天然保湿因子（NMF）的一员——低浓度保湿还能刺激皮肤自己合成神经酰胺，干皮和果酸新手闭眼首选它而不是猛刷高浓乙醇酸。",
+      "advanced": "2-羟基丙酸（MW 90.08 Da，大于乙醇酸的 76 Da），穿透速率较缓因而刺痛度显著降低。低浓度（2%–5%）主要作为保湿剂与 pH 缓冲剂，并经体外/人体研究证实 L-乳酸可促进角质层神经酰胺生物合成；5%–10%（pH 3.5–4.0）可温和松解角质桥粒改善暗沉粗糙与毛周角化（鸡皮肤）。",
+      "reg": {
+        "CN": "α-羟基酸总量限值 ≤6% 且成品 pH ≥3.5（高浓度仅限医疗机构化学换肤）",
+        "EU": "遵循 AHA 安全评估指南（居家建议 ≤10% 且 pH ≥3.5）",
+        "US": "FDA 要求含 AHA 产品标注 Sunburn Alert 晒伤防晒警示",
+        "CA": "居家产品 AHA ≤10% 且 pH ≥3.5"
+      },
+      "exposure_notes": [
+        "同属光敏剥脱酸，使用期间及停用后 1 周内日间务必足量防晒",
+        "切忌与 A 醇/水杨酸同夜厚叠，防止屏障过度剥脱"
+      ],
+      "citations": [
+        {
+          "label": "Rawlings AV et al. (1996). Effect of lactic acid isomers on keratinocyte ceramide synthesis, stratum corneum lipid levels and stratum corneum barrier function. Arch Dermatol Res.",
+          "id": "PMID: 8818186",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8818186/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "保湿维稳 1%–3%；温和焕肤去暗沉 5%（中国合规主流）至 10%（欧美进阶版）；身体鸡皮肤乳液常见 10%–12% 乳酸铵",
+        "golden_ratio": "5% 乳酸 + 透明质酸/甘油 + 塔斯马尼亚胡椒莓/泛醇（边剥脱边舒缓）",
+        "formulation_notes": "成品 pH 3.5–4.0 兼顾游离酸起效与耐受底线；L-乳酸异构体对促神经酰胺更具优势。"
+      },
+      "representative_products": [
+        {
+          "brand": "The Ordinary",
+          "product": "5% / 10% 乳酸 + 透明质酸精华（Lactic Acid 5% + HA）",
+          "formula_ratio": "公开标注 5% 乳酸（pH 3.6–3.8）+ 塔斯马尼亚胡椒莓舒缓提取物 + 透明质酸"
+        },
+        {
+          "brand": "Sunday Riley",
+          "product": "好基因乳酸精华（Good Genes All-In-One Lactic Acid Treatment）",
+          "formula_ratio": "约 5% 高纯乳酸 + 甘草根/柠檬草舒缓提亮乳液基质"
+        },
+        {
+          "brand": "AmLactin",
+          "product": "12% 乳酸身体乳（Daily Moisturizing Body Lotion）",
+          "formula_ratio": "公开标注 12% 乳酸（乳酸铵缓冲体系），针对毛周角化（鸡皮肤）与粗糙足跟经典款"
+        }
+      ],
+      "usage_guide": {
+        "timing": "强烈推荐晚间（PM）使用，次日白天必须涂抹广谱防晒",
+        "frequency": "新手每周 2 次晚间薄涂，耐受稳定后最多每周 3–4 次，不必天天刷",
+        "dosage_step": "晚间洁面擦干面部后取 3–4 滴避开眼唇薄涂，吸收后叠加神经酰胺保湿霜",
+        "pairing_do": "与神经酰胺、泛醇 B5、角鲨烷及日间高倍防晒绝佳搭配",
+        "pairing_avoid": "避免与视黄醇、水杨酸、蓝铜胜肽同夜直接叠涂；敏肌受损期与医美围术期暂停"
+      }
+    },
+    {
+      "id": "act-pha",
+      "cn_name": "葡糖酸内酯 / 乳糖酸（二代/三代果酸 PHA）",
+      "inci": "Gluconolactone / Lactobionic Acid",
+      "aliases": [
+        "PHA",
+        "乳糖酸",
+        "葡糖酸内酯",
+        "二代果酸",
+        "三代果酸",
+        "多羟基酸",
+        "Gluconolactone",
+        "Lactobionic Acid"
+      ],
+      "cas": "90-80-2",
+      "mw_da": 178.14,
+      "category": "高耐受保湿型多羟基酸（PHA）",
+      "typical_conc": "4% – 10%（敏感肌温和抛光、缩毛孔去粗糙主力区间）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 敏感肌与玫瑰痤疮友好酸",
+      "pathways": [
+        "pw-melanin-5",
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "连敏感肌和玫瑰痤疮稳定期都能用的“佛系果酸”！葡糖酸内酯（MW 178）和乳糖酸（MW 358）长着一大串抓水羟基，钻进皮肤特别慢所以几乎不刺痛，既能温和带走粗糙闭口、让皮肤摸起来嫩滑，还能抓水保湿和抗氧化，且不会像传统果酸那样明显增加晒伤敏感度。",
+      "advanced": "多羟基酸家族代表：葡糖酸内酯（第二代果酸，MW 178 Da，4 个羟基）与乳糖酸（第三代果酸，MW 358 Da，8 个羟基）。大分子空间位阻使其缓慢渐进渗透角质层，显著降低神经末梢刺痛；多羟基结构赋予卓越吸水成膜与螯合铁离子抗氧化（抑制 MMP 金属蛋白酶）双重收益，多项临床证实对敏感性皮肤及稳定期玫瑰痤疮耐受性显著优于乙醇酸。",
+      "reg": {
+        "CN": "葡糖酸内酯与乳糖酸均收录于已使用化妆品原料目录，安全边际高",
+        "EU": "CosIng 合法使用（刺激性远低于第一代 AHA）",
+        "US": "合法化妆品成分（NeoStrata 原研专利发源）",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "尽管 PHA 不会像乙醇酸那样显著诱导日光晒伤细胞，角质代谢期白天仍建议保持常规防晒习惯",
+        "乳糖酸高浓度（≥10%）水感偏微黏，油皮宜选清透精华或水状配比"
+      ],
+      "citations": [
+        {
+          "label": "Green BA et al. (2009). Clinical and cosmeceutical uses of hydroxyacids (AHA & PHA). Clin Dermatol.",
+          "id": "PMID: 19695482",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19695482/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日常抛光保湿 4%–8%；粗糙毛孔集中调理 8%–10%（可单用或复配低浓水杨酸）",
+        "golden_ratio": "4%–8% 葡糖酸内酯/乳糖酸 + 2% 烟酰胺 + 泛醇 B5（温和嫩肤零翻车组合）",
+        "formulation_notes": "对金属离子具天然螯合保护力，与维 C、抗老精华搭配稳定性佳，不易引发泛红脱皮。"
+      },
+      "representative_products": [
+        {
+          "brand": "芯丝翠 NeoStrata",
+          "product": "活性乳糖酸修护精华（Bionic Face Serum）",
+          "formula_ratio": "PHA 发明者标杆：10% 乳糖酸 + 维生素 A/C/E 衍生物抗氧修护"
+        },
+        {
+          "brand": "HFP / 博乐达 / The Inkey List",
+          "product": "HFP 乳糖酸毛孔修护原液 / The Inkey List 3% PHA 爽肤水",
+          "formula_ratio": "典型 3%–8% 乳糖酸或葡糖酸内酯 + 烟酰胺温和抛光收细粗糙肌理"
+        },
+        {
+          "brand": "怡思丁 / 雅漾",
+          "product": "敏感肌温和代谢焕肤乳液",
+          "formula_ratio": "葡糖酸内酯 4%–6% 替代高刺激果酸用于敏肌日常柔滑"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆可（更推荐晚间使用），极温和且无明显光敏负担",
+        "frequency": "耐受度远高于果酸/水杨酸，敏肌每周 2–3 次即可，耐受皮可每日晚间使用",
+        "dosage_step": "洁面后用化妆棉轻拭（PHA 爽肤水）或直接涂抹 3–4 滴精华，再叠涂保湿霜",
+        "pairing_do": "与烟酰胺、泛醇 B5、神经酰胺、透明质酸极度友好，是孕期/敏肌想要嫩肤的温和备选",
+        "pairing_avoid": "屏障急性破损渗液期仍建议先纯修护暂停酸类"
+      }
+    },
+    {
+      "id": "act-bpo",
+      "cn_name": "过氧化苯甲酰（班赛 / BPO）",
+      "inci": "Benzoyl Peroxide",
+      "aliases": [
+        "BPO",
+        "过氧化苯甲酰",
+        "过氧苯甲酰",
+        "班赛",
+        "Benzoyl Peroxide"
+      ],
+      "cas": "94-36-0",
+      "mw_da": 242.23,
+      "category": "非处方/处方级氧化杀菌祛痘金标准（药物边界）",
+      "typical_conc": "临床黄金起效 2.5% – 5%（重要：2.5% 杀菌疗效接近 10% 但刺激小得多！）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 全球痤疮指南一线金标准（药字号）",
+      "pathways": [
+        "pw-melanin-5"
+      ],
+      "linked_techs": [],
+      "basic": "治炎性红肿痘、脓包痘的医学界“王牌灭火器”——它释放游离氧直接氧化杀灭痤疮丙酸杆菌，**绝不会产生细菌耐药性**！注意：**中国和欧盟严禁把 BPO 加进普通护肤品里**，它属于药房购买的 OTC 皮肤外用药（如班赛），只宜小面积点涂红肿痘，且会漂白深色毛巾和枕套。",
+      "advanced": "脂溶性有机过氧化物（MW 242 Da），在毛囊皮脂腺单位内分解为苯甲酸与活性氧自由基，强效杀灭痤疮丙酸杆菌（Cutibacterium acnes）且无诱导抗生素耐药风险，并兼具中度溶解粉刺作用。美国 AAD 及中国痤疮诊疗指南均列为轻中度寻常痤疮一线用药；多中心 RCT 证实 2.5% 与 5%/10% 疗效相当但刺激/脱皮显著更低。注：近年 FDA 持续关注高温贮存下 BPO 降解生成痕量苯的风险，严禁高温暴晒并选有效期内正规药企制剂。",
+      "reg": {
+        "CN": "化妆品禁用组分！严格按 OTC/处方外用药品监管（如 5% 过氧苯甲酰凝胶“班赛”）",
+        "EU": "化妆品 EC 1223/2009 禁用（仅限药品及极特定专业美甲用途）",
+        "US": "FDA OTC 痤疮非处方药专论（2.5%–10% 洁面与点涂凝胶，须标示 Drug Facts）",
+        "CA": "按非处方健康产品/OTC 痤疮药监管"
+      },
+      "exposure_notes": [
+        "严格遵守“妆药边界”：切勿在无药监批准文号的三无护肤品中购买含 BPO 原料，认准国药准字 OTC 外用凝胶",
+        "强氧化漂白特性：涂抹后务必彻底洗手，避免蹭到深色枕套、毛巾、衣物及眉毛发际线导致漂白掉色",
+        "高温下可能加速降解产生痕量苯，务必阴凉避光保存（切勿留置高温车内）且过期即丢弃"
+      ],
+      "citations": [
+        {
+          "label": "Reynolds RV et al. (2024). Guidelines of care for the management of acne vulgaris (AAD 2024). J Am Acad Dermatol.",
+          "id": "PMID: 38300170",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38300170/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "临床最推荐 2.5%–5% 凝胶（点涂红肿炎性痘）或 4% 冲洗型抗痘洁面（降低刺激与漂白衣物风险）",
+        "golden_ratio": "点涂 2.5%–5% BPO（杀菌抗炎）+ 神经酰胺修护乳（缓解局部脱皮），或在医生指导下联合阿达帕林（如 Epiduo 处方复方）",
+        "formulation_notes": "本品属皮肤外用药品范畴，请遵循药品说明书与皮肤科医生指导，勿作日常全脸抗老/美白保养。"
+      },
+      "representative_products": [
+        {
+          "brand": "高德美 Galderma（药字号 OTC）",
+          "product": "班赛 · 5% 过氧苯甲酰凝胶（Benzac AC 5%）",
+          "formula_ratio": "国药准字外用 OTC 药品：5% 过氧苯甲酰微球缓释水基凝胶（点涂红肿炎性痘）"
+        },
+        {
+          "brand": "适乐肤 CeraVe（美版 OTC 药妆）",
+          "product": "4% BPO 抗痘修护洁面乳（Acne Foaming Cream Cleanser）",
+          "formula_ratio": "FDA OTC 专论：4% 过氧化苯甲酰冲洗体系 + 三重神经酰胺 + 烟酰胺（降低驻留刺激）"
+        },
+        {
+          "brand": "理肤泉 La Roche-Posay（美版 OTC）",
+          "product": "Effaclar Duo Dual Action Acne Treatment（美版含 5.5% BPO）",
+          "formula_ratio": "注意跨国版本 Diff：美版为 5.5% BPO + LHA 药品专论，欧/中版不含 BPO 改用烟酰胺/水杨酸"
+        }
+      ],
+      "usage_guide": {
+        "timing": "建议晚间（PM）局部点涂；如用 4% BPO 冲洗洁面可晚间停留 1–2 分钟后彻底冲净",
+        "frequency": "仅在红肿痘/脓包期局部薄点，初用隔晚 1 次观察脱皮情况，痘痘平复后即停用",
+        "dosage_step": "基础保湿乳液打底后，用棉签蘸取极少量（米粒大）精准点涂在红肿痘顶，切勿全脸大面积厚涂",
+        "pairing_do": "与极简神经酰胺保湿乳搭配缓解干燥起皮；白天做好防晒减少痘印色沉",
+        "pairing_avoid": "避免与传统视黄醇同层直接叠涂（BPO 强氧化会直接破坏普通 A 醇活性）；敏肌屏障受损期及孕期遵医嘱"
+      }
+    },
+    {
+      "id": "act-zinc-oxide",
+      "cn_name": "氧化锌（无机物理防晒核心）",
+      "inci": "Zinc Oxide",
+      "aliases": [
+        "氧化锌",
+        "物理防晒",
+        "纯物理防晒",
+        "氧化锌防晒",
+        "Zinc Oxide",
+        "CI 77947"
+      ],
+      "cas": "1314-13-2",
+      "mw_da": 81.38,
+      "category": "广谱全波段无机物理防晒剂与舒缓保护剂",
+      "typical_conc": "广谱防晒 10% – 25%（中国/欧盟/美国法定最高上限均为 25%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 唯一单剂全波段物理滤光",
+      "pathways": [
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "唯一一种靠自己就能同时挡住 UVB 和 UVA1 全波段的“纯物理防晒扛把子”！它本身还带有收敛抗炎修护作用（也是宝宝护臀膏的主角），不钻进皮肤、不熏眼睛，是重度敏感肌、玫瑰痤疮、孕期和婴幼儿最安心的防晒选择，缺点是高浓度容易泛白偏厚重。",
+      "advanced": "宽带隙无机半导体微粒（MW 81.38 Da），通过吸收（占主导，约 90%+ 光能转为热能）及散射反射协同覆盖 290–380 nm 全光谱（长波 UVA1 防护显著强于二氧化钛）。不穿透健康角质层、零光降解、极低光致敏率；欧盟 EC 1223/2009 明确规定非纳米及纳米级上限均 ≤25%，且**纳米级氧化锌 [nano] 严禁用于可能产生肺部吸入暴露的喷雾与疏松散粉**。",
+      "reg": {
+        "CN": "防晒剂准用列表收录，最高限量 25%（防晒产品须持国妆特字）",
+        "EU": "Annex VI 准用 ≤25%；纳米级须标注 [nano] 且禁用于可吸入喷雾",
+        "US": "FDA GRASE（公认安全有效）唯二防晒滤光剂之一（另一为二氧化钛），上限 25%",
+        "CA": "合法广谱物理防晒剂，上限 25%"
+      },
+      "exposure_notes": [
+        "乳霜涂抹型的纳米氧化锌无肺部吸入风险且肤感更清透；但喷雾与散粉形态严禁吸入",
+        "高浓度纯氧化锌防晒可能对极干皮略带收敛拔干感，上防晒前做好神经酰胺保湿打底"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1489/12 Opinion on Zinc Oxide (nano form) — safe up to 25% in dermal sunscreens, not for sprays",
+          "id": "SCCS/1489/12",
+          "url": "https://ec.europa.eu/health/scientific_committees/consumer_safety/docs/sccs_o_103.pdf"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日常通透通勤纯物理 12%–18%；高倍 SPF50+ 广谱纯物理常达 18%–22%（或复配二氧化钛）",
+        "golden_ratio": "15%–20% 表面包膜微细化氧化锌 + 氧化铁（润色版可延伸防御可见光 HEV 防黄褐斑）+ 烟酰胺/角鲨烷",
+        "formulation_notes": "粉体表面硅烷/硬脂酸包膜分散技术直接决定是否假白搓泥；润色物理防晒对黄褐斑防护力极佳。"
+      },
+      "representative_products": [
+        {
+          "brand": "EltaMD",
+          "product": "UV Clear SPF46 清透防晒（痘肌/玫瑰痤疮标杆）",
+          "formula_ratio": "物化结合：9% 透明微细氧化锌 + 7.5% 甲氧基肉桂酸乙基己酯 + 5% 烟酰胺 + 乳酸（极度清透）"
+        },
+        {
+          "brand": "修丽可 / 雅漾 / 薇诺娜",
+          "product": "修丽可臻薄物理防晒（Sheer Physical UV Defense SPF50）",
+          "formula_ratio": "纯物理摇摇乐：约 5% 氧化锌 + 6% 二氧化钛（超微分散透明成膜）"
+        },
+        {
+          "brand": "优佳 Ultrasun / Thinkbaby",
+          "product": "Thinkbaby / 稚优泉敏肌纯氧化锌物理防晒 SPF50+",
+          "formula_ratio": "高配纯物理：20% 非纳米氧化锌，孕期、婴幼儿与极敏肌安心路线"
+        }
+      ],
+      "usage_guide": {
+        "timing": "日间（AM）护肤最后一步，出门前 10 分钟足量成膜",
+        "frequency": "每日白天必需；户外暴晒或出汗后每 2 小时补涂",
+        "dosage_step": "全脸用量约 1 元硬币面积（约 0.8–1g），采用“点拍顺向铺开”手法避免打圈揉搓导致泛白搓泥",
+        "pairing_do": "与神经酰胺乳、烟酰胺、抗氧化精华及润色氧化铁高度兼容，敏肌/孕期/医美后首选",
+        "pairing_avoid": "避开含纳米氧化锌的可吸入气雾喷雾；高防水纯物理防晒晚间建议用温和洁面油/乳彻底洗净"
+      }
+    },
+    {
+      "id": "act-uvinul-a-plus",
+      "cn_name": "二乙氨羟苯甲酰基苯甲酸己酯（Uvinul A Plus / DHHB）",
+      "inci": "Diethylamino Hydroxybenzoyl Hexyl Benzoate",
+      "aliases": [
+        "Uvinul A Plus",
+        "DHHB",
+        "二乙氨羟苯甲酰基苯甲酸己酯",
+        "波谱UVA防晒剂"
+      ],
+      "cas": "302776-68-7",
+      "mw_da": 397.51,
+      "category": "新一代高光稳定纯 UVA 化学防晒剂",
+      "typical_conc": "2.0% – 10.0%（中国/欧盟/日韩法定最高上限 10%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 现代欧亚防晒UVA主力",
+      "pathways": [
+        "pw-melanin-1"
+      ],
+      "linked_techs": [
+        "tech-uv-netlock"
+      ],
+      "basic": "欧日韩高端清透防晒里出镜率最高的“防晒黑防晒老中流砥柱”！老一代 UVA 防晒剂阿伏苯宗容易见光分解、熏眼还染黄白衬衫，而巴斯夫研发的 Uvinul A Plus 超级耐晒、不泛白、不染黄衣领，专门稳稳挡住让人长斑长皱纹的 UVA。",
+      "advanced": "巴斯夫（BASF）开发的新一代油溶性光稳定 UVA 滤光剂（DHHB，MW 397.5 Da），吸收峰位于 354 nm（覆盖 320–400 nm UVA 波段），光稳定性远超阿伏苯宗且无显著内分泌干扰争议。欧美法规断层典型代表：在 EU/CN/JP/KR 获批上限高达 10%，但因美国 FDA OTC 审批机制停滞至今仍未进入美国本土防晒市场。",
+      "reg": {
+        "CN": "防晒剂准用列表收录，最高限量 10%（须持防晒特证）",
+        "EU": "Annex VI 准用，最高限量 10%（须符合低邻苯二甲酸杂质标准）",
+        "US": "尚未获 FDA OTC 批准（因此欧亚版防晒在 UVA 稳定性与肤感上显著领先美版）",
+        "CA": "已纳入部分防晒评估路径"
+      },
+      "exposure_notes": [
+        "纯 UVA 防护剂，单用无法抵御晒伤 UVB，成品中必然与 Tinosorb S、Uvinul T150 或奥克立林等复配使用",
+        "不熏眼、不黄染浅色衣物，综合肤感与防护力俱佳"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1458/11 & BASF Photostability Profile of Diethylamino Hydroxybenzoyl Hexyl Benzoate (DHHB)",
+          "id": "SCCS DHHB",
+          "url": "https://health.ec.europa.eu/scientific-committees/scientific-committee-consumer-safety-sccs_en"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "欧亚高倍防晒主力添加区间 3%–8%（法定上限 10%）",
+        "golden_ratio": "DHHB（UVA 354nm 主力）+ Uvinul T150（UVB 最强）+ Tinosorb S（广谱稳态）+ 麦色滤 400（补齐 380–400nm 缺口）",
+        "formulation_notes": "油溶性晶体需优质酯类溶剂充分溶解防低温析出，常见于欧莱雅集团、资生堂与高丝系高倍清透防晒。"
+      },
+      "representative_products": [
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "大哥大防晒乳（Anthelios UVmune 400 欧版）",
+          "formula_ratio": "高排位 DHHB + 麦色滤 400 + Tinosorb S + Uvinul T150 全波段防晒矩阵",
+          "dossier_id": "dos-lrp-uvmune"
+        },
+        {
+          "brand": "资生堂 ANESSA 安耐晒",
+          "product": "小金瓶防晒乳（新版水能防晒）",
+          "formula_ratio": "物化结合体系：氧化锌 + DHHB（Uvinul A Plus）+ Uvinul T150 + 遇水增强成膜技术"
+        },
+        {
+          "brand": "蜜丝婷 Mistine / 薇诺娜",
+          "product": "清透防晒乳 SPF50+ PA++++（新一代欧亚滤光剂路线）",
+          "formula_ratio": "无阿伏苯宗、无酒精防晒架构：DHHB + Tinosorb S + 亚甲基双-苯并三唑基四甲基丁基酚"
+        }
+      ],
+      "usage_guide": {
+        "timing": "日间（AM）护肤最后一步",
+        "frequency": "每日早间足量涂抹，户外强晒每 2 小时补涂",
+        "dosage_step": "取 1 元硬币大小分次顺向轻拍铺匀全脸及耳后颈部，待 2 分钟成膜再上底妆",
+        "pairing_do": "与左旋维 C、阿魏酸、麦角硫因等日间抗氧精华组成“抗氧+防晒”铁壁防线",
+        "pairing_avoid": "无生化禁忌；选无高排位乙醇版本更适配极敏肌"
+      }
+    },
+    {
+      "id": "act-caffeine",
+      "cn_name": "咖啡因（Caffeine）",
+      "inci": "Caffeine",
+      "aliases": [
+        "咖啡因",
+        "去水肿",
+        "眼周咖啡因",
+        "Caffeine"
+      ],
+      "cas": "58-08-2",
+      "mw_da": 194.19,
+      "category": "眼周微循环消肿与辅助光防护生物碱",
+      "typical_conc": "1.0% – 5.0%（眼部精华经典起效 3%–5%，过高易室温析出结晶）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 晨起眼周消水肿明确",
+      "pathways": [
+        "pw-aging-longevity"
+      ],
+      "linked_techs": [],
+      "basic": "熬夜后早晨眼泡肿成“核桃”的即时救星！咖啡因分子小（194 Da）透皮快，能短暂收缩眼周微血管、加快局部排水消浮肿，对**血管型青黑眼圈和晨起水肿**见效快；但要实话实说，它消不了真正松弛突出的结构型大眼袋和泪沟。",
+      "advanced": "黄嘌呤类生物碱（MW 194 Da，两亲性易经毛囊及表皮渗透），通过抑制磷酸二酯酶（PDE）提升细胞内 cAMP、促进局部微血管短暂收缩与淋巴引流减轻组织水肿；同时动物及离体研究证实外用咖啡因可诱导 UVB 损伤角质细胞凋亡（ATR-Chk1 抑制），具备一定辅助光保护潜能。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，眼周常规 1%–5% 安全合规",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "仅能改善“暂时性水肿与血管淤滞型黑眼圈”，对遗传脂肪膨出型眼袋或色素型黑眼圈无根治作用",
+        "5% 高浓度眼精华水干后极少数情况可能轻微泛白析盐，控制用量（单眼半滴即可）"
+      ],
+      "citations": [
+        {
+          "label": "Herman A & Herman AP (2013). Caffeine's mechanisms of action and its cosmetic use. Skin Pharmacol Physiol.",
+          "id": "PMID: 23075568",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23075568/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效眼周消肿区间 1%–5%（5% 搭配 EGCG 绿茶多酚为业界标杆浓度）",
+        "golden_ratio": "3%–5% 咖啡因（微循环排水）+ EGCG 儿茶素（抗炎抗氧）+ 乙酰基四肽-5 / 胜肽",
+        "formulation_notes": "咖啡因在冷水中溶解度约 2%，做到 5% 高浓度需搭配多元醇或苯甲酸钠助溶防瓶底结晶。"
+      },
+      "representative_products": [
+        {
+          "brand": "The Ordinary",
+          "product": "5% 咖啡因 + EGCG 眼部精华（Caffeine Solution 5% + EGCG）",
+          "formula_ratio": "公开标注：5% 咖啡因 + 绿茶精粹 EGCG，晨起消浮肿高性价比标杆"
+        },
+        {
+          "brand": "悦木之源 Origins",
+          "product": "咖啡因焕亮保湿眼霜（GinZing Refreshing Eye Cream）",
+          "formula_ratio": "咖啡因 + 人参提取物 + 烟酰胺 + 微细光学折光云母即时提亮眼周"
+        },
+        {
+          "brand": "欧莱雅 L'Oréal Paris",
+          "product": "紫熨斗 / 复颜玻尿酸咖啡因眼部精华（冰感三珠按摩头）",
+          "formula_ratio": "约 1% 咖啡因 + 2.5% 透明质酸 + 金属滚珠物理冷敷消肿协同"
+        }
+      ],
+      "usage_guide": {
+        "timing": "首选晨起（AM）使用，即时消水肿效果最直观；晚间亦可辅助",
+        "frequency": "每日早间 1 次，配合冷藏或金属按摩头轻轻按压眼眶骨效果翻倍",
+        "dosage_step": "单眼仅需半滴（绿豆大小），沿下眼眶轻点拍开勿拉扯眼皮，随后叠涂眼霜防止拔干",
+        "pairing_do": "与 EGCG 绿茶多酚、透明质酸、乙酰基六肽-8 协同改善熬夜眼周疲态",
+        "pairing_avoid": "切勿直接滴入眼睑内防熏眼；5% 纯水基版本偏清爽，干皮需后续叠加保湿眼霜"
+      }
+    },
+    {
+      "id": "act-lha",
+      "cn_name": "辛酰水杨酸（LHA）",
+      "inci": "Capryloyl Salicylic Acid",
+      "aliases": [
+        "LHA",
+        "辛酰水杨酸",
+        "脂溶性水杨酸",
+        "亲脂水杨酸",
+        "Capryloyl Salicylic Acid"
+      ],
+      "cas": "78418-01-6",
+      "mw_da": 264.32,
+      "category": "高亲脂温和逐层剥脱衍生物（欧莱雅系）",
+      "typical_conc": "0.1% – 0.5%（亲脂富集效率极高，0.3% 即可达温和疏通效力）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 温和精准逐层疏通",
+      "pathways": [
+        "pw-melanin-5"
+      ],
+      "linked_techs": [],
+      "basic": "给水杨酸接上一条 8 碳“亲油小尾巴”，变成欧莱雅集团王牌温和酸 **LHA**！它极其亲油、在皮肤最外层缓慢“一片一片精准剥脱”老废角质而不是猛冲进深层，最牛的是在**皮肤天然 pH 5.5** 下依然有效，非常适合怕水杨酸太猛的混合肌和闭口肌。",
+      "advanced": "水杨酸 C-5 位引入辛酰基亲脂链（MW 264 Da，LogP 远高于水杨酸），分子体积增大使其主要驻留于角质层上部与毛囊脂质栓，呈现类似生理自然脱屑的逐个角质细胞剥离模式（Cell-by-cell exfoliation）。pKa 约 5.17，故在接近皮肤生理 pH 5.5 条件下仍保持高比例未解离活性形态，刺激度远低于低 pH 游离水杨酸。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，合规添加（通常 ≤0.5%–2%）",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "相比 2% 游离水杨酸更温和不易脱皮爆痘，但仍属角质代谢酸类，不宜与 A 醇同夜猛叠",
+        "孕期大面积高频使用酸类仍建议遵循保守原则"
+      ],
+      "citations": [
+        {
+          "label": "Saint-Léger D et al. (2007). The use of capryloyl salicylic acid (LHA) in skin care and acne management. J Cosmet Dermatol.",
+          "id": "PMID: 17348988",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17348988/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日常温和疏通毛孔 0.2%–0.5%（欧美进阶换肤精华可达 1%–2%）",
+        "golden_ratio": "0.3% LHA（表层精准疏通）+ 1.5% 水杨酸（毛囊深层溶脂）+ 烟酰胺（控油褪红）",
+        "formulation_notes": "高度亲脂难溶于水，须依靠乙醇、多元醇酯或微乳液分散；在生理弱酸 pH 5.0–5.5 下高效运行。"
+      },
+      "representative_products": [
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "清痘净肤双效焕肤乳（Effaclar Duo+M 欧/中版）",
+          "formula_ratio": "经典协同：辛酰水杨酸（LHA）+ 水杨酸 + 烟酰胺 + Phylobioma 控油微生态因子"
+        },
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "果酸焕活复颜精华液（Blemish + Age Defense）",
+          "formula_ratio": "复合酸矩阵：0.3% LHA + 1.5% 水杨酸 + 3.5% 乙醇酸 + 2% 二元酸（油痘抗老进阶）"
+        },
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "三酸焕肤精华（Effaclar Ultra Concentrated Serum）",
+          "formula_ratio": "0.45% LHA + 1.5% 水杨酸 + 3.5% 乙醇酸 + 烟酰胺（油痘黑头集中调理）"
+        }
+      ],
+      "usage_guide": {
+        "timing": "推荐晚间（PM）用于 T 区黑头或闭口区域，日间注意常规防晒",
+        "frequency": "混合肌每周 2–4 次晚间使用，油痘耐受肌可每日晚间薄涂",
+        "dosage_step": "水后局部或全脸薄涂，随后搭配清爽无油保湿乳维护屏障",
+        "pairing_do": "与烟酰胺、泛醇 B5、神经酰胺轻乳高度协同",
+        "pairing_avoid": "避免再叠加高浓度乙醇酸或高浓 A 醇同夜暴刷"
+      }
+    },
+    {
+      "id": "act-colloidal-oatmeal",
+      "cn_name": "胶态燕麦粉 / 燕麦生物碱",
+      "inci": "Colloidal Oatmeal / Avena Sativa (Oat) Kernel Flour",
+      "aliases": [
+        "胶态燕麦",
+        "燕麦粉",
+        "燕麦生物碱",
+        "德敏舒",
+        "Colloidal Oatmeal",
+        "燕麦β-葡聚糖"
+      ],
+      "cas": "134134-86-4",
+      "mw_da": "天然多组分复合物",
+      "category": "FDA OTC 湿疹止痒与重度干敏修护标杆",
+      "typical_conc": "皮肤保护与止痒专论有效浓度 1.0% – 3.0%（燕麦生物碱单体/羟苯基丙酰胺苯甲酸常为 0.05%–0.2%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · FDA湿疹/干痒OTC金标准",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [
+        "tech-lamellar"
+      ],
+      "basic": "不是拿来煮粥的普通燕麦片，而是把整粒燕麦超微磨成极细颗粒后保留了 **β-葡聚糖（锁水膜）+ 燕麦生物碱（强力止痒退红）+ 燕麦脂质**！它是美国 FDA 唯一认证的非处方“湿疹皮肤保护止痒成分”，换季浑身干痒、特应性皮炎干裂涂它超级稳。",
+      "advanced": "符合美国药典（USP）粒径标准的整粒燕麦微粉（Colloidal Oatmeal），核心活性源于三类协同组分：① 燕麦多糖与 β-葡聚糖在受损角质表面形成透气水合保护膜；② 燕麦生物碱（Avenanthramides，人工仿生版本即德敏舒 SymCalmin / 羟苯基丙酰胺苯甲酸）通过抑制组胺释放及 NF-κB 显著止痒抗炎；③ 燕麦极性脂质辅助补充神经酰胺前体。被美国 FDA OTC Skin Protectant 专论正式列为湿疹与干痒有效成分（≥0.007% 浴用 / ≥1% 乳霜）。",
+      "reg": {
+        "CN": "燕麦仁细粉、燕麦 β-葡聚糖、羟苯基丙酰胺苯甲酸均收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用，广泛用于干敏与婴幼儿湿疹护理",
+        "US": "FDA OTC Skin Protectant Monograph（湿疹/皮疹止痒明确有效成分，典型 1%–2%）",
+        "CA": "合法非处方皮肤保护成分"
+      },
+      "exposure_notes": [
+        "极高安全边际，干敏肌、换季干痒、孕期与婴幼儿均极友好",
+        "极少数重度燕麦蛋白/麸质交叉过敏体质者首次使用仍建议前臂内侧局部试敏"
+      ],
+      "citations": [
+        {
+          "label": "Reynertson KA et al. (2015). Anti-inflammatory activities of colloidal oatmeal (Avena sativa) contribute to the effectiveness of oats in treatment of itch associated with dry, irritated skin. J Drugs Dermatol.",
+          "id": "PMID: 25607907",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25607907/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "临床止痒修护主力浓度 1%–2% 胶态燕麦粉（或 0.05%–0.1% 羟苯基丙酰胺苯甲酸/德敏舒）",
+        "golden_ratio": "1%–2% 胶态燕麦 + 神经酰胺 + 甘油/凡士林轻封闭（干痒泛红与湿疹日常护理黄金组合）",
+        "formulation_notes": "正宗胶态燕麦乳霜质地常呈柔润米白微哑光感，无香精配方最适配极度干敏皮。"
+      },
+      "representative_products": [
+        {
+          "brand": "艾惟诺 Aveeno",
+          "product": "湿疹舒缓保湿霜（Eczema Therapy Daily Moisturizing Cream）",
+          "formula_ratio": "FDA OTC 标杆：1% 胶态燕麦粉 + 神经酰胺 NP + 泛醇（无香精无激素）"
+        },
+        {
+          "brand": "急护美人 First Aid Beauty (FAB)",
+          "product": "强效修护面霜（Ultra Repair Cream）",
+          "formula_ratio": "公开标注：0.5% 胶态燕麦粉（FDA OTC 皮肤保护）+ 乳木果油 + 尿囊素 + 神经酰胺"
+        },
+        {
+          "brand": "优色林 Eucerin",
+          "product": "湿疹舒缓修护霜（Eczema Relief Cream）",
+          "formula_ratio": "1% 胶态燕麦粉 + 神经酰胺-3 + 甘草查尔酮 A 三重止痒补脂"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜，尤其推荐洗完澡 3 分钟内趁皮肤微湿足量涂抹锁水",
+        "frequency": "干痒或换季脱屑期可每日多次补涂，无激素依赖风险",
+        "dosage_step": "面部及身体干燥泛红处均匀厚涂轻按至吸收",
+        "pairing_do": "与神经酰胺、泛醇 B5、角鲨烷、尿囊素全面协同",
+        "pairing_avoid": "无生化冲突；若出现渗液感染性皮炎请及时就医遵医嘱药物治疗"
+      }
+    },
+    {
+      "id": "act-glutathione",
+      "cn_name": "谷胱甘肽（GSH）",
+      "inci": "Glutathione",
+      "aliases": [
+        "谷胱甘肽",
+        "还原型谷胱甘肽",
+        "GSH",
+        "Glutathione"
+      ],
+      "cas": "70-18-8",
+      "mw_da": 307.32,
+      "category": "内源性巯基抗氧化与调节黑素合成方向三肽",
+      "typical_conc": "外用护肤常见 0.1% – 2.0%（临床试验常采用 0.5%–2% 氧化型 GSSG 或包封还原型 GSH）",
+      "grade": "C",
+      "grade_label": "中等证据 · 调控棕红素偏向与抗氧",
+      "pathways": [
+        "pw-melanin-2",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [
+        "tech-cil"
+      ],
+      "basic": "人体细胞里自带的“抗氧化总司令”，由三种氨基酸组成。它不仅能中和自由基，还能把黑色素生产线的走向从“深黑真黑素”往“浅黄褐黑素”偏转。但它超级娇气：极易氧化失效还有股淡淡臭鸡蛋硫磺味，所以必须看品牌有没有稳定的包封工艺，千万别信非法“美白针”。",
+      "advanced": "γ-L-谷氨酰-L-半胱氨酰甘氨酸（MW 307 Da，极性亲水三肽），通过直接清除 ROS、抑制酪氨酸酶以及将多巴醌转向半胱氨酰多巴路径（偏向褐黑素 Pheomelanin 生成）发挥提亮潜能。因游离巯基（-SH）在水溶液中极易氧化为二硫键并释放硫化氢异味，且亲水三肽透皮率受限，多项人体半脸试验采用 2% 氧化型谷胱甘肽（GSSG）或微囊包裹还原型 GSH 改善黑色素指数。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录（合规外用护肤；注：静脉注射所谓“美白针”在中国/FDA 均未获批且存在严重医疗风险）",
+        "EU": "CosIng 合法外用化妆品成分",
+        "US": "外用合法；FDA 曾多次发布警示提醒警惕未经批准的注射型美白谷胱甘肽风险",
+        "CA": "外用化妆品合法使用"
+      },
+      "exposure_notes": [
+        "外用护肤安全温和，但严禁盲目尝试未经批准的静脉注射“美白针”",
+        "高浓度游离谷胱甘肽常伴随轻微含硫气味（类似温泉蛋味），属巯基天然物理特性"
+      ],
+      "citations": [
+        {
+          "label": "Watanabe F et al. (2014). Skin-whitening and skin-condition-improving effects of topical oxidized glutathione: a double-blind and placebo-controlled clinical trial in healthy women. Clin Cosmet Investig Dermatol.",
+          "id": "PMID: 25378941",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25378941/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效提亮抗氧区间 0.5%–2.0%（优先选微囊/脂质体包封 GSH 或稳定 GSSG）",
+        "golden_ratio": "谷胱甘肽（巯基抗氧）+ 维生素 C / 烟酰胺（协同循环再生与抑黑转运）",
+        "formulation_notes": "对金属离子、高温和氧气极敏感，配方需加螯合剂与低氧避光真空瓶或冻干粉现混封装。"
+      },
+      "representative_products": [
+        {
+          "brand": "Numbuzin 润碧之茵",
+          "product": "No.5 谷胱甘肽维 C 淡印精华（Vitamin Concentrated Serum）",
+          "formula_ratio": "复配路线：谷胱甘肽 + 5% 烟酰胺 + 4% 传明酸 + VC 衍生物多通路提亮淡印"
+        },
+        {
+          "brand": "Dr.Althea / MEDI-PEEL",
+          "product": "微囊谷胱甘肽亮肤精华（韩系脂质体路线）",
+          "formula_ratio": "脂质体包裹谷胱甘肽 + 烟酰胺 + 维生素衍生物减少氧化异味并提升渗透"
+        },
+        {
+          "brand": "华熙生物 / 夸迪（对照参考）",
+          "product": "谷胱甘肽次抛抗氧提亮体系",
+          "formula_ratio": "单支次抛避光锁鲜：谷胱甘肽 + 麦角硫因 + 乙基 VC 协同去暗沉"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间抗氧提亮、晚间辅助修护暗沉",
+        "frequency": "温和度高，全肤质可每日早晚使用 8 周以上",
+        "dosage_step": "爽肤水后涂抹全脸，开封后尽量 2–3 个月内用完并避光阴凉存放",
+        "pairing_do": "与维生素 C 衍生物、烟酰胺、传明酸、麦角硫因高度互补",
+        "pairing_avoid": "避免与高浓蓝铜胜肽直接混匀（巯基可络合铜离子影响稳定性）"
+      }
+    },
+    {
+      "id": "act-coq10",
+      "cn_name": "辅酶 Q10（泛醌）",
+      "inci": "Ubiquinone",
+      "aliases": [
+        "辅酶Q10",
+        "辅酶q10",
+        "泛醌",
+        "CoQ10",
+        "Coenzyme Q10",
+        "Ubiquinone"
+      ],
+      "cas": "303-98-0",
+      "mw_da": 863.34,
+      "category": "线粒体能量辅酶与亲脂抗氧剂",
+      "typical_conc": "0.03% – 0.3%（典型亮黄乳液/精华有效浓度 0.05%–0.2%，高浓可达 1%）",
+      "grade": "C",
+      "grade_label": "中等证据 · 线粒体能量辅助抗氧",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-aging-ecm"
+      ],
+      "linked_techs": [
+        "tech-cil"
+      ],
+      "basic": "存在于人体每个细胞线粒体里的“发电辅酶”，随年龄增长皮肤里的 Q10 会逐年减少。外用它可以辅助抵御光老化、减少自由基破坏胶原，非常温和；不过它分子量偏大（863 Da）且纯油溶，需要依靠纳米脂质体或微乳液载体才能更好发挥价值。",
+      "advanced": "2,3-二甲氧基-5-甲基-6-十异戊二烯基-1,4-苯醌（MW 863.3 Da，高疏水），是线粒体呼吸链电子传递核心辅酶与脂质相抗氧化剂。德国拜尔斯道夫及多项人体研究（Knott et al., 2015）显示外用 Q10 可补充老龄表皮内源性泛醌水平、降低自由基压力，但受 500 Da 渗透壁垒限制，高度依赖脂质载体递送。",
+      "reg": {
+        "CN": "泛醌收录于已使用化妆品原料目录（典型护肤上限合规）",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "天然呈明黄色，配方用量 0.05%–0.1% 即可令乳霜呈现淡鹅黄色，切勿以颜色深浅盲判浓度高低",
+        "几乎零刺激，敏肌、干皮与轻熟龄日常维稳抗氧均友好"
+      ],
+      "citations": [
+        {
+          "label": "Knott A et al. (2015). Topical treatment with coenzyme Q10-containing formulas improves skin's Q10 level and provides antioxidative effects. Biofactors.",
+          "id": "PMID: 26648450",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26648450/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效护肤抗氧区间 0.05%–0.3%（亲脂纳米载体包裹版效率更优）",
+        "golden_ratio": "辅酶 Q10 + 维生素 E（脂相协同抗氧）+ 肌酸/胜肽（细胞能量与紧致支持）",
+        "formulation_notes": "对光敏感、极疏水，常借脂质微乳、角鲨烷相或纳米载体提高角质层滞留率。"
+      },
+      "representative_products": [
+        {
+          "brand": "妮维雅 NIVEA",
+          "product": "Q10 抗皱紧致日霜/晚霜（全球经典 Q10 标杆线）",
+          "formula_ratio": "拜尔斯道夫数十年经典路线：高纯辅酶 Q10 + 肌酸（Creatine）协同支持细胞能量代谢"
+        },
+        {
+          "brand": "Timeless",
+          "product": "Coenzyme Q10 Serum（Q10 + 胜肽抗老精华）",
+          "formula_ratio": "公开标注：2% 辅酶 Q10 复合物 + 8% Matrixyl 3000 信号肽 + 1% 透明质酸"
+        },
+        {
+          "brand": "DHC",
+          "product": "辅酶精萃赋活霜（Q10 经典日系面霜）",
+          "formula_ratio": "公开标注高配 0.3% 辅酶 Q10（十倍于早年日本旧上限）+ 橄榄角鲨烷润肤基底"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），日间抗氧、晚间配合轻熟龄修护面霜",
+        "frequency": "极度温和，全肤质可每日早晚使用",
+        "dosage_step": "水后精华或乳霜阶段涂抹全脸，干皮秋冬尤佳",
+        "pairing_do": "与维生素 E、信号肽、神经酰胺、角鲨烷及防晒完美兼容",
+        "pairing_avoid": "无明显生化冲突；请置于避光阴凉处保存"
+      }
+    },
+    {
+      "id": "act-titanium-dioxide",
+      "cn_name": "二氧化钛（物理防晒 / 钛白粉）",
+      "inci": "Titanium Dioxide",
+      "aliases": [
+        "二氧化钛",
+        "钛白粉",
+        "物理防晒",
+        "Titanium Dioxide",
+        "CI 77891"
+      ],
+      "cas": "13463-67-7",
+      "mw_da": 79.87,
+      "category": "高光稳定 UVB/UVA2 无机物理防晒与润色粉体",
+      "typical_conc": "防晒剂法定最高上限 25%（常与氧化锌或化学 UVA 剂复配，常规 3%–12%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 经典低敏物理防晒核心",
+      "pathways": [
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "另一个经典“纯物理防晒元老”，挡晒伤波段 UVB 的实力比氧化锌还强，性质极其稳定、温和不刺激，敏肌和孕期都能放心涂。但它对超长波 UVA1 的防护偏弱，所以高倍广谱防晒里通常会和**氧化锌**或**麦色滤/DHHB**组队打配合。",
+      "advanced": "金红石型（Rutile，低光催化活性）无机宽带隙微粒（MW 79.87 Da），高效覆盖 UVB（290–320 nm）与短波 UVA2（320–340 nm），但 340 nm 以上长波 UVA1 衰减较快，须与氧化锌或长波有机 UVA 滤光剂复配实现真正广谱防护。欧盟法规强制规定：防晒剂上限 ≤25%，纳米级须标 `[nano]` 且**严禁用于可产生肺部吸入暴露的防晒喷雾、干发喷雾与疏松散粉**。",
+      "reg": {
+        "CN": "防晒剂准用列表及着色剂 CI 77891 均合法收录，防晒上限 25%",
+        "EU": "Annex VI 防晒上限 ≤25%（[nano] 禁用于可吸入喷雾/散粉；注：欧盟食品添加剂 E171 禁用不影响经皮外用非吸入防晒乳霜安全评估）",
+        "US": "FDA GRASE 公认安全有效物理防晒剂，上限 25%",
+        "CA": "合法物理防晒剂，上限 25%"
+      },
+      "exposure_notes": [
+        "乳霜涂抹在完整皮肤上几乎零经皮吸收、无吸入风险；但务必避开含纳米二氧化钛的气雾防晒喷雾（严禁对脸直喷）",
+        "高比例非纳米二氧化钛自带提亮修饰（素颜霜原理），涂抹过厚易显假白"
+      ],
+      "citations": [
+        {
+          "label": "SCCS/1516/13 Opinion on Titanium Dioxide (nano form) — safe up to 25% in dermal sunscreens, not for inhalation exposure",
+          "id": "SCCS/1516/13",
+          "url": "https://ec.europa.eu/health/scientific_committees/consumer_safety/docs/sccs_o_136.pdf"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "物化结合提效 2%–6%；纯物理防晒常以 4%–10% 二氧化钛 + 10%–18% 氧化锌组合覆盖全波段",
+        "golden_ratio": "二氧化钛（强守 UVB）+ 氧化锌或 DHHB/Tinosorb S（强守 UVA1）= 零死角广谱高耐受防晒",
+        "formulation_notes": "优质防晒采用氧化铝/二氧化硅/硅烷双层包膜金红石型二氧化钛，既抑制光催化自由基又大幅减轻泛白。"
+      },
+      "representative_products": [
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "臻薄物理防晒乳（Physical Fusion UV Defense SPF50 润色版）",
+          "formula_ratio": "6% 二氧化钛 + 5% 氧化锌 + 氧化铁微润色（抵御 UVA/UVB 及部分可见光）"
+        },
+        {
+          "brand": "雅漾 Avène",
+          "product": "自然倍护防晒露（纯物理敏肌高倍款）",
+          "formula_ratio": "微细化二氧化钛 + 氧化锌纯物理体系 + 雅漾活泉舒缓基质"
+        },
+        {
+          "brand": "资生堂 / 怡丽丝尔",
+          "product": "经典日系物化结合清透防晒乳",
+          "formula_ratio": "微细二氧化钛增强 UVB 峰值与即时柔焦提亮 + 有机 UVA 滤光剂"
+        }
+      ],
+      "usage_guide": {
+        "timing": "日间（AM）护肤最后一步",
+        "frequency": "每日早间涂抹，户外流汗后按需补涂",
+        "dosage_step": "少量多次顺着皮肤纹理轻拍铺开，勿来回用力揉搓防搓泥泛白",
+        "pairing_do": "与神经酰胺乳、抗氧化精华、氧化锌防晒完美协同，敏肌/孕期/围术期友好",
+        "pairing_avoid": "切勿对着面部直接喷涂含纳米二氧化钛的防晒喷雾，以防肺部吸入暴露"
+      }
+    },
+    {
+      "id": "act-dipotassium-glycyrrhizate",
+      "cn_name": "甘草酸二钾（甘草舒缓抗炎盐）",
+      "inci": "Dipotassium Glycyrrhizate",
+      "aliases": [
+        "甘草酸二钾",
+        "甘草酸钾",
+        "Dipotassium Glycyrrhizate",
+        "甘草抗炎"
+      ],
+      "cas": "68797-35-3",
+      "mw_da": 899.11,
+      "category": "经典水溶性抗炎褪红与防反黑舒缓剂",
+      "typical_conc": "0.1% – 0.5%（极低剂量即高效舒缓，过高产生明显甜味与发黏）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 日系药妆抗炎金标准",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "日系敏感肌药妆和美白精华里几乎“每瓶必带”的幕后英雄！从甘草根提取而来，只需 0.1%–0.5% 就能温和压住皮肤炎症、减少晒后和长痘后的红肿发黑，安全到连婴幼儿湿巾和舒敏喷雾都在放心用。",
+      "advanced": "甘草酸（甘草甜素）的水溶性二钾盐（MW 899 Da），通过抑制磷脂酶 A2、前列腺素 E2（PGE2）及组胺释放降低表皮炎症反应，并辅助减少透明质酸酶对表皮水分矩阵的降解。日本厚生劳动省核准为“防止皮肤粗糙/粉刺”医药部外品经典有效成分，在 0.1%–0.5% 浓度下几乎零刺激且与各类活性物完美兼容。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录，全品合规（注：极高纯度具天然甜味，常规 ≤0.5%–1%）",
+        "EU": "CosIng 合法使用（CIR 评估高度安全）",
+        "US": "CIR 评估安全，广泛使用",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "0.1%–0.3% 即达到经典抗炎舒缓有效量，排在配料表后段并非“偷工减料”",
+        "温和度极高，敏肌、痘肌、孕期及围术期均高度友好"
+      ],
+      "citations": [
+        {
+          "label": "Cosmetic Ingredient Review (CIR) Final Report on the Safety Assessment of Glycyrrhetinic Acid, Potassium Glycyrrhetinate, Disodium Succinoyl Glycyrrhetinate, and Dipotassium Glycyrrhizate. Int J Toxicol.",
+          "id": "PMID: 17613135",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17613135/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "黄金有效舒缓浓度 0.1%–0.5%（日系医药部外品常见 0.1%–0.2%）",
+        "golden_ratio": "0.2% 甘草酸二钾（压炎症防反黑）+ 烟酰胺/熊果苷/传明酸（阻断色沉）",
+        "formulation_notes": "极易溶于水，在酸性极低（pH<4）体系中易析出凝胶化，因此最适合 pH 5.0–7.0 的温和精华、水乳与面膜。"
+      },
+      "representative_products": [
+        {
+          "brand": "奥尔滨 Albion",
+          "product": "健康水（Skin Conditioner Essential）",
+          "formula_ratio": "日系医药部外品核准核心抗炎成分：甘草酸二钾 + 薏苡仁提取物（舒缓闭口泛红）"
+        },
+        {
+          "brand": "芙丽芳丝 freeplus / 黛珂",
+          "product": "保湿修护柔润化妆水 / 紫苏水舒缓路线",
+          "formula_ratio": "典型 0.1%–0.2% 甘草酸二钾 + 烟酰胺/植物舒缓精粹维护水油稳定"
+        },
+        {
+          "brand": "资生堂 / 肌研 / 薇诺娜",
+          "product": "各类美白及舒敏精华内置抗炎防反黑基底",
+          "formula_ratio": "0.1%–0.3% 甘草酸二钾抑制炎症因子，避免美白/祛痘过程中的炎症后色沉（PIH）"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM）",
+        "frequency": "高度温和，每日早晚长期使用无负担",
+        "dosage_step": "存在于爽肤水、湿敷水、精华或乳液中，按常规流程使用即可",
+        "pairing_do": "与熊果苷、传明酸、烟酰胺、泛醇 B5、积雪草苷高度协同",
+        "pairing_avoid": "无配伍冲突；含高浓度酒精的日系健康水敏肌干皮留意酒精耐受"
+      }
+    },
+    {
+      "id": "act-zinc-pca",
+      "cn_name": "吡咯烷酮羧酸锌（PCA 锌）",
+      "inci": "Zinc PCA",
+      "aliases": [
+        "PCA锌",
+        "吡咯烷酮羧酸锌",
+        "控油锌",
+        "Zinc PCA"
+      ],
+      "cas": "15454-75-8",
+      "mw_da": 321.6,
+      "category": "温和控油抑脂兼保湿生理盐",
+      "typical_conc": "0.2% – 1.0%（与烟酰胺搭档经典黄金配比 1%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 温和源头控油抑脂",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "油皮和大油田的“温和吸油开关”！把能抑制皮脂腺出油的**锌离子**和皮肤天然保湿因子 **L-PCA** 结合在一起，既能从源头温和压制 5α-还原酶减少满面油光、抑制致痘菌，又不像强控油皂基或高酒精那样把脸洗到紧绷拔干。",
+      "advanced": "L-吡咯烷酮羧酸的锌盐（MW 321.6 Da），结合了 Zn²⁺ 对皮脂腺 I 型 5α-还原酶的抑制及广谱抑菌特性（抑制痤疮丙酸杆菌）与天然保湿因子 L-PCA 的水合锁水性能；同时辅助抑制胶原降解酶 MMP-1。相比硫酸锌刺激性大幅降低，欧盟化妆品法规对水溶性锌盐上限按锌计为 1%（折合 Zinc PCA 常规安全使用 ≤1%）。",
+      "reg": {
+        "CN": "已使用化妆品原料目录收录（常规控油添加 0.2%–1.0%）",
+        "EU": "CosIng 合法使用（水溶性锌盐按 Zn 计限值 1%）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "控油温和不拔干，但大干皮无需刻意叠加高浓度控油锌精华",
+        "高浓度烟酰胺（10%）+ 1% PCA 锌精华偶见部分人群轻微搓泥或发黏，控制用量 2–3 滴即可"
+      ],
+      "citations": [
+        {
+          "label": "Abendrot M & Kalinowska-Lis U (2018). Zinc-containing compounds for personal care applications. Int J Cosmet Sci.",
+          "id": "PMID: 29734460",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29734460/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效控油调理区间 0.2%–1.0%（1.0% 为油痘精华顶配浓度）",
+        "golden_ratio": "1% PCA 锌（抑 5α-还原酶控油）+ 2%–10% 烟酰胺（控油收毛孔提亮）",
+        "formulation_notes": "易溶于水，但配方中二价锌离子易与卡波姆等阴离子增稠剂发生破胶降黏，常搭配黄原胶或耐电解质聚合物。"
+      },
+      "representative_products": [
+        {
+          "brand": "The Ordinary",
+          "product": "10% 烟酰胺 + 1% PCA 锌精华（Niacinamide 10% + Zinc 1%）",
+          "formula_ratio": "全球现象级控油配方：10% 烟酰胺 + 1% PCA 锌（油痘肌平价控油标杆）"
+        },
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "清痘净肤控油爽肤水 / K+ 乳与 MAT 控油乳",
+          "formula_ratio": "经典油痘控油架构：PCA 锌 + 辛酰水杨酸（LHA）/珍珠岩控油吸附"
+        },
+        {
+          "brand": "悦木之源 / 科颜氏",
+          "product": "油皮平衡水乳体系",
+          "formula_ratio": "0.2%–0.5% PCA 锌搭配水杨酸或金缕梅提取物长效控油"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，尤推日间（AM）用于 T 区出油重灾区保持妆容清爽",
+        "frequency": "油皮、混油皮每日早晚常规使用",
+        "dosage_step": "爽肤水后取 2–3 滴轻拍 T 区或全脸（避免揉搓防搓泥），再叠加轻盈乳液/防晒",
+        "pairing_do": "与烟酰胺、水杨酸、壬二酸、透明质酸极度适配",
+        "pairing_avoid": "无强生化冲突；大干皮冬季可仅局部涂抹出油 T 区"
+      }
+    },
+    {
+      "id": "act-olive-leaf",
+      "cn_name": "油橄榄叶提取物（橄榄苦苷）",
+      "inci": "Olea Europaea (Olive) Leaf Extract",
+      "aliases": [
+        "油橄榄",
+        "油橄榄叶",
+        "油橄榄叶提取物",
+        "橄榄苦苷",
+        "羟基酪醇",
+        "Olive Leaf Extract"
+      ],
+      "cas": "8001-25-0",
+      "mw_da": 540.51,
+      "category": "高多酚舒缓褪红与痘印抗氧植提",
+      "typical_conc": "标准提取物常见 0.5% – 5.0%（核心看标志物**橄榄苦苷 Oleuropein** 实际含量，通常 0.05%–0.5%）",
+      "grade": "C",
+      "grade_label": "中等证据 · 热门褪红舒缓植提",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-melanin-1"
+      ],
+      "linked_techs": [],
+      "basic": "近年来油痘敏肌最火的“退红灭火器”！核心管用的是里面的多酚单体**橄榄苦苷**和**羟基酪醇**，既能抗炎退红、舒缓泛红痘印，又能抗氧化控油。但市面“油橄榄水”品质天差地别——选它不能只看“加了 5% 油橄榄叶”，要看品牌有没有公开**橄榄苦苷实测含量**和舒缓人体实测。",
+      "advanced": "油橄榄（Olea europaea）叶片多酚提取物，主要标志活性物为环烯醚萜苷类**橄榄苦苷（Oleuropein，MW 540.5 Da）**及其水解产物**羟基酪醇（Hydroxytyrosol，MW 154 Da，极强抗氧化剂）**。体外与小样本人体舒缓研究显示其可通过下调 TNF-α、IL-1β、NO 炎症介质及自由基清除，缓解紫外线及化学刺激诱导的急性红斑，辅助淡化炎性红痘印（PIE）。",
+      "reg": {
+        "CN": "油橄榄叶提取物收录于已使用化妆品原料目录（注意 2024–2026 行业对原料含量真实性与功效检测标准日趋严格）",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "不同供应商的“油橄榄叶提取物”中橄榄苦苷含量可相差百倍，优先选择公开标志物含量与第三方人体褪红实测数据的规范品牌",
+        "高浓植提常呈自然草本浅绿/棕黄色并带微苦植物味，极少数对木犀科植提敏感者建议局部试敏"
+      ],
+      "citations": [
+        {
+          "label": "Kimura Y & Sumiyoshi M (2009). Olive leaf extract and its main component oleuropein prevent chronic ultraviolet B radiation-induced skin damage. J Nutr.",
+          "id": "PMID: 19726595",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19726595/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效褪红核心不看“母液百分比”，而看折合橄榄苦苷/羟基酪醇纯品含量（常规有效 0.05%–0.3%+）",
+        "golden_ratio": "高橄榄苦苷油橄榄叶 + 积雪草苷/泛醇 B5 + 甘草酸二钾（油敏红痘印舒缓退红铁三角）",
+        "formulation_notes": "橄榄苦苷在碱性及高温下易水解加深颜色，成品宜维持弱酸性（pH 4.5–6.0）并避光包装。"
+      },
+      "representative_products": [
+        {
+          "brand": "修丽可 SkinCeuticals",
+          "product": "色修精华（Phyto Corrective Gel）",
+          "formula_ratio": "经典标杆：油橄榄叶提取物 + 百里香 + 黄瓜 + 桑根提取物 + 透明质酸（清透舒缓退红凝胶）"
+        },
+        {
+          "brand": "欧玛 Phyto-C",
+          "product": "橄榄修护凝胶（SuperHeal O-Live Gel）",
+          "formula_ratio": "欧美院线橄榄叶舒缓标杆：高纯油橄榄叶提取物 + 泛醇 B5 + 熊果苷/曲酸辅助提亮"
+        },
+        {
+          "brand": "敷尔佳 / 夸迪 / 珀莱雅（国货舒缓线）",
+          "product": "油橄榄舒缓修护精华/次抛路线",
+          "formula_ratio": "多采用标准化定量橄榄苦苷 + 积雪草苷 + 依克多因协同控红维稳"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），晒后泛红、挤痘后发炎泛红急救尤为顺手",
+        "frequency": "油敏肌、红痘印肌可每日早晚使用",
+        "dosage_step": "水后取 3–4 滴薄涂全脸或重点泛红区，质地清爽几乎零负担，干皮后续需叠保湿面霜",
+        "pairing_do": "与积雪草苷、泛醇 B5、壬二酸（红黑痘印协同）、神经酰胺高度兼容",
+        "pairing_avoid": "极少数对复杂复配草本提取物不耐受的敏肌建议先耳后试敏"
+      }
+    },
+    {
+      "id": "act-mandelic-acid",
+      "cn_name": "杏仁酸（扁桃酸 / 亲脂果酸）",
+      "inci": "Mandelic Acid",
+      "aliases": [
+        "杏仁酸",
+        "扁桃酸",
+        "苦杏仁酸",
+        "Mandelic Acid",
+        "亲脂果酸"
+      ],
+      "cas": "90-64-2",
+      "mw_da": 152.15,
+      "category": "大分子亲脂性温和 α-羟基果酸（AHA）",
+      "typical_conc": "居家入门 5% – 10%（中国居家合规 AHA 总量 ≤6% 且 pH ≥3.5；中国台湾/欧美高阶款达 10%–18%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 温和兼顾控油亮肤",
+      "pathways": [
+        "pw-melanin-5"
+      ],
+      "linked_techs": [],
+      "basic": "唯一“自带亲油属性”的果酸！分子量（152 Da）是乙醇酸的两倍，钻进皮肤慢、刺激远小于乙醇酸，还能顺着毛囊油脂温和疏通白头闭口、淡化深肤色人群容易出现的痘印色沉，是油敏肌刷酸入门的温和之选。",
+      "advanced": "α-羟基苯乙酸（MW 152.15 Da），结构中含疏水苯环赋予较高脂溶性与更大空间位阻，表皮渗透缓慢均匀，不易引发骤然刺痛与炎症后色素沉着（PIH），因此在亚洲及深肤色（Fitzpatrick IV–VI）人群的黄褐斑与寻常痤疮辅助焕肤中临床耐受度显著优于乙醇酸。",
+      "reg": {
+        "CN": "属 α-羟基酸类，中国居家化妆品 AHA 总量 ≤6% 且 pH ≥3.5",
+        "EU": "遵循 AHA 安全评估要求（常规居家 ≤10% 且 pH ≥3.5）",
+        "US": "合法 AHA 焕肤成分（须标示日间防晒警示）",
+        "CA": "居家 AHA ≤10% 且 pH ≥3.5"
+      },
+      "exposure_notes": [
+        "市面 18%–30% 高浓杏仁酸刺激度不容小觑，新手切勿一步跳级，先从 5%–8% 低频试水",
+        "刷酸期间与停用后 1 周日间务必严格防晒"
+      ],
+      "citations": [
+        {
+          "label": "Dayal S et al. (2020). Comparative study of efficacy and safety of 45% mandelic acid versus 30% salicylic acid peels in mild-to-moderate acne vulgaris. J Cosmet Dermatol.",
+          "id": "PMID: 31553119",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31553119/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日常温和疏通 5%–8%（国内合规主流 ≤6%）；进阶局部点涂顽固闭口 10%–18%",
+        "golden_ratio": "5%–8% 杏仁酸 + 透明质酸/尿囊素/积雪草苷（减缓刷酸干燥脱皮）",
+        "formulation_notes": "pKa 3.41 略低于乙醇酸，成品 pH 3.5–4.0 既能维持剥脱活性又可控制刺痛风险。"
+      },
+      "representative_products": [
+        {
+          "brand": "达尔肤 DR.WU",
+          "product": "杏仁酸温和焕肤精华液（6% 居家版 / 8% 复合酸版）",
+          "formula_ratio": "亚洲杏仁酸代表：6% 杏仁酸（中国合规版）或 8% 杏仁酸+水杨酸+焦葡酸复合路线"
+        },
+        {
+          "brand": "The Ordinary",
+          "product": "10% 杏仁酸 + 透明质酸精华（Mandelic Acid 10% + HA）",
+          "formula_ratio": "公开标注 10% 杏仁酸（pH 3.5–3.7）+ 透明质酸钠 + 塔斯马尼亚胡椒莓舒缓"
+        },
+        {
+          "brand": "Stratia",
+          "product": "Soft Touch AHA（10% 杏仁酸温和凝胶）",
+          "formula_ratio": "10% 杏仁酸 + 尿囊素 + 泛醇 B5 + 甘菊提取物（干敏皮友好果酸代表）"
+        }
+      ],
+      "usage_guide": {
+        "timing": "晚间（PM）使用，次日白天严格广谱防晒",
+        "frequency": "新手每周 2 次晚间薄涂，耐受稳定后每周 3 次（高浓版仅局部点涂黑头闭口）",
+        "dosage_step": "洁面后擦干面部（切勿湿脸上酸），取 2–4 滴避开眼周唇角薄涂，吸收后涂神经酰胺保湿霜",
+        "pairing_do": "与神经酰胺、泛醇 B5、角鲨烷及日间广谱防晒完美互补",
+        "pairing_avoid": "避免与视黄醇、水杨酸、蓝铜胜肽同夜叠用；屏障受损与轻医美围术期暂停"
+      }
+    },
+    {
+      "id": "act-oct",
+      "cn_name": "吡罗克酮乙醇胺盐（OCT / 温和去屑控油）",
+      "inci": "Piroctone Olamine",
+      "aliases": [
+        "OCT",
+        "吡罗克酮乙醇胺盐",
+        "去屑剂",
+        "Piroctone Olamine",
+        "抗马拉色菌"
+      ],
+      "cas": "68890-66-4",
+      "mw_da": 298.42,
+      "category": "新一代温和抗马拉色菌去屑与脂溢护理剂",
+      "typical_conc": "冲洗型洗发/洁面 0.5% – 1.0%（欧盟/中国法规：冲洗类 ≤1.0%，驻留类 ≤0.5%）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 替代ZPT的欧盟合规去屑金标准",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "欧盟全面禁用老牌去屑剂 ZPT（吡硫翁锌）后，如今中高端去屑洗发水和控油洁面里最主流、最温和的**头皮/油敏抗马拉色菌王牌**！它能精准管住引起头屑、头油发痒和眉间鼻翼泛红脱屑的马拉色菌，安全温和且不堵毛囊。",
+      "advanced": "吡啶酮类抗真菌衍生物（MW 298.4 Da），通过穿透真菌细胞膜并与铁离子（Fe³⁺）螯合阻断马拉色菌（Malassezia）线粒体能量代谢，从而抑制头屑、头皮瘙痒与脂溢性皮炎相关皮脂氧化。随着欧盟 2022 年全面禁售 ZPT（生殖毒性 CMR 1B 分类），OCT 成为欧美与中国市场替代 ZPT 的一线合规温和去屑活性物（冲洗 ≤1.0%、驻留 ≤0.5%）。",
+      "reg": {
+        "CN": "化妆品准用防腐剂/去屑剂：冲洗类上限 1.0%，驻留类上限 0.5%",
+        "EU": "EC 1223/2009 Annex V 合法准用：冲洗类 ≤1.0%，驻留类 ≤0.5%（全面承接 ZPT 禁令后市场）",
+        "US": "合规护理组分（注：美国 OTC 去屑洗发水专论仍以 ZPT/酮康唑/水杨酸/二硫化硒为主，OCT 多见于欧亚进口线）",
+        "CA": "合法合规使用"
+      },
+      "exposure_notes": [
+        "冲洗型洗发水使用时需在头皮停留按摩 2–3 分钟再冲净，给抗真菌成分留出起效接触时间",
+        "若头皮/面部出现严重厚鳞屑、渗液或剧烈瘙痒，应就医排查脂溢性皮炎或银屑病，遵医嘱使用酮康唑/二硫化硒药用洗剂"
+      ],
+      "citations": [
+        {
+          "label": "Schmidt-Rose T et al. (2011). Efficacy of a piroctone olamine/climbazole shampoo in comparison with a zinc pyrithione shampoo in subjects with moderate to severe dandruff. Int J Cosmet Sci.",
+          "id": "PMID: 21272039",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21272039/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "洗发去屑 0.5%–0.8%（法定上限 1.0%）；面部脂溢泛红舒缓乳 ≤0.5%",
+        "golden_ratio": "0.5%–0.8% OCT（抗马拉色菌）+ 0.5%–1.5% 水杨酸（温和松解顽固头屑）+ 泛醇/烟酰胺（头皮屏障修护）",
+        "formulation_notes": "对金属离子和极低 pH 较敏感，遇三价铁离子易变粉红，配方常配螯合剂并避开强酸环境。"
+      },
+      "representative_products": [
+        {
+          "brand": "海飞丝 / 卡诗 Kérastase（欧版及新版）",
+          "product": "卡诗纯净去屑洗发水（Symbiose 欧版 / 升级无 ZPT 线）",
+          "formula_ratio": "欧盟无 ZPT 合规升级架构：吡罗克酮乙醇胺盐（OCT）+ 水杨酸 + 双歧杆菌益生元"
+        },
+        {
+          "brand": "理肤泉 La Roche-Posay",
+          "product": "Kerium DS 舒缓去屑乳霜 / 洗发露（脂溢泛红护理线）",
+          "formula_ratio": "驻留款 ≤0.5% 吡罗克酮乙醇胺盐 + PCA 锌 + 温泉益生因子，专攻眉间鼻翼油敏脱屑"
+        },
+        {
+          "brand": "欧莱雅 / 滋源 / 霸王（新一代温和去屑线）",
+          "product": "氨基酸无硅油 OCT 去屑控油洗发水",
+          "formula_ratio": "0.5%–0.8% OCT + 水杨酸/薄荷舒缓体系，温和不干涩"
+        }
+      ],
+      "usage_guide": {
+        "timing": "洗发或晚间面部局部护理",
+        "frequency": "去屑洗发水每周 2–3 次；面部脂溢舒缓乳每日 1–2 次局部薄涂鼻翼眉间",
+        "dosage_step": "洗发时充分起泡轻揉头皮静置 2–3 分钟后温水彻底冲净，避免指甲抓挠破坏头皮屏障",
+        "pairing_do": "与水杨酸、泛醇 B5、神经酰胺头皮/面部修护体系高度互补",
+        "pairing_avoid": "避免入眼；重度渗液或毛囊炎需及时前往皮肤科面诊"
+      }
+    },
+    {
+      "id": "act-urea",
+      "cn_name": "尿素（羟乙基脲 / Urea）",
+      "inci": "Urea / Hydroxyethyl Urea",
+      "aliases": [
+        "尿素",
+        "羟乙基脲",
+        "天然保湿因子",
+        "Urea",
+        "鸡皮肤保湿"
+      ],
+      "cas": "57-13-6",
+      "mw_da": 60.06,
+      "category": "阶梯浓度双效保湿与角质软化 NMF",
+      "typical_conc": "面部保湿 2% – 5%；手足/鸡皮肤软化 10% – 20%（极厚足跟茧 30%–40% 属专用软化霜）",
+      "grade": "A",
+      "grade_label": "高层级证据 · 皮肤科经典NMF保湿与软化",
+      "pathways": [
+        "pw-barrier-micro",
+        "pw-melanin-5"
+      ],
+      "linked_techs": [],
+      "basic": "皮肤天然保湿因子（NMF）里的核心成员，还是个有趣的“浓度变形金刚”：在 **2%–5%** 时它是超温和的补水小能手，连极干湿疹皮都爱用；升到 **10%–20%** 时它变身角质软化专家，专治鸡皮肤、干裂足跟和粗糙手肘！",
+      "advanced": "极小分子天然保湿因子（MW 60.06 Da，占角质层 NMF 约 7%）。呈现典型浓度依赖性双相药理：① ≤10% 主要发挥强效吸湿保湿、上调抗菌肽与丝聚蛋白/兜甲蛋白屏障基因表达；② ≥10%–40% 破坏角蛋白氢键发挥强效角质溶解软化（Keratolytic）作用，临床广泛用于鱼鳞病、毛周角化及足底角化干裂。注：衍生物**羟乙基脲**水稳性更佳不易释放氨味，主打纯保湿。",
+      "reg": {
+        "CN": "尿素与羟乙基脲均收录于已使用化妆品原料目录，安全合规",
+        "EU": "CosIng 合法使用（欧洲皮肤科干皮与特应性皮炎基础指南推荐）",
+        "US": "合法使用（高浓度 20%–40% 足部软化常按足疗/OTC 管理）",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "10% 以上高浓度尿素涂抹在急性破损或有裂口出血的皮肤上会引起明显刺痛，破口期先用凡士林/B5 封闭愈合",
+        "面部日常保湿选 2%–5%（或羟乙基脲）即可，勿把 20%–40% 护足尿素霜往脸上涂"
+      ],
+      "citations": [
+        {
+          "label": "Pan M et al. (2013). Urea: a comprehensive review of the clinical literature. Dermatol Online J.",
+          "id": "PMID: 24314769",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24314769/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "面部干敏保湿 2%–5%；身体干痒/鸡皮肤 10%；顽固死皮脚后跟 20%–40%",
+        "golden_ratio": "5% 尿素（NMF 深层抓水）+ 神经酰胺（补脂锁水）+ 乳酸（低浓辅助 pH 缓冲与保湿）",
+        "formulation_notes": "游离尿素在高温水相易缓慢水解产氨令 pH 漂移，正规大厂会采用乳酸盐缓冲体系稳住 pH。"
+      },
+      "representative_products": [
+        {
+          "brand": "优色林 Eucerin",
+          "product": "5% / 10% 尿素修护保湿霜（UreaRepair PLUS）",
+          "formula_ratio": "德系皮肤科标杆：5%（面部/日常）或 10%（极干身体）尿素 + 神经酰胺 + 17 种天然保湿因子"
+        },
+        {
+          "brand": "适乐肤 CeraVe",
+          "product": "SA 粗糙疙瘩修护霜（SA Cream for Rough & Bumpy Skin）",
+          "formula_ratio": "尿素（经典角质软化）+ 水杨酸 + 乳酸 + 三重神经酰胺（手肘膝盖鸡皮肤口碑款）"
+        },
+        {
+          "brand": "资生堂 Shiseido",
+          "product": "美润红罐 10% 尿素护手霜 / 护足霜",
+          "formula_ratio": "公开标注 10% 尿素 + 维生素 E + 木糖醇，专攻冬季倒刺、手足干裂"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，洗浴后趁皮肤微湿涂抹锁水效果最佳",
+        "frequency": "5% 面部霜可每日早晚使用；10%–20% 身体/手足霜每晚涂抹粗糙部位",
+        "dosage_step": "面部严格选用 ≤5% 面霜；脚后跟厚茧可每晚涂 10%–20% 尿素霜后穿棉袜封包软化",
+        "pairing_do": "与神经酰胺、甘油、角鲨烷、凡士林协同打造极干皮屏障",
+        "pairing_avoid": "避开开放性裂口或流血创面（防刺痛）；勿将 20% 以上手足霜用于面部"
+      }
+    },
+    {
+      "id": "act-b-glucan",
+      "cn_name": "β-葡聚糖（燕麦/裂褶菌/酵母葡聚糖）",
+      "inci": "Beta-Glucan",
+      "aliases": [
+        "β-葡聚糖",
+        "葡聚糖",
+        "燕麦葡聚糖",
+        "酵母葡聚糖",
+        "Beta Glucan",
+        "b-葡聚糖"
+      ],
+      "cas": "9041-22-9",
+      "mw_da": 200000,
+      "category": "高保湿免疫舒缓仿生多糖膜",
+      "typical_conc": "纯品有效区间 0.05% – 0.5%（常见 1% 原料液添加 2% – 10%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 舒缓保湿与朗格汉斯细胞调控",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "比玻尿酸更清爽不搓泥的“修护系保湿大分子”！它不仅能在皮肤表面形成透气保水网、锁水力优异，还能温和安抚皮肤表层的免疫哨兵（朗格汉斯细胞），帮换季泛红、医美后脆弱皮肤加快退红恢复，敏感肌、油皮和干皮通吃。",
+      "advanced": "由 D-葡萄糖经 β-(1,3)/(1,4)（燕麦源）或 β-(1,3)/(1,6)（酵母/裂褶菌源）糖苷键构成的高分子多糖。尽管分子量较大（数十万 Da），荧光追踪研究（Pillai et al.）显示线型 β-葡聚糖可沿细胞间隙有限渗入表皮，结合免疫细胞表面 Dectin-1 受体调节巨噬细胞与角质形成细胞修护信号，临床证实可降低红斑、提升皮肤弹性并减少经皮失水（TEWL）。",
+      "reg": {
+        "CN": "β-葡聚糖（燕麦/酵母/裂褶菌来源）收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "极高安全边际、无刺激无光敏，几乎适用于所有肤质及非破皮轻医美围术期",
+        "配料表中 0.1%–0.3% 纯品干粉即具显著保湿舒缓力（常以 1% 胶体原液投料）"
+      ],
+      "citations": [
+        {
+          "label": "Du B et al. (2014). Skin health promotion effects of natural beta-glucan derived from cereals and microorganisms: a review. Phytother Res.",
+          "id": "PMID: 23494974",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23494974/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "干粉纯品 0.05%–0.5%（相当于 1% 标准液体原料 5%–10%+）",
+        "golden_ratio": "β-葡聚糖（透气保湿+舒缓免疫）+ 神经酰胺（补脂）+ 泛醇 B5/二裂酵母",
+        "formulation_notes": "裂褶菌发酵与羧甲基酵母 β-葡聚糖水溶澄清度极高，成膜感顺滑轻盈，显著改善传统大分子玻尿酸易搓泥痛点。"
+      },
+      "representative_products": [
+        {
+          "brand": "兰蔻 Lancôme",
+          "product": "超修小黑瓶（全新升级引入高纯 β-葡聚糖）",
+          "formula_ratio": "公开主打：高纯度羧甲基 β-葡聚糖（CM-Glucan）+ 二裂酵母 + 透明质酸强化修护"
+        },
+        {
+          "brand": "可复美 / 敷尔佳 / 润百颜",
+          "product": "β-葡聚糖舒缓修护次抛与医美后维稳精华",
+          "formula_ratio": "典型高纯燕麦/裂褶菌 β-葡聚糖 + 重组胶原/依克多因协同退红"
+        },
+        {
+          "brand": "iUNIK",
+          "product": "Beta-Glucan Power Moisture Serum（极简葡聚糖保湿精华）",
+          "formula_ratio": "高比例 β-葡聚糖保湿水溶液，主打极简零香精高耐受补水"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM）",
+        "frequency": "高度温和，每日早晚安心作为保湿维稳基底",
+        "dosage_step": "爽肤水后全脸薄涂 1 滴管，随后叠涂乳液/防晒极少搓泥",
+        "pairing_do": "与神经酰胺、二裂酵母、泛醇 B5、重组胶原、A 醇缓冲全面百搭",
+        "pairing_avoid": "无已知生化冲突，敏肌、孕期与轻医美恢复期皆友好"
+      }
+    },
+    {
+      "id": "act-fullerene",
+      "cn_name": "富勒烯（C60 自由基海绵）",
+      "inci": "Fullerenes",
+      "aliases": [
+        "富勒烯",
+        "C60",
+        "自由基海绵",
+        "Fullerenes"
+      ],
+      "cas": "99685-96-8",
+      "mw_da": 720.64,
+      "category": "高稳定共轭碳笼自由基清除剂",
+      "typical_conc": "标准水溶 PVP-富勒烯原料液建议添加 1% 以上（日系 Radical Sponge 认证门槛 ≥1% 原料液）",
+      "grade": "C",
+      "grade_label": "中等证据 · 长效稳定抗氧（重认证防概念）",
+      "pathways": [
+        "pw-aging-longevity",
+        "pw-melanin-3"
+      ],
+      "linked_techs": [],
+      "basic": "由 60 个碳原子拼成的足球状纳米分子，像一块不会轻易被“耗尽”的“自由基海绵”，能持续吸附紫外线晒出来的自由基且极其耐光稳定。但选购富勒烯最容易踩坑：**真正的有效添加量有严格门槛**，认准正规水溶/脂溶包裹原料与实证浓度，避开“排在配料表最后一名的 0.0001% 概念货”。",
+      "advanced": "足球烯 C60（MW 720.6 Da），凭借高度共轭双键网络呈催化式自由基猝灭特性，光稳定性远超抗坏血酸。原始 C60 完全不溶于水且易团聚，化妆品中须采用聚乙烯吡咯烷酮包裹水溶富勒烯（Radical Sponge）或角鲨烷溶解脂溶富勒烯（LipoFullerene）；日本 Vitamin C60 BioResearch 认证标识要求标准原料液添加 ≥1%（对应纯 C60 约数 ppm 级分散体系），部分小样本人体临床报道其在抗光老化与改善暗沉方面的辅助表现。",
+      "reg": {
+        "CN": "富勒烯收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用（须关注纳米/分散载体毒理安全评估，避免吸入暴露）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "纯富勒烯原料液非常昂贵，行业极易出现“微量点缀蹭概念”，优选复配 VC/麦角硫因等明确主力抗氧剂的配方",
+        "仅限经皮涂抹精华/面霜，避免气雾吸入暴露"
+      ],
+      "citations": [
+        {
+          "label": "Mousavi SZ et al. (2017). Fullerene nanoparticle in dermatological and cosmetic applications. Nanomedicine.",
+          "id": "PMID: 27771432",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27771432/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "日本原厂功效认证标准要求水溶/脂溶富勒烯原料液 ≥1%（高端抗氧精华常为 1%–5% 原料液）",
+        "golden_ratio": "富勒烯（长效耐光自由基海绵）+ VC 衍生物/麦角硫因 + 维生素 E",
+        "formulation_notes": "高配水溶富勒烯精华常带微淡琥珀棕色调；因单打独斗临床证据弱于原型 VC，作为复合抗氧网络成员价值最高。"
+      },
+      "representative_products": [
+        {
+          "brand": "城野医生 Dr.Ci:Labo",
+          "product": "377 绽白淡斑精华 / 富勒烯提亮原液",
+          "formula_ratio": "经典日系路线：377 + VC 衍生物 + 富勒烯长效抗氧化协同"
+        },
+        {
+          "brand": "TUNEMAKERS 渡美",
+          "product": "富勒烯原液（日系标准认证原料液）",
+          "formula_ratio": "公开主打高配 Radical Sponge 认证水溶富勒烯，主打熬夜抗暗沉"
+        },
+        {
+          "brand": "自然堂 / 润百颜 / 珀莱雅（抗氧复配对照）",
+          "product": "复合抗氧提亮精华样本",
+          "formula_ratio": "多以富勒烯协同麦角硫因/虾青素/乙基 VC 构建立体抗氧化网络"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜，耐光特性优异适合日间（AM）抗光氧化打底",
+        "frequency": "极度温和无刺激，全肤质可每日早晚使用",
+        "dosage_step": "水后精华阶段涂抹 3–4 滴全脸，日间叠加防晒效果最佳",
+        "pairing_do": "与 VC 衍生物、麦角硫因、烟酰胺、神经酰胺及防晒百搭",
+        "pairing_avoid": "无生化禁忌；谨防劣质无标识“富勒烯原液”概念割韭菜"
+      }
+    },
+    {
+      "id": "act-4msk",
+      "cn_name": "甲氧基水杨酸钾（4MSK）",
+      "inci": "Potassium Methoxysalicylate",
+      "aliases": [
+        "4MSK",
+        "甲氧基水杨酸钾",
+        "资生堂美白",
+        "Potassium Methoxysalicylate"
+      ],
+      "cas": "152312-71-5",
+      "mw_da": 206.24,
+      "category": "双效抑黑与促异常角质排出美白剂",
+      "typical_conc": "1.0% – 3.0%（日本医药部外品与中国美白特证经典区间 1%–3%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 日系温和淡斑兼促代谢",
+      "pathways": [
+        "pw-melanin-2",
+        "pw-melanin-5"
+      ],
+      "linked_techs": [],
+      "basic": "资生堂集团研发的明星美白成分（4MSK），它名字里带“水杨酸”，但其实是温和的中性钾盐，**一点也不像普通水杨酸那样猛烈刺痛**！它的绝活是“双管齐下”：一边温和抑制酪氨酸酶减少新黑素，一边把色斑处卡住的老废黑色素角质顺滑排出去。",
+      "advanced": "4-甲氧基水杨酸钾盐（MW 206.2 Da，水溶性极佳），虽属水杨酸结构衍生物，但经 4-位甲氧基化与成盐修饰后无强剥脱刺激性。机制呈双通路协同：① 温和竞争性抑制酪氨酸酶减少黑素生成；② 纠正色斑部位角质形成细胞异常分化与脱屑迟滞，加速已沉积黑素排出。专利到期后已在亚洲高端美白产品中广泛应用。",
+      "reg": {
+        "CN": "甲氧基水杨酸钾收录于已使用化妆品原料目录；宣称祛斑美白须持国妆特字注册",
+        "EU": "CosIng 合法使用（注意同族水杨酸衍生物安全评估）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "相比水杨酸极其温和、不挑低 pH，敏肌亦可从低频建立耐受",
+        "对水杨酸盐明确过敏人群及孕期大面积高频使用仍建议审慎评估"
+      ],
+      "citations": [
+        {
+          "label": "Sato K et al. (2007). Inhibitory effect of 4-methoxysalicylic acid potassium salt (4MSK) on melanogenesis and abnormal keratinization in solar lentigines. Shiseido Research / J Dermatol Sci.",
+          "id": "SHISEIDO-4MSK",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Potassium+Methoxysalicylate+melanogenesis"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效美白区间 1%–3%（资生堂高阶精华常复配传明酸打造“双美白通道”）",
+        "golden_ratio": "1%–3% 4MSK（抑酶+排黑）+ 1%–2% 传明酸（抗炎阻信号）+ 维生素 E 衍生物",
+        "formulation_notes": "高度水溶且适配中性温和 pH（5.5–7.0），肤感顺滑几乎无刺激。"
+      },
+      "representative_products": [
+        {
+          "brand": "资生堂 Shiseido",
+          "product": "光透耀白祛斑焕颜精华液（樱花调色瓶）",
+          "formula_ratio": "核心专利传承路线：高纯 4MSK（甲氧基水杨酸钾）+ 染井吉野樱复合物 + 温和抗氧提亮"
+        },
+        {
+          "brand": "肌肤之钥 CPB（Clé de Peau Beauté）",
+          "product": "光透白密集焕亮精华液（钻光美白精华）",
+          "formula_ratio": "资生堂顶配双美白核心：4MSK + m-传明酸（凝血酸）双通路淡斑"
+        },
+        {
+          "brand": "怡丽丝尔 ELIXIR / 怡思丁",
+          "product": "纯肌净白系列（4MSK 普惠升级路线）",
+          "formula_ratio": "1%–2% 4MSK 搭配甘草酸二钾抗炎维稳，兼顾高耐受与匀净提亮"
+        }
+      ],
+      "usage_guide": {
+        "timing": "早晚皆宜（AM & PM），无光敏性，日间搭配防晒提亮效率更高",
+        "frequency": "温和度高，每日早晚连续使用 6–12 周观察肤色通透与晒斑淡化",
+        "dosage_step": "水后全脸按压 1–2 泵，晒斑或顽固暗沉处可重点轻拍加强",
+        "pairing_do": "与传明酸、烟酰胺、VC 衍生物、神经酰胺高度互补",
+        "pairing_avoid": "水杨酸盐明确过敏者慎用；勿与高浓强酸同层暴叠"
+      }
+    },
+    {
+      "id": "act-centella-asiatica-acid",
+      "cn_name": "羟基积雪草酸 / 积雪草酸（高渗透舒缓苷元）",
+      "inci": "Madecassic Acid / Asiatic Acid",
+      "aliases": [
+        "积雪草酸",
+        "羟基积雪草酸",
+        "Madecassic Acid",
+        "Asiatic Acid",
+        "TECA"
+      ],
+      "cas": "18449-41-7",
+      "mw_da": 504.7,
+      "category": "低分子量高渗透抗炎促修护三萜酸",
+      "typical_conc": "高纯单体 0.05% – 0.3%（常与积雪草苷按 4:3:3 比例构成 TECA 总苷）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 渗透优于皂苷的舒缓核心",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "如果说羟基积雪草苷是“偏大分子的表层镇静高手”，那去掉糖链后的**积雪草酸（488 Da）和羟基积雪草酸（504 Da）**就是紧贴 500 Da 黄金渗透线的“深层突击手”！它们更容易穿过角质层辅助促进 I 型胶原合成和深层退红修护。",
+      "advanced": "积雪草五环三萜苷元（积雪草酸 MW 488.7 Da，羟基积雪草酸 MW 504.7 Da），去糖基后分子量减半且亲脂性提升，跨越角质层能力显著优于完整皂苷（~975 Da）。体外与皮肤修护模型证实其可刺激真皮成纤维细胞 I/III 型胶原及纤连蛋白合成，并抑制炎症因子表达。",
+      "reg": {
+        "CN": "积雪草酸与羟基积雪草酸均收录于已使用化妆品原料目录",
+        "EU": "CosIng 合法使用",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "高纯单体低剂量（0.05%–0.2%）即可起效，配料表排名靠后属正常工程浓度",
+        "亲脂难溶于水，常搭配脂质体或多元醇微乳分散确保生物利用度"
+      ],
+      "citations": [
+        {
+          "label": "Bonte F et al. (1994). Influence of asiatic acid, madecassic acid, and asiaticoside on human collagen I synthesis. Planta Med.",
+          "id": "PMID: 8202564",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8202564/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "单体 0.05%–0.3%（工业标杆 TECA 复配：40% 积雪草苷 + 30% 积雪草酸 + 30% 羟基积雪草酸）",
+        "golden_ratio": "0.2%–0.5% TECA 积雪草四组分 + 泛醇 B5 + 神经酰胺",
+        "formulation_notes": "同时看到配料表里并列“积雪草苷、羟基积雪草苷、积雪草酸、羟基积雪草酸”通常代表使用了高规格定量 TECA 精粹。"
+      },
+      "representative_products": [
+        {
+          "brand": "蒂佳婷 Dr.Jart+",
+          "product": "积雪草修护系列（Cicapair Tiger Grass 系列）",
+          "formula_ratio": "高纯积雪草四组分（TECA 苷+苷元组合）+ 烟酰胺/泛醇修护泛红"
+        },
+        {
+          "brand": "修丽可 / 雅漾 / 理肤泉",
+          "product": "敏肌修护霜与屏障急救精华（对照路线）",
+          "formula_ratio": "采用定量羟基积雪草苷/积雪草酸组合降低泛红刺痛"
+        },
+        {
+          "brand": "可复美 / 珀莱雅源力系列",
+          "product": "源力修护精华 2.0（基底膜修护路线）",
+          "formula_ratio": "神经酰胺 + 积雪草精粹 + 信号肽/泛醇多层屏障维稳"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM）",
+        "frequency": "每日早晚常规修护，泛红敏弱期可连续维稳",
+        "dosage_step": "水后涂抹修护精华或面霜，温和按压吸收",
+        "pairing_do": "与神经酰胺、泛醇 B5、依克多因、红没药醇强强联合",
+        "pairing_avoid": "极少数对伞形科植提过敏者局部试敏即可"
+      }
+    },
+    {
+      "id": "act-glyceryl-glucoside",
+      "cn_name": "甘油葡糖苷（复活草保湿因子）",
+      "inci": "Glyceryl Glucoside",
+      "aliases": [
+        "甘油葡糖苷",
+        "复活草",
+        "水通道蛋白",
+        "AQP3",
+        "Glyceryl Glucoside"
+      ],
+      "cas": "22160-26-5",
+      "mw_da": 254.23,
+      "category": "水通道蛋白（AQP3）激活保湿分子",
+      "typical_conc": "1.0% – 5.0%（深层保湿抗干燥主力区间 1%–3%）",
+      "grade": "B",
+      "grade_label": "中高层证据 · 激活AQP3表皮水循环",
+      "pathways": [
+        "pw-barrier-micro"
+      ],
+      "linked_techs": [],
+      "basic": "沙漠“复活草（密罗木）”干旱十年遇水即活的秘密分子！分子量小（254 Da），不仅自己能抓水，还能像“打开细胞水龙头”一样促进皮肤表皮水通道蛋白（AQP3）表达，帮甘油和水分在活表皮细胞间顺畅流动，补水不浮于表面、零黏腻。",
+      "advanced": "2-O-α-D-吡喃葡糖基甘油（2-GG，MW 254.2 Da），天然耐旱蓝藻及复活草渗透保护剂。拜尔斯道夫（优色林）及多项体外/人体表皮研究（Schrader et al.）证实外用甘油葡糖苷可显著上调角质形成细胞膜上水通道蛋白-3（Aquaporin-3, AQP3）表达，强化表皮深层水分与甘油跨膜转运，降低 TEWL 并改善干裂紧绷。",
+      "reg": {
+        "CN": "甘油葡糖苷收录于已使用化妆品原料目录，安全温和",
+        "EU": "CosIng 合法使用（优色林 Aquaporin Active 原研核心）",
+        "US": "合法化妆品成分",
+        "CA": "合法使用"
+      },
+      "exposure_notes": [
+        "极度温和清爽，适合外油内干、干皮、敏肌及不喜欢玻尿酸发黏搓泥的人群",
+        "水溶性抓水剂，干冷季节仍需后续叠加神经酰胺或角鲨烷乳霜封层锁水"
+      ],
+      "citations": [
+        {
+          "label": "Schrader A et al. (2012). Effects of glyceryl glucoside on AQP3 expression, barrier function and hydration of human skin. Skin Pharmacol Physiol.",
+          "id": "PMID: 22538641",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22538641/"
+        }
+      ],
+      "formula_ratio_guide": {
+        "effective_range": "有效激活保湿区间 1%–3%（高浓补水精华可达 5%）",
+        "golden_ratio": "2% 甘油葡糖苷（开水通道）+ 3%–5% 甘油（供水原料）+ 泛醇/神经酰胺（锁水封层）",
+        "formulation_notes": "极度水溶、耐酸碱耐热、无异味不搓泥，可作为各类精华与水乳的高端保湿基底。"
+      },
+      "representative_products": [
+        {
+          "brand": "优色林 Eucerin",
+          "product": "水润保湿霜（AQUAporin ACTIVE）",
+          "formula_ratio": "原研标杆：高纯甘油葡糖苷（Gluco-Glycerol）+ 甘油激活 AQP3 深层保湿网络"
+        },
+        {
+          "brand": "颐莲 / 润百颜 / 薇诺娜",
+          "product": "高保湿喷雾与玻尿酸补水精华",
+          "formula_ratio": "典型 1%–3% 甘油葡糖苷 + 多分子透明质酸 + 依克多因清爽补水"
+        },
+        {
+          "brand": "自然堂 / 珀莱雅",
+          "product": "冰肌水与极地保湿系列",
+          "formula_ratio": "甘油葡糖苷协同烟酰胺/泛醇强化外油内干水合度"
+        }
+      ],
+      "usage_guide": {
+        "timing": "全天候早晚皆宜（AM & PM）",
+        "frequency": "全肤质每日早晚安心使用",
+        "dosage_step": "洁面后爽肤水/保湿精华步骤足量涂抹，随后叠涂乳霜或防晒锁住水分",
+        "pairing_do": "与甘油、透明质酸、神经酰胺、泛醇 B5、任何抗老美白成分均 100% 兼容",
+        "pairing_avoid": "无任何配伍禁忌，孕期、敏肌及围术期均可安心使用"
       }
     }
   ],

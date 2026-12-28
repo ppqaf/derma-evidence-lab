@@ -59,9 +59,19 @@
   ];
 
   const RETINOID_IDS = new Set(['act-retinol', 'act-retinal', 'act-hpr']);
-  const EXFOLIANT_IDS = new Set(['act-glycolic', 'act-salicylic']);
-  const REPAIR_FRIENDLY_IDS = new Set(['act-ceramide', 'act-ectoin', 'act-rcollagen', 'act-ha', 'act-proxylane', 'act-txa']);
-  const UV_IDS = new Set(['act-tinosorb-s', 'act-mexoryl400']);
+  const EXFOLIANT_IDS = new Set(['act-glycolic', 'act-salicylic', 'act-lactic-acid', 'act-mandelic-acid', 'act-lha']);
+  const REPAIR_FRIENDLY_IDS = new Set([
+    'act-ceramide', 'act-ectoin', 'act-rcollagen', 'act-ha', 'act-proxylane', 'act-txa',
+    'act-panthenol', 'act-madecassoside', 'act-centella-asiatica-acid', 'act-bisabolol',
+    'act-allantoin', 'act-squalane', 'act-colloidal-oatmeal', 'act-dipotassium-glycyrrhizate',
+    'act-b-glucan', 'act-glyceryl-glucoside', 'act-glabridin', 'act-aa2g', 'act-pha',
+  ]);
+  const UV_IDS = new Set(['act-tinosorb-s', 'act-mexoryl400', 'act-zinc-oxide', 'act-titanium-dioxide', 'act-uvinul-a-plus']);
+  const PREG_CAUTION_IDS = new Set(['act-salicylic', 'act-lha', 'act-alpha-arbutin', 'act-beta-arbutin', 'act-kojic-acid', 'act-bpo', 'act-4msk']);
+  const SENSITIVE_CAUTION_IDS = new Set(['act-laa', 'act-glycolic', 'act-salicylic', 'act-lactic-acid', 'act-mandelic-acid', 'act-lha', 'act-retinol', 'act-retinal', 'act-bpo', 'act-kojic-acid', 'act-idebenone']);
+  const RESORCINOL_IDS = new Set(['act-377', 'act-577']);
+  const OILY_FRIENDLY_IDS = new Set(['act-salicylic', 'act-azelaic', 'act-niacinamide', 'act-bpo', 'act-lha', 'act-zinc-pca', 'act-mandelic-acid', 'act-pha', 'act-oct', 'act-olive-leaf']);
+  const DRY_FRIENDLY_IDS = new Set(['act-ceramide', 'act-proxylane', 'act-ha', 'act-squalane', 'act-panthenol', 'act-urea', 'act-colloidal-oatmeal', 'act-b-glucan', 'act-glyceryl-glucoside', 'act-lactic-acid']);
 
   // =========================================================================
   // 1. UNIFIED SKIN CONTEXT JUDGMENT (Single Source of Truth Everywhere)
@@ -72,10 +82,12 @@
     const ctx = new Set(skinContexts);
 
     const hasRetinoid = [...RETINOID_IDS].some((id) => set.has(id));
-    const hasAha = set.has('act-glycolic');
-    const hasBha = set.has('act-salicylic');
+    const hasExfoliant = [...EXFOLIANT_IDS].some((id) => set.has(id));
     const hasLaa = set.has('act-laa');
-    const has377 = set.has('act-377');
+    const hasResorcinol = [...RESORCINOL_IDS].some((id) => set.has(id));
+    const hasBpo = set.has('act-bpo');
+    const hasKojic = set.has('act-kojic-acid');
+    const hasIdebenone = set.has('act-idebenone');
     const hasRepair = [...REPAIR_FRIENDLY_IDS].some((id) => set.has(id));
     const hasUv = [...UV_IDS].some((id) => set.has(id)) || Boolean(extraFlags.isUv);
 
@@ -85,24 +97,27 @@
         return {
           status: 'avoid',
           badge: '孕期建议暂避',
-          reason: '含维 A 家族成分（视黄醇 / 视黄醛 / HPR），孕期及备孕人群谨慎起见建议全程回避，可改选补骨脂酚或温和信号肽。',
+          reason: '含维 A 家族成分（视黄醇 / 视黄醛 / HPR），孕期及备孕人群谨慎起见建议全程回避，可改选补骨脂酚、玻色因或温和信号肽。',
         };
       }
-      if (hasBha) {
+      if ([...PREG_CAUTION_IDS].some((id) => set.has(id))) {
+        const isArb = set.has('act-alpha-arbutin') || set.has('act-beta-arbutin');
         return {
           status: 'caution',
-          badge: '孕期大面积慎用',
-          reason: '驻留型高浓度水杨酸孕期建议避免大面积高频使用，可优先考虑壬二酸或温和洁面。',
+          badge: isArb ? '孕期保守慎用' : '孕期建议慎用',
+          reason: isArb
+            ? '熊果苷在极端低 pH/高温下存在微量水解氢醌的理论顾虑，孕期谨慎起见建议优先选用烟酰胺、传明酸、AA2G 或光甘草定替代。'
+            : '含水杨酸类、曲酸、4MSK 或药用级 BPO，孕期建议避免大面积高频使用，局部用药须严格遵产科/皮肤科医嘱。',
         };
       }
     }
 
     if (ctx.has('peri_procedure')) {
-      if (hasRetinoid || hasAha || hasBha || hasLaa || has377) {
+      if (hasRetinoid || hasExfoliant || hasLaa || hasResorcinol || hasBpo || hasKojic || hasIdebenone) {
         return {
           status: 'avoid',
           badge: '围术期暂避',
-          reason: '含维 A / 剥脱酸 / 低 pH 原型 VC / 强效美白剂，光电或微针围术期角质受损阶段建议完全暂停，待表皮完全闭合稳定后再评估。',
+          reason: '含维 A / 剥脱酸 / 低 pH 原型 VC / 强效美白或氧化祛痘剂，光电或微针围术期角质受损阶段建议完全暂停，待表皮完全闭合稳定后再评估。',
         };
       }
       if (extraFlags.hasAlcohol) {
@@ -116,11 +131,15 @@
 
     // Priority 2: Barrier / Sensitivity Cautions
     if (ctx.has('sensitive')) {
-      if (hasLaa || hasAha || hasBha || set.has('act-retinol') || set.has('act-retinal') || extraFlags.hasAlcohol || (extraFlags.allergenCount || 0) > 0) {
+      const hitSens = [...SENSITIVE_CAUTION_IDS].some((id) => set.has(id));
+      if (hitSens || extraFlags.hasAlcohol || (extraFlags.allergenCount || 0) > 0) {
         const triggers = [];
         if (hasLaa) triggers.push('低 pH 原型维 C');
-        if (hasAha || hasBha) triggers.push('剥脱酸类');
+        if (hasExfoliant) triggers.push('剥脱酸类');
         if (set.has('act-retinol') || set.has('act-retinal')) triggers.push('传统维 A');
+        if (hasBpo) triggers.push('强氧化过氧化苯甲酰');
+        if (hasKojic) triggers.push('高活性曲酸');
+        if (hasIdebenone) triggers.push('偶发致敏艾地苯醌');
         if (extraFlags.hasAlcohol) triggers.push('高排位变性乙醇');
         if ((extraFlags.allergenCount || 0) > 0) triggers.push(`${extraFlags.allergenCount} 项香精/精油致敏原`);
         return {
@@ -129,17 +148,17 @@
           reason: `结合您的「敏肌/屏障受损」状态：检测到 ${triggers.join('、')}，建议屏障维稳后再低频局部试敏。`,
         };
       }
-      if (has377) {
+      if (hasResorcinol) {
         return {
           status: 'caution',
           badge: '敏肌先耳后试敏',
-          reason: '间苯二酚类（377）在极敏肌中偶见接触致敏，建议先局部测试 3 天。',
+          reason: '间苯二酚类（377 / 577）在极敏肌中偶见接触致敏，建议先局部测试 3 天。',
         };
       }
     }
 
     if (ctx.has('oily_acne')) {
-      if ((extraFlags.viscosity || 0) >= 5 && !hasUv && !hasBha && !set.has('act-azelaic')) {
+      if ((extraFlags.viscosity || 0) >= 5 && !hasUv && ![...OILY_FRIENDLY_IDS].some((id) => set.has(id))) {
         return {
           status: 'caution',
           badge: '油痘肌宜薄涂',
@@ -159,35 +178,35 @@
     }
 
     // Priority 3: Positive Contextual Match (Friendly)
-    if (ctx.has('peri_procedure') && (set.has('act-ectoin') || set.has('act-rcollagen') || set.has('act-ceramide') || hasUv)) {
+    if (ctx.has('peri_procedure') && (hasRepair || hasUv) && !hasExfoliant && !hasRetinoid) {
       return {
         status: 'friendly',
         badge: '围术期修护适配',
         reason: '契合非破皮围术期舒缓保湿/严格光防护需求（注意：若有开放性渗液创面仍须优先遵医嘱使用械字号无菌医用敷料）。',
       };
     }
-    if (ctx.has('pregnancy') && (set.has('act-bakuchiol') || set.has('act-ceramide') || set.has('act-azelaic') || set.has('act-matrixyl') || set.has('act-ectoin') || hasUv)) {
+    if (ctx.has('pregnancy') && (set.has('act-bakuchiol') || set.has('act-azelaic') || set.has('act-matrixyl') || hasRepair || hasUv)) {
       return {
         status: 'friendly',
         badge: '孕期相对友好',
         reason: '不含维 A 禁忌结构，温和度与外用安全边际高（具体仍以个人产检医嘱为准）。',
       };
     }
-    if (ctx.has('sensitive') && hasRepair) {
+    if (ctx.has('sensitive') && (hasRepair || set.has('act-zinc-oxide') || set.has('act-titanium-dioxide'))) {
       return {
         status: 'friendly',
         badge: '敏肌修护优选',
         reason: '契合角质层屏障修护与低敏维稳诉求，耐受度表现稳定。',
       };
     }
-    if (ctx.has('oily_acne') && (hasBha || set.has('act-azelaic') || set.has('act-niacinamide'))) {
+    if (ctx.has('oily_acne') && [...OILY_FRIENDLY_IDS].some((id) => set.has(id))) {
       return {
         status: 'friendly',
         badge: '油痘疏通适配',
         reason: '精准匹配油脂调控、毛孔疏通或红黑痘印淡化通路。',
       };
     }
-    if (ctx.has('dry') && (set.has('act-ceramide') || set.has('act-proxylane') || set.has('act-ha') || (extraFlags.viscosity || 0) >= 4)) {
+    if (ctx.has('dry') && ([...DRY_FRIENDLY_IDS].some((id) => set.has(id)) || (extraFlags.viscosity || 0) >= 4)) {
       return {
         status: 'friendly',
         badge: '干皮锁水适配',

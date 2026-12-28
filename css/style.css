@@ -1916,11 +1916,12 @@ button.inci-chip:active {
   height: 13px;
   margin-left: 3px;
   border-radius: 50%;
-  background: currentColor;
-  color: var(--bg-elevated);
+  border: 1px solid currentColor;
+  background: transparent;
+  color: currentColor;
   font-size: 0.58rem;
   font-weight: 800;
-  opacity: 0.65;
+  opacity: 0.85;
 }
 
 /* Contextual Decision Badges (Consistent Across Every Tab) */

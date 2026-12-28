@@ -35,12 +35,12 @@
   ];
 
   const ACTIVE_CAT_FILTERS = [
-    { id: 'all', label: '全部 22' },
-    { id: '抗', label: '抗老紧致', match: /抗皱|抗老|紧致|信号肽|动态纹|抗氧化/ },
-    { id: '白', label: '美白淡印', match: /美白|抑黑|酪氨酸酶|褪红|淡/ },
-    { id: '屏', label: '屏障保湿', match: /屏障|保湿|修护|舒缓/ },
+    { id: 'all', label: '全部' },
+    { id: '抗', label: '抗老抗氧', match: /抗皱|抗老|紧致|信号肽|动态纹|抗氧|抗糖|线粒体|辅酶|自由基|眼周|生物碱/ },
+    { id: '白', label: '美白淡斑', match: /美白|抑黑|酪氨酸酶|褪红|淡|熊果苷|间苯二酚|褐黑素/ },
+    { id: '屏', label: '屏障舒缓', match: /屏障|保湿|修护|舒缓|脂质|湿疹|皮脂|多糖|水通道|抗炎|去屑|发|NMF|保护/ },
     { id: '防', label: '光防护', match: /防晒|滤光/ },
-    { id: '酸', label: '焕肤控油', match: /控油|疏通|焕肤/ },
+    { id: '酸', label: '焕肤祛痘', match: /控油|疏通|焕肤|果酸|剥脱|祛痘|羟基酸|水杨酸|软化/ },
   ];
 
   const CHECK_SVG = `<svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.6 12.8 4.6"/></svg>`;
@@ -112,6 +112,39 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function formatMw(mw) {
+    if (typeof mw === 'number' && Number.isFinite(mw)) return `${mw} Da`;
+    return String(mw || '复合物');
+  }
+
+  function normalizeSearchText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/α/g, 'alpha')
+      .replace(/β/g, 'beta')
+      .replace(/γ/g, 'gamma')
+      .replace(/[（()）\[\]·、，,\-_\s]/g, '');
+  }
+
+  function matchesSearch(haystack, rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q) return true;
+    const rawHay = String(haystack || '').toLowerCase();
+    if (rawHay.includes(q.toLowerCase())) return true;
+    const normQ = normalizeSearchText(q);
+    if (!normQ) return true;
+    const normHay = normalizeSearchText(haystack);
+    if (normHay.includes(normQ)) return true;
+    // Also tolerate Latin a/b typed for α/β (e.g. "a熊果苷" -> "alpha熊果苷")
+    if (/^[ab][\u4e00-\u9fa5]/.test(normQ)) {
+      const expanded = normQ.replace(/^a/, 'alpha').replace(/^b/, 'beta');
+      if (normHay.includes(expanded)) return true;
+    }
+    return false;
   }
 
   function highlightMatch(text, query) {
@@ -1084,13 +1117,14 @@
             <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
-            <input type="search" class="unified-search-input" id="active-filter-input" value="${esc(STATE.activeFilter)}" placeholder="搜分子、品牌或产品名（如：视黄醇、修丽可、宝拉珍选、晚间）" autocomplete="off">
+            <input type="search" class="unified-search-input" id="active-filter-input" value="${esc(STATE.activeFilter)}" placeholder="搜任意成分/品牌/CAS（如：熊果苷、光甘草定、B5、水飞蓟素）" autocomplete="off">
             <button type="button" class="search-clear${STATE.activeFilter.trim() ? ' visible' : ''}" id="btn-clear-active-filter" aria-label="清空分子筛选" tabindex="-1">×</button>
           </div>
           <div class="quick-tags" id="active-cat-chips">
-            ${ACTIVE_CAT_FILTERS.map((cf) => `
-              <button type="button" class="qtag${STATE.activeCatChip === cf.id ? ' active' : ''}" data-act-cat="${cf.id}">${esc(cf.label)}</button>
-            `).join('')}
+            ${ACTIVE_CAT_FILTERS.map((cf) => {
+              const lbl = cf.id === 'all' ? `全部 ${kg.actives.length}` : cf.label;
+              return `<button type="button" class="qtag${STATE.activeCatChip === cf.id ? ' active' : ''}" data-act-cat="${cf.id}">${esc(lbl)}</button>`;
+            }).join('')}
           </div>
         </div>
         <div class="card-stack card-grid-wide" id="active-cards-list"></div>
@@ -1165,7 +1199,7 @@
     const kg = STATE.kg;
     if (!listEl || !kg) return;
 
-    const q = STATE.activeFilter.trim().toLowerCase();
+    const q = STATE.activeFilter.trim();
     const catRule = ACTIVE_CAT_FILTERS.find((c) => c.id === STATE.activeCatChip);
 
     const filtered = kg.actives.filter((a) => {
@@ -1173,23 +1207,65 @@
       if (!q) return true;
       const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product} ${p.formula_ratio}`).join(' ');
       const usageText = a.usage_guide ? `${a.usage_guide.timing} ${a.usage_guide.pairing_do}` : '';
-      return `${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${prodsText} ${usageText}`.toLowerCase().includes(q);
+      return matchesSearch(`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.cas} ${a.category} ${prodsText} ${usageText}`, q);
     });
 
+    // Tier-2: Also match local base excipients/solvents/preservatives when user searches by name
+    const baseHits = q && window.DermaINCI?.searchBaseIngredients ? window.DermaINCI.searchBaseIngredients(q) : [];
+
     if (!filtered.length) {
+      const hasOtherCat = STATE.activeCatChip !== 'all';
       listEl.innerHTML = `
-        <div class="card" style="grid-column: 1 / -1; text-align:center;">
-          <p class="card-body">未在分子字典匹配到「${esc(STATE.activeFilter)}」</p>
-          <div class="btn-row" style="justify-content:center;">
-            <button type="button" class="btn-secondary" id="btn-reset-active-search" style="min-height:34px;font-size:0.78rem;">重置筛选条件</button>
+        ${baseHits.length ? baseHits.map((b, idx) => `
+          <button type="button" class="card card-interactive" data-open-base="${esc(b.id)}">
+            <div>
+              <div class="card-top-row">
+                <span class="badge badge-neutral">配方基质 / 助剂词条</span>
+                ${b.isAnchor1Pct ? '<span class="badge badge-c">~1% 浓度参照锚点</span>' : ''}
+              </div>
+              <h3 class="card-title">${highlightMatch(b.cn, q)}</h3>
+              <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(b.canonical, q)}</p>
+              <p class="card-body">${esc(b.role)}${b.riskTag ? ` · ${esc(b.riskTag)}` : ''}</p>
+            </div>
+            <div class="pill-row">
+              <span class="signal-tag">点此展开基质详解与 PubChem 实时查询 ↗</span>
+            </div>
+          </button>
+        `).join('') : ''}
+        <div class="card" style="grid-column: 1 / -1;">
+          <div id="active-live-fallback-slot">
+            <p class="card-body" style="margin-bottom:6px;">
+              本地 ${kg.actives.length} 种精选专论${hasOtherCat ? '（当前分类下）' : ''}暂未直接收录「<strong>${esc(q)}</strong>」
+            </p>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            ${hasOtherCat ? `<button type="button" class="btn-secondary" id="btn-search-all-cats" style="min-height:34px;font-size:0.78rem;">切至全部 ${kg.actives.length} 种重新检索</button>` : ''}
+            <button type="button" class="btn-secondary" id="btn-reset-active-search" style="min-height:34px;font-size:0.78rem;">清空筛选</button>
           </div>
         </div>
       `;
+
+      $$('[data-open-base]', listEl).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const entry = baseHits.find((x) => x.id === btn.dataset.openBase);
+          if (entry) openBaseIngredientSheet(entry);
+        });
+      });
+
+      $('#btn-search-all-cats', listEl)?.addEventListener('click', () => {
+        STATE.activeCatChip = 'all';
+        renderScienceStage();
+      });
       $('#btn-reset-active-search', listEl)?.addEventListener('click', () => {
         STATE.activeFilter = '';
         STATE.activeCatChip = 'all';
         renderScienceStage();
       });
+
+      // Tier-3: Automatically query NIH PubChem + Europe PMC + ClinicalTrials in-place!
+      if (q.length >= 2) {
+        triggerAutoLiveMoleculeLookup(q, $('#active-live-fallback-slot', listEl));
+      }
       return;
     }
 
@@ -1203,7 +1279,7 @@
           <div>
             <div class="card-top-row">
               <span class="badge ${gradeBadgeClass(a.grade)}">${esc(gradeShortText(a.grade))}</span>
-              <span class="muted-xs" style="margin:0;">${a.mw_da} Da · ${esc(a.cas)}</span>
+              <span class="muted-xs" style="margin:0;">${esc(formatMw(a.mw_da))} · ${esc(a.cas)}</span>
             </div>
             <h3 class="card-title">${highlightMatch(a.cn_name, STATE.activeFilter)}</h3>
             <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(a.inci, STATE.activeFilter)} · ${esc(a.category)}</p>
@@ -2524,12 +2600,12 @@
       }
     }
 
-    const low = q.toLowerCase();
     const hits = [];
 
+    // Tier 1: Curated 64 Canonical Actives (Greek/hyphen/alias/CAS fuzzy matching)
     STATE.kg.actives.forEach((a) => {
       const prodsText = (a.representative_products || []).map((p) => `${p.brand} ${p.product}`).join(' ');
-      if (`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.category} ${a.basic} ${prodsText}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.cas} ${a.category} ${a.basic} ${prodsText}`, q)) {
         const repShort = (a.representative_products || []).slice(0, 2).map((p) => shortBrandLabel(p.brand)).join(' / ');
         hits.push({
           kind: '分子专论',
@@ -2540,23 +2616,37 @@
         });
       }
     });
+
+    // Tier 2: Base Cosmetic Excipients / Solvents / Preservatives from INCI Engine
+    if (window.DermaINCI?.searchBaseIngredients) {
+      window.DermaINCI.searchBaseIngredients(q).slice(0, 4).forEach((b) => {
+        hits.push({
+          kind: '基质/助剂',
+          title: b.cn,
+          sub: `${b.canonical} · ${b.role}`,
+          action: () => openBaseIngredientSheet(b),
+          badge: 'badge-neutral',
+        });
+      });
+    }
+
     STATE.kg.dossiers.forEach((d) => {
-      if (`${d.brand} ${d.name} ${d.category} ${d.ingredients.join(' ')}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${d.brand} ${d.name} ${d.category} ${d.ingredients.join(' ')}`, q)) {
         hits.push({ kind: '四卡档案', title: `${d.brand} · ${d.name}`, sub: d.spine.market, ref: `dossier:${d.id}`, badge: 'badge-b' });
       }
     });
     STATE.kg.technologies.forEach((t) => {
-      if (`${t.name} ${t.developer} ${t.basic} ${t.key_metrics}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${t.name} ${t.developer} ${t.basic} ${t.key_metrics}`, q)) {
         hits.push({ kind: '递送技术', title: t.name, sub: t.category, ref: `tech:${t.id}`, badge: 'badge-c' });
       }
     });
     STATE.kg.foundations.forEach((f) => {
-      if (`${f.title} ${f.subtitle} ${f.basic.lead} ${f.advanced.lead}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${f.title} ${f.subtitle} ${f.basic.lead} ${f.advanced.lead}`, q)) {
         hits.push({ kind: '经典基石', title: f.title, sub: f.module, ref: `foundation:${f.id}`, badge: 'badge-reg' });
       }
     });
     STATE.kg.frontier_radar.forEach((fr) => {
-      if (`${fr.name} ${fr.basic} ${fr.advanced} ${(fr.key_signals || []).join(' ')}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${fr.name} ${fr.basic} ${fr.advanced} ${(fr.key_signals || []).join(' ')}`, q)) {
         hits.push({ kind: '前沿航道', title: fr.name, sub: fr.horizon, action: () => {
           STATE.openAccordions.add(fr.id);
           renderRadar();
@@ -2566,35 +2656,25 @@
       }
     });
     STATE.kg.patents_and_history.patent_cliff_calendar.forEach((pt) => {
-      if (`${pt.title} ${pt.patent_no} ${pt.owner} ${pt.impact_basic} ${pt.impact_advanced}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${pt.title} ${pt.patent_no} ${pt.owner} ${pt.impact_basic} ${pt.impact_advanced}`, q)) {
         hits.push({ kind: '专利里程碑', title: pt.title, sub: `${pt.expiry_date} · ${pt.patent_no}`, url: pt.url, badge: 'badge-b' });
       }
     });
     getMergedFeedItems().slice(0, 50).forEach((it) => {
-      if (`${it.title} ${it.source} ${it.summary}`.toLowerCase().includes(low)) {
+      if (matchesSearch(`${it.title} ${it.source} ${it.summary}`, q)) {
         hits.push({ kind: '公开文献', title: it.title, sub: `${it.source} · ${it.citation_id}`, url: it.url, badge: 'badge-d' });
       }
     });
 
+    // Tier 3: Zero local hits -> Automatically resolve via NIH PubChem + Europe PMC + ClinicalTrials right in-place!
     if (!hits.length) {
-      wrap.innerHTML = `
-        <div style="padding:6px 4px;">
-          <p class="muted-xs" style="margin:0 0 8px;">本地知识图谱未直接命中「${esc(q)}」，可一键向全球医学库实时深搜：</p>
-          <button type="button" class="btn-primary" id="btn-jump-live-search" style="min-height:36px;font-size:0.8rem;">直连 Europe PMC &amp; ClinicalTrials 搜「${esc(q)}」</button>
-        </div>
-      `;
+      wrap.innerHTML = `<div id="global-live-fallback-slot" style="padding:4px 2px;"></div>`;
       setCollapsible(collapseEl, true);
-      $('#btn-jump-live-search', wrap)?.addEventListener('click', () => {
-        switchTab('feed');
-        const inp = $('#live-science-input');
-        const clr = $('#btn-clear-live-input');
-        if (inp) { inp.value = q; syncClearButton(inp, clr); }
-        executeLiveScienceSearch(q);
-      });
+      triggerAutoLiveMoleculeLookup(q, $('#global-live-fallback-slot', wrap));
       return;
     }
 
-    wrap.innerHTML = hits.slice(0, 9).map((h, i) => {
+    wrap.innerHTML = hits.slice(0, 10).map((h, i) => {
       if (h.url) {
         return `
           <a class="search-hit" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">
@@ -2625,6 +2705,191 @@
     });
 
     setCollapsible(collapseEl, true);
+  }
+
+  // =========================================================================
+  // 8B. TIER-2 BASE EXCIPIENT SHEET & TIER-3 AUTO LIVE PUBCHEM RESOLVER
+  // =========================================================================
+  let liveLookupTimer = null;
+  let liveLookupCtrl = null;
+
+  function triggerAutoLiveMoleculeLookup(rawQuery, slotEl) {
+    if (!slotEl || !window.DermaLiveAPI?.fetchLiveMoleculeIntel) return;
+    const q = String(rawQuery || '').trim();
+    if (q.length < 2) return;
+
+    clearTimeout(liveLookupTimer);
+    if (liveLookupCtrl) {
+      try { liveLookupCtrl.abort(); } catch (_) {}
+      liveLookupCtrl = null;
+    }
+
+    const mappedPreview = window.DermaLiveAPI.resolveChemicalName(q);
+    slotEl.innerHTML = `
+      <div class="takeaway-box" style="margin-top:0;">
+        <div class="card-top-row" style="margin-bottom:4px;">
+          <span class="badge badge-b">全球公开库实时查证中…</span>
+          ${mappedPreview !== q ? `<span class="muted-xs" style="margin:0;">学术映射：<code>${esc(mappedPreview)}</code></span>` : ''}
+        </div>
+        <p class="muted-xs" style="margin:0;">本地未直接收录「${esc(q)}」，系统正自动直连 NIH PubChem 分子库、Europe PMC 论文库与 ClinicalTrials 临床库…</p>
+      </div>
+    `;
+
+    liveLookupTimer = setTimeout(async () => {
+      if (!slotEl.isConnected) return;
+      const ctrl = new AbortController();
+      liveLookupCtrl = ctrl;
+      try {
+        const intel = await window.DermaLiveAPI.fetchLiveMoleculeIntel(q, ctrl.signal);
+        if (!slotEl.isConnected || ctrl.signal.aborted) return;
+
+        if (intel.ok) {
+          const pc = intel.pubchem;
+          slotEl.innerHTML = `
+            <div class="takeaway-box" style="margin-top:0;background:var(--bg);border:1px solid var(--border-strong);">
+              <div class="card-top-row" style="margin-bottom:5px;">
+                <span class="badge badge-a">全球公开库实时命中</span>
+                <span class="muted-xs" style="margin:0;">${pc ? `CID ${pc.cid} · ${pc.mw ? `${pc.mw} Da` : pc.formula}` : `学术词：${esc(intel.chemName)}`}</span>
+              </div>
+              <div style="font-size:0.88rem;font-weight:700;color:var(--ink-1);margin-bottom:3px;">
+                ${esc(q)}${intel.chemName.toLowerCase() !== q.toLowerCase() ? ` · ${esc(intel.chemName)}` : ''}
+              </div>
+              ${pc ? `<p class="muted-xs" style="margin:0 0 6px;color:var(--ink-2);">${esc(pc.daltonNote || `分子式 ${pc.formula}`)}</p>` : ''}
+              <div class="pill-row" style="margin-top:0;margin-bottom:8px;">
+                ${pc ? `<span class="signal-tag">分子式 ${esc(pc.formula)}</span>` : ''}
+                ${intel.papers.length ? `<span class="signal-tag">Europe PMC 论文 ${intel.papers.length} 篇</span>` : ''}
+                ${intel.trials.length ? `<span class="signal-tag">NIH 注册临床 ${intel.trials.length} 项</span>` : ''}
+              </div>
+              <div class="btn-row" style="margin-top:0;">
+                <button type="button" class="btn-primary" data-open-live-intel="1" style="min-height:34px;font-size:0.78rem;">展开实时分子档案与文献 ↗</button>
+                <a class="btn-secondary" href="${esc(intel.cosingUrl)}" target="_blank" rel="noopener noreferrer" style="min-height:34px;font-size:0.78rem;">查欧盟 CosIng ↗</a>
+              </div>
+            </div>
+          `;
+          $('[data-open-live-intel]', slotEl)?.addEventListener('click', () => openLiveMoleculeSheet(intel));
+          runMotion(slotEl, [
+            { opacity: 0.4, transform: 'translate3d(0, 4px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ], 180);
+        } else {
+          slotEl.innerHTML = `
+            <div style="padding:4px 2px;">
+              <p class="muted-xs" style="margin:0 0 8px;">暂未在本地图谱与 PubChem 直接命中「${esc(q)}」（若为品牌自造商业俗名，建议尝试输入外包装英文 INCI 名）：</p>
+              <div class="btn-row" style="margin-top:0;">
+                <button type="button" class="btn-primary" data-jump-live-feed="1" style="min-height:34px;font-size:0.78rem;">去文献库深搜「${esc(q)}」</button>
+                <a class="btn-secondary" href="${esc(intel.cosingUrl)}" target="_blank" rel="noopener noreferrer" style="min-height:34px;font-size:0.78rem;">查欧盟 CosIng ↗</a>
+              </div>
+            </div>
+          `;
+          $('[data-jump-live-feed]', slotEl)?.addEventListener('click', () => {
+            switchTab('feed');
+            const inp = $('#live-science-input');
+            const clr = $('#btn-clear-live-input');
+            if (inp) { inp.value = q; syncClearButton(inp, clr); }
+            executeLiveScienceSearch(q);
+          });
+        }
+      } catch (_) {
+        // Silently aborted when user kept typing
+      }
+    }, 260);
+  }
+
+  function openBaseIngredientSheet(entry) {
+    if (!entry) return;
+    const html = `
+      <div class="card-top-row" style="margin-bottom:10px;">
+        <span class="badge badge-neutral">配方基质 / 功能助剂</span>
+        ${entry.isAnchor1Pct ? '<span class="badge badge-c">~1% 浓度参照锚点</span>' : ''}
+      </div>
+      <p class="muted-xs" style="margin-bottom:10px;">标准 INCI：<strong>${esc(entry.canonical)}</strong> · 别名：${esc((entry.aliases || []).slice(0, 6).join(' / '))}</p>
+      <div class="four-card-block">
+        <div class="four-card-num" style="margin-bottom:5px;">配方工程职能</div>
+        <p class="card-body">${esc(entry.role)}</p>
+        ${entry.isAnchor1Pct ? '<p class="muted-xs" style="margin-top:6px;">该成分在欧美与国际配方中通常添加 ≤1%，因此在 INCI 解析器中常作为 1% 浓度经验分界锚点使用。</p>' : ''}
+      </div>
+      ${entry.riskTag ? `<div class="warn-box" style="margin-top:0;margin-bottom:12px;"><strong>暴露与耐受提醒：</strong>${esc(entry.riskTag)}</div>` : ''}
+      <div id="base-sheet-live-slot"></div>
+    `;
+    openSheet('配方基质与助剂词典 · INCI Base', entry.cn, html, { type: 'base', ref: `base:${entry.id}` });
+    triggerAutoLiveMoleculeLookup(entry.canonical, $('#base-sheet-live-slot'));
+  }
+
+  function openLiveMoleculeSheet(intel) {
+    if (!intel) return;
+    const pc = intel.pubchem;
+    const html = `
+      <div class="takeaway-box" style="margin-top:0;margin-bottom:12px;">
+        <strong>零黑箱实时溯源：</strong>本页物化参数与医学文献均由您的设备实时直连美国 NIH PubChem、欧洲生物医学库 Europe PMC 与 ClinicalTrials.gov 公开接口生成，随时点击原文核验。
+      </div>
+
+      ${pc ? `
+        <div class="four-card-block">
+          <div class="four-card-head">
+            <span class="four-card-num">NIH PubChem 权威物化参数</span>
+            <span class="badge badge-a">PubChem CID ${pc.cid}</span>
+          </div>
+          <ul class="sci-list" style="margin-top:0;">
+            <li><strong>分子式：</strong><code>${esc(pc.formula)}</code></li>
+            ${pc.mw ? `<li><strong>精确分子量：</strong>${pc.mw} Da</li>` : ''}
+            ${pc.xlogp !== null ? `<li><strong>脂水分配系数（XLogP）：</strong>${pc.xlogp}</li>` : ''}
+            ${pc.iupac ? `<li><strong>IUPAC 命名：</strong><span style="word-break:break-word;">${esc(pc.iupac)}</span></li>` : ''}
+          </ul>
+          ${pc.daltonNote ? `<div class="takeaway-box" style="margin-top:8px;font-size:0.8rem;"><strong>500 Da 经皮规律自动研判：</strong>${esc(pc.daltonNote)}</div>` : ''}
+          ${pc.logpNote ? `<p class="muted-xs" style="margin-top:6px;"><strong>亲水/亲脂评估：</strong>${esc(pc.logpNote)}</p>` : ''}
+        </div>
+      ` : ''}
+
+      ${intel.papers.length ? `
+        <div class="four-card-block">
+          <div class="four-card-head">
+            <span class="four-card-num">Europe PMC 同行评议皮肤文献 (${intel.papers.length})</span>
+            <span class="badge badge-b">实时直连</span>
+          </div>
+          <div class="card-stack" style="gap:8px;">
+            ${intel.papers.map((p) => `
+              <a class="cite-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" style="flex-direction:column;align-items:flex-start;">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;">
+                  <span class="badge ${gradeBadgeClass(p.grade)}">${esc(p.gradeLabel)}</span>
+                  <span class="muted-xs" style="margin:0;">${esc(p.year)}${p.citedBy ? ` · 被引 ${p.citedBy}` : ''}</span>
+                </div>
+                <div style="font-size:0.82rem;font-weight:600;color:var(--ink-1);line-height:1.45;margin-top:4px;">${esc(p.title)}</div>
+                <div class="cite-code" style="margin-top:2px;">${esc(p.journal)} · ${esc(p.citationId)} ↗</div>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${intel.trials.length ? `
+        <div class="four-card-block">
+          <div class="four-card-head">
+            <span class="four-card-num">NIH ClinicalTrials 注册人体临床 (${intel.trials.length})</span>
+            <span class="badge badge-reg">临床追踪</span>
+          </div>
+          <div class="cite-list" style="margin-top:0;padding-top:0;border-top:none;">
+            ${intel.trials.map((t) => `
+              <a class="cite-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">
+                <span style="flex:1;min-width:0;color:var(--ink-1);">${esc(t.title)}</span>
+                <span class="cite-code">${esc(t.nct)} ↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="cite-list">
+        ${pc ? `<a class="cite-link" href="${esc(pc.url)}" target="_blank" rel="noopener noreferrer"><span>直达美国 NIH PubChem 完整毒理与化合物档案</span><span class="cite-code">CID ${pc.cid} ↗</span></a>` : ''}
+        <a class="cite-link" href="${esc(intel.cosingUrl)}" target="_blank" rel="noopener noreferrer"><span>直达欧盟委员会 CosIng 化妆品官方成分法规库</span><span class="cite-code">EU CosIng ↗</span></a>
+      </div>
+    `;
+
+    openSheet(
+      `实时全球分子情报 · ${intel.chemName}`,
+      intel.query,
+      html,
+      { type: 'live_molecule', ref: `live:${intel.chemName}` }
+    );
   }
 
   // =========================================================================
@@ -2864,7 +3129,7 @@
       const html = `
         <div class="card-top-row" style="margin-bottom:10px;">
           <button type="button" class="badge ${gradeBadgeClass(a.grade)} badge-explain" data-explain-grade="${esc(String(a.grade || '').toUpperCase())}">${esc(a.grade_label)}</button>
-          <span class="badge badge-neutral">MW ${a.mw_da} Da · CAS ${esc(a.cas)}</span>
+          <span class="badge badge-neutral">MW ${esc(formatMw(a.mw_da))} · CAS ${esc(a.cas)}</span>
         </div>
         <p class="muted-xs" style="margin-bottom:10px;">PCPC INCI: <strong>${esc(a.inci)}</strong> · 常见起效区间：${esc(a.typical_conc)}</p>
 
