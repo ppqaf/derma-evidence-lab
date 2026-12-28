@@ -153,7 +153,8 @@
       if (ch === '(' || ch === '（' || ch === '[') depth++;
       else if (ch === ')' || ch === '）' || ch === ']') depth = Math.max(0, depth - 1);
 
-      const isSep = depth === 0 && (ch === ',' || ch === '、' || ch === '，' || ch === ';' || ch === '；' || ch === '\n' || ch === '•');
+      const isChemicalLocantComma = ch === ',' && i > 0 && i + 1 < text.length && /\d/.test(text[i - 1]) && /\d/.test(text[i + 1]);
+      const isSep = depth === 0 && !isChemicalLocantComma && (ch === ',' || ch === '、' || ch === '，' || ch === ';' || ch === '；' || ch === '\n' || ch === '•');
       if (isSep) {
         if (buf.trim()) rawTokens.push(buf.trim());
         buf = '';

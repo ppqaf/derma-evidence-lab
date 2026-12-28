@@ -1,15 +1,16 @@
 /* ==========================================================================
-   DermaEvidence — Calm, Human-First iPhone PWA Controller (v1.2)
+   DermaEvidence — Calm, Human-First iPhone PWA Controller (v1.3)
    Core UX Laws:
      1. System judges first          5. Tap responds, tap again retracts
      2. Hide what isn't needed now   6. Never interrupt what user is doing
      3. Automate what can be done    7. Common tasks easy, data loss guarded + Undo
      4. Same thing works identically 8. Self-explanatory interface
-   Motion Laws:
-     - Single coherent curve & timing grammar across the entire project
-     - 1:1 finger tracking on sheet drag & window resize (zero transition lag)
-     - Interruptible in-place transitions (no full-DOM wipes killing animations)
-     - Full respect for prefers-reduced-motion: reduce
+   Cross-Domain Upgrades (v1.3):
+     - Apple Health / UpToDate Lexidrug: Personal "My Skin Context" across all 5 tabs
+     - Epocrates / Apple Wallet: 1-tap reversible "Add to My Routine" from Dossiers & INCI
+     - Apple Weather / Linear: Scannable card clamps + calm 1-line feed boundary notes
+     - Duolingo / Safari Reader: In-place GRADE & toxicology self-explainer + inline Diff
+     - iOS Native + Raycast: Scroll-aware frosted bar, live INCI jump bar, / & ⌘K search
    ========================================================================== */
 
 (function () {
@@ -20,6 +21,8 @@
     theme: 'derma_theme_v1',
     level: 'derma_level_v1',
     routine: 'derma_routine_v1',
+    customBottles: 'derma_custom_bottles_v1',
+    skinContext: 'derma_skin_context_v1',
     journal: 'derma_sensory_journal_v1',
     pat: 'derma_gh_pat_v1',
   };
@@ -65,6 +68,9 @@
     inspectedTokenKey: null,
     obfResults: null,
     selectedRoutine: loadJson(STORAGE_KEYS.routine, ['rt-laa', 'rt-retinol', 'rt-ceramide', 'rt-uv']),
+    customBottles: loadJson(STORAGE_KEYS.customBottles, []),
+    skinContexts: loadJson(STORAGE_KEYS.skinContext, []),
+    expandedFeedIds: new Set(),
     selectedDiffId: 'dos-lrp-uvmune',
     q4Checks: { q1: false, q2: false, q3: false, q4: false },
     sensoryJournal: loadJson(STORAGE_KEYS.journal, {}),
@@ -602,6 +608,7 @@
     if (nextTab === 'tools') positionSegThumb('#tools-sub-seg', '#tools-sub-thumb', null, true);
 
     window.scrollTo({ top: STATE.tabScroll[nextTab] || 0, behavior: 'instant' });
+    $('#top-bar')?.classList.toggle('scrolled', window.scrollY > 6);
 
     if (targetPanel) {
       runMotion(targetPanel, [
@@ -609,6 +616,257 @@
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ], 220);
     }
+  }
+
+  // =========================================================================
+  // 6B. CROSS-DOMAIN CLINICAL CONTEXT, CUSTOM BOTTLE SHELF & GRADE EXPLAINER
+  // =========================================================================
+  function renderContextBadge(verdict) {
+    if (!verdict) return '';
+    return `<span class="badge ctx-badge-${esc(verdict.status)}">${esc(verdict.badge)}</span>`;
+  }
+
+  function renderContextCallout(verdict) {
+    if (!verdict) return '';
+    if (verdict.status === 'avoid') {
+      return `
+        <div class="warn-box" style="margin-top:0;margin-bottom:10px;">
+          <strong>结合您的当前状态 · ${esc(verdict.badge)}：</strong>${esc(verdict.reason)}
+        </div>
+      `;
+    }
+    if (verdict.status === 'caution') {
+      return `
+        <div class="takeaway-box" style="margin-top:0;margin-bottom:10px;background:var(--grade-c-bg);color:var(--grade-c-ink);">
+          <strong>结合您的当前状态 · ${esc(verdict.badge)}：</strong>${esc(verdict.reason)}
+        </div>
+      `;
+    }
+    return `
+      <div class="takeaway-box" style="margin-top:0;margin-bottom:10px;background:var(--grade-reg-bg);color:var(--grade-reg-ink);">
+        <strong>结合您的当前状态 · ${esc(verdict.badge)}：</strong>${esc(verdict.reason)}
+      </div>
+    `;
+  }
+
+  function isBottleInShelf(bottleId) {
+    return STATE.selectedRoutine.includes(bottleId);
+  }
+
+  function jumpToRoutineTool() {
+    closeSheet();
+    STATE.toolsSub = 'routine';
+    syncSubSegActive('#tools-sub-seg', 'routine');
+    renderToolsStage();
+    switchTab('tools');
+  }
+
+  function toggleBottleInShelf(bottleObj) {
+    if (!bottleObj || !bottleObj.id) return { added: false };
+    const id = bottleObj.id;
+    const idx = STATE.selectedRoutine.indexOf(id);
+
+    if (idx >= 0) {
+      STATE.selectedRoutine.splice(idx, 1);
+      saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+      if (STATE.dossiersSub === 'products') renderDossiersStage();
+      if (STATE.toolsSub === 'routine') renderToolsStage();
+      showToast(`已从冲突排程移出「${bottleObj.name}」`, {
+        actionLabel: '撤销',
+        onAction: () => {
+          if (!STATE.selectedRoutine.includes(id)) {
+            STATE.selectedRoutine.push(id);
+            saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+            if (STATE.dossiersSub === 'products') renderDossiersStage();
+            if (STATE.toolsSub === 'routine') renderToolsStage();
+            if (STATE.toolsSub === 'inci') updateInciLiveBar();
+          }
+        },
+      });
+      return { added: false };
+    }
+
+    // Ensure custom bottle definition is stored & fresh
+    const existingIdx = STATE.customBottles.findIndex((b) => b.id === id);
+    if (existingIdx >= 0) {
+      STATE.customBottles[existingIdx] = bottleObj;
+    } else {
+      STATE.customBottles.unshift(bottleObj);
+      if (STATE.customBottles.length > 20) STATE.customBottles.pop();
+    }
+    STATE.selectedRoutine.push(id);
+    saveJson(STORAGE_KEYS.customBottles, STATE.customBottles);
+    saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+
+    if (STATE.dossiersSub === 'products') renderDossiersStage();
+    if (STATE.toolsSub === 'routine') renderToolsStage();
+
+    // Immediately evaluate conflicts & personal skin context so the user gets instant feedback!
+    const report = window.DermaRoutine && STATE.kg
+      ? window.DermaRoutine.evaluateRoutine(STATE.selectedRoutine, STATE.kg.compatibility_rules, STATE.customBottles, STATE.skinContexts)
+      : null;
+    const hasAlert = report && (report.avoidBottleIds.length > 0 || report.conflicts.length > 0);
+    showToast(
+      hasAlert
+        ? `已加入排程 · 检出冲突/暂避项，系统已自动分流`
+        : `已加入「冲突排程」· ${bottleObj.viscLabel}`,
+      {
+        actionLabel: hasAlert ? '去排程看方案' : '查看排程',
+        onAction: jumpToRoutineTool,
+        ms: 3600,
+      }
+    );
+    return { added: true };
+  }
+
+  function removeCustomBottle(bottleId) {
+    const prevBottles = STATE.customBottles.slice();
+    const prevSelected = STATE.selectedRoutine.slice();
+    const target = prevBottles.find((b) => b.id === bottleId);
+    if (!target) return;
+
+    STATE.customBottles = STATE.customBottles.filter((b) => b.id !== bottleId);
+    STATE.selectedRoutine = STATE.selectedRoutine.filter((id) => id !== bottleId);
+    saveJson(STORAGE_KEYS.customBottles, STATE.customBottles);
+    saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+
+    if (STATE.dossiersSub === 'products') renderDossiersStage();
+    if (STATE.toolsSub === 'routine') renderToolsStage();
+    if (STATE.toolsSub === 'inci') updateInciLiveBar();
+
+    showToast(`已移出导入单品「${target.name}」`, {
+      actionLabel: '撤销',
+      onAction: () => {
+        STATE.customBottles = prevBottles;
+        STATE.selectedRoutine = prevSelected;
+        saveJson(STORAGE_KEYS.customBottles, prevBottles);
+        saveJson(STORAGE_KEYS.routine, prevSelected);
+        if (STATE.dossiersSub === 'products') renderDossiersStage();
+        if (STATE.toolsSub === 'routine') renderToolsStage();
+        if (STATE.toolsSub === 'inci') updateInciLiveBar();
+      },
+    });
+  }
+
+  function refreshContextViews() {
+    if (STATE.scienceSub === 'actives') renderActiveCardsOnly();
+    if (STATE.dossiersSub === 'products') renderDossiersStage();
+    if (STATE.toolsSub === 'inci' && STATE.inciResult) renderInciOutput(false);
+    if (STATE.toolsSub === 'routine') updateRoutineReportInPlace(true);
+    if (STATE.openSheetContext?.type === 'entity' && STATE.openSheetContext.ref) {
+      const bodyEl = $('#sheet-body');
+      openEntitySheet(STATE.openSheetContext.ref, {
+        replaceCurrent: true,
+        preserveScroll: bodyEl ? bodyEl.scrollTop : 0,
+      });
+    }
+  }
+
+  function renderSkinContextBar() {
+    const card = $('#skin-context-card');
+    const chipsWrap = $('#skin-context-chips');
+    const statusEl = $('#skin-context-status');
+    const clearBtn = $('#btn-clear-context');
+    if (!card || !chipsWrap || !window.DermaRoutine) return;
+
+    const contexts = window.DermaRoutine.SKIN_CONTEXTS;
+    const activeSet = new Set(STATE.skinContexts);
+    card.classList.toggle('has-active', activeSet.size > 0);
+    if (clearBtn) clearBtn.hidden = activeSet.size === 0;
+
+    if (statusEl) {
+      if (activeSet.size === 0) {
+        statusEl.textContent = '点选后全站自动替您标红禁忌与优选（仅存本机）';
+      } else {
+        const names = contexts.filter((c) => activeSet.has(c.id)).map((c) => c.shortLabel);
+        statusEl.textContent = `已启用「${names.join(' + ')}」· 跨全站 5 页实时生效`;
+      }
+    }
+
+    chipsWrap.innerHTML = contexts.map((c) => {
+      const on = activeSet.has(c.id);
+      return `<button type="button" class="qtag${on ? ' active' : ''}" data-skin-ctx="${esc(c.id)}" aria-pressed="${on}">${esc(c.label)}</button>`;
+    }).join('');
+
+    $$('[data-skin-ctx]', chipsWrap).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.skinCtx;
+        const idx = STATE.skinContexts.indexOf(cid);
+        if (idx >= 0) STATE.skinContexts.splice(idx, 1);
+        else STATE.skinContexts.push(cid);
+        saveJson(STORAGE_KEYS.skinContext, STATE.skinContexts);
+        renderSkinContextBar();
+        refreshContextViews();
+        const meta = contexts.find((x) => x.id === cid);
+        if (meta && idx < 0) {
+          showToast(`已开启「${meta.shortLabel}」全站智能研判`, { ms: 2400 });
+        }
+      });
+    });
+
+    if (clearBtn && !clearBtn._bound) {
+      clearBtn._bound = true;
+      clearBtn.addEventListener('click', () => {
+        const prev = STATE.skinContexts.slice();
+        if (!prev.length) return;
+        STATE.skinContexts = [];
+        saveJson(STORAGE_KEYS.skinContext, []);
+        renderSkinContextBar();
+        refreshContextViews();
+        showToast('已重置个人肤质状态滤镜', {
+          actionLabel: '撤销',
+          onAction: () => {
+            STATE.skinContexts = prev;
+            saveJson(STORAGE_KEYS.skinContext, prev);
+            renderSkinContextBar();
+            refreshContextViews();
+          },
+        });
+      });
+    }
+  }
+
+  function openEvidenceBenchSheet(focusGrade = '') {
+    const fg = String(focusGrade || '').toUpperCase();
+    const rows = [
+      { key: 'A', cls: 'badge-a', title: 'GRADE A · 高确定性临床证据', desc: '多项随机双盲对照人体临床（RCT）或系统综述反复验证，机制与终点指标均清晰。' },
+      { key: 'B', cls: 'badge-b', title: 'GRADE B · 中高层人体临床', desc: '具备人体对照试验或半脸实测支持，但在不同配方载体、浓度或肤质下存在效果差异。' },
+      { key: 'C', cls: 'badge-c', title: 'GRADE C · 初步人体观察', desc: '以小样本人体测试、非盲观察或原料商数据为主，建议关注成品是否公开人体实测。' },
+      { key: 'D', cls: 'badge-d', title: 'GRADE D · 体外细胞/机理探索', desc: '目前主要停留在细胞、离体皮肤或理论构效阶段，切勿轻信“已证实逆龄/再生”宣传。' },
+      { key: 'REG', cls: 'badge-reg', title: '官方监管标准与法典', desc: '源自中国 NMPA、欧盟 SCCS/EC 1223/2009、美国 FDA、CIR 等法定公开监管文件。' },
+      { key: 'TRIAL', cls: 'badge-b', title: 'NIH ClinicalTrials 注册临床', desc: '正在招募或进行中的注册临床方案，代表前沿研发动向，不代表已获得最终疗效结论。' },
+      { key: 'TECH', cls: 'badge-c', title: '专业研发技术与会议报道', desc: '来自 IFSCC、in-cosmetics 或行业权威刊物的技术进展，阅读时须区分媒体报道与同行评议论文。' },
+    ];
+
+    const html = `
+      <div class="takeaway-box" style="margin-top:0;margin-bottom:12px;">
+        <strong>为什么本平台绝不打“安全 85 分”或红绿灯？</strong><br>
+        毒理学核心公理是 <strong>风险 = 危害 × 暴露量</strong>。同一成分在驻留面霜与冲洗洁面、0.05% 与 10%、健康皮与破损屏障下的风险完全不同；单一总分只会制造伪科学焦虑。
+      </div>
+
+      <div class="four-card-block">
+        <div class="four-card-num" style="margin-bottom:8px;">GRADE 证据确定性与动态标签标尺</div>
+        <div class="card-stack" style="gap:8px;">
+          ${rows.map((r) => `
+            <div style="padding:9px 10px;border-radius:10px;background:${fg === r.key ? 'var(--accent-soft)' : 'var(--bg)'};border:1px solid ${fg === r.key ? 'var(--accent)' : 'var(--border)'};">
+              <div style="margin-bottom:3px;"><span class="badge ${r.cls}">${esc(r.title)}</span></div>
+              <p class="muted-xs" style="margin:0;color:var(--ink-2);line-height:1.5;">${esc(r.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="four-card-block">
+        <div class="four-card-num" style="margin-bottom:6px;">配料表 0.1% / 1% 分界线与 Fail-Closed 熔断</div>
+        <ul class="sci-list" style="margin-top:0;">
+          <li><strong>中国法规 0.1% 分界线：</strong>含量超过 0.1% 按降序排列；≤0.1% 归入“其他微量成分”可无序排列，排位不代表谁多谁少。</li>
+          <li><strong>欧美 ~1% 推算锚点：</strong>含量 &gt;1% 降序排列；≤1% 可无序排列，系统自动定位防腐剂/香精等常见 1% 锚点。</li>
+          <li><strong>Fail-Closed 安全熔断：</strong>遇到省略号、文本过短或营销摘录时，系统强制拒绝给出“安全/无致敏”放行结论。</li>
+        </ul>
+      </div>
+    `;
+
+    openSheet('透明循证方法论 · Evidence Bench v1.0', '证据等级与毒理标尺说明', html, { type: 'guide', ref: `guide:${fg}` });
   }
 
   // =========================================================================
@@ -660,13 +918,14 @@
   function renderRadar() {
     const kg = STATE.kg;
     if (!kg) return;
+    renderSkinContextBar();
     renderRadarKpis();
 
     const copyEl = $('#principle-copy');
     if (copyEl) {
-      copyEl.innerHTML = STATE.level === 'basic'
-        ? '皮肤安全遵循毒理学公式 <strong>风险 = 危害 × 暴露量</strong>。点击任一标签即可穿透「皮肤通路 ↔ 活性分子 ↔ 递送工艺 ↔ 真实单品四卡档案」。'
-        : '全站贯彻 <strong>Evidence Publisher</strong> 架构：以 GRADE 双轴证据确定性替代二元断言，以包装版本脊柱锁定 GTIN/区域/配料指纹，严守 2026《网络测评活动规范》与《商标法》第73条。';
+      copyEl.textContent = STATE.level === 'basic'
+        ? '零打分 · 风险 = 危害 × 暴露量 · GRADE 说明'
+        : 'GRADE 双轴定级 · 包装版本脊柱 · 方法论';
     }
 
     const frList = $('#frontier-radar-list');
@@ -938,6 +1197,7 @@
       const reps = a.representative_products || [];
       const brandPreview = reps.slice(0, 2).map((p) => shortBrandLabel(p.brand)).join(' · ');
       const shortTiming = a.usage_guide ? a.usage_guide.timing.split('（')[0].split('，')[0] : '';
+      const ctxVerdict = window.DermaRoutine?.evaluateActivesForContext([a.id], STATE.skinContexts);
       return `
         <button type="button" class="card card-interactive" data-open-entity="active:${a.id}">
           <div>
@@ -947,12 +1207,13 @@
             </div>
             <h3 class="card-title">${highlightMatch(a.cn_name, STATE.activeFilter)}</h3>
             <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(a.inci, STATE.activeFilter)} · ${esc(a.category)}</p>
-            <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
+            <p class="card-body dual-text clamp-2">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
           </div>
           <div class="pill-row">
+            ${renderContextBadge(ctxVerdict)}
             <span class="signal-tag">起效比例：${esc(a.typical_conc.split('（')[0])}</span>
             ${shortTiming ? `<span class="signal-tag">${esc(shortTiming)}</span>` : ''}
-            ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 · 配方与用法 ↗</span>` : ''}
+            ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 ↗</span>` : ''}
           </div>
         </button>
       `;
@@ -970,18 +1231,19 @@
     if (STATE.dossiersSub === 'products') {
       const isAdv = STATE.level === 'advanced';
       stage.innerHTML = `
-        <div class="principle-banner" style="margin-bottom:12px;">
-          <div class="principle-head">
-            <span class="badge badge-reg">四卡分离 · 杜绝误导性总分</span>
-          </div>
-          <p class="principle-copy dual-text">${isAdv
-            ? '遵循 HonourFood 证据出版商模型：每款档案锁定「区域市场 + 法定备案架构 + 配料指纹 SHA」，物理隔离客观证据定级与本机流变体验。'
-            : '拒绝用一个虚假总分评判护肤品好坏：每款档案拆分为<strong>配料分界线</strong>、<strong>配方工艺</strong>、<strong>法定功效与避坑</strong>、<strong>质地滑块与个人手账</strong>四张明白卡。'
-          }</p>
-        </div>
+        <button type="button" class="bench-strip" data-explain-grade="A" style="margin-bottom:12px;">
+          <span class="badge badge-reg">四卡分离 · 零单一总分</span>
+          <span class="bench-strip-text">${isAdv
+            ? '包装版本脊柱锁定区域与配料指纹 · 物理隔离客观定级与本机手账'
+            : '拒绝虚假红绿灯打分 · 每款拆解配料分界/工艺/功效/手账四张明白卡'
+          }</span>
+          <span class="bench-strip-arrow" aria-hidden="true">?</span>
+        </button>
         <div class="card-stack card-grid-wide">
           ${kg.dossiers.map((d) => {
             const hasLocalNote = Boolean(STATE.sensoryJournal[d.id]);
+            const inShelf = isBottleInShelf(`bottle-dossier-${d.id}`);
+            const ctxVerdict = window.DermaRoutine?.evaluateDossierForContext(d, STATE.skinContexts);
             return `
               <button type="button" class="card card-interactive" data-open-entity="dossier:${d.id}">
                 <div>
@@ -990,16 +1252,18 @@
                     <span class="badge badge-neutral">${esc(d.category)}</span>
                   </div>
                   <h3 class="card-title">${esc(d.brand)} · ${esc(d.name)}</h3>
-                  <p class="muted-xs" style="margin-bottom:8px;">${isAdv
+                  <p class="muted-xs" style="margin-bottom:6px;">${isAdv
                     ? `脊柱指纹：${esc(d.spine.fingerprint)} · ${esc(d.spine.market)}`
                     : `适用定位：${esc(d.engineering.target_pathways.slice(0, 2).join(' / '))}`
                   }</p>
-                  <p class="card-body dual-text">${esc(isAdv ? d.engineering.solvent_emulsion : d.rheology_baseline.note)}</p>
+                  <p class="card-body dual-text clamp-2">${esc(isAdv ? d.engineering.solvent_emulsion : d.rheology_baseline.note)}</p>
                 </div>
                 <div class="pill-row">
+                  ${renderContextBadge(ctxVerdict)}
+                  ${inShelf ? '<span class="badge badge-a">已在排程中 ✓</span>' : ''}
                   <span class="signal-tag">黏度 L${d.engineering.viscosity_level} · ${esc(d.engineering.viscosity_label.split('（')[0])}</span>
                   ${d.diff_comparison ? '<span class="signal-tag">含跨代/跨国 Diff</span>' : ''}
-                  ${hasLocalNote ? '<span class="badge badge-a">已记个人肤感手账</span>' : ''}
+                  ${hasLocalNote ? '<span class="badge badge-neutral">已记个人肤感</span>' : ''}
                 </div>
               </button>
             `;
@@ -1145,6 +1409,8 @@
             ${samples.map((s) => `<button type="button" class="qtag${STATE.activeSampleId === s.id ? ' active' : ''}" data-inci-sample="${s.id}">${esc(s.label)}</button>`).join('')}
           </div>
 
+          <div class="inci-live-bar" id="inci-live-bar" hidden></div>
+
           <div class="btn-row" id="inci-action-row" ${(!hasText && !hasClipboard) ? 'hidden' : ''}>
             ${hasClipboard ? `<button type="button" class="btn-secondary" id="btn-paste-inci" ${hasText ? 'hidden' : ''} style="min-height:36px;font-size:0.8rem;">粘贴剪贴板配料</button>` : ''}
             <button type="button" class="btn-danger-ghost" id="btn-clear-inci" ${!hasText ? 'hidden' : ''} style="min-height:36px;font-size:0.8rem;">清空配料表</button>
@@ -1162,6 +1428,7 @@
     // TOOL 2: Cross-Bottle Biochemical Conflict & Viscosity Scheduler (In-Place 60fps Toggle)
     if (STATE.toolsSub === 'routine') {
       const catalog = window.DermaRoutine.ROUTINE_CATALOG;
+      const customList = STATE.customBottles || [];
 
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
@@ -1169,7 +1436,7 @@
             <h3 class="card-title-sm">勾选你正在使用的护肤品类型</h3>
             <button type="button" class="btn-danger-ghost" id="btn-clear-routine" ${STATE.selectedRoutine.length === 0 ? 'hidden' : ''} style="min-height:30px;padding:0 10px;font-size:0.75rem;">清空已选</button>
           </div>
-          <p class="muted-xs">系统自动排查低 pH 失活与屏障过载，并按流变黏度从薄到厚自动编排早晚及隔夜流程。</p>
+          <p class="muted-xs">系统自动排查低 pH 失活、屏障过载与个人肤质禁忌，并按流变黏度从薄到厚自动编排早晚及隔夜流程。</p>
 
           <div class="quick-tags" id="routine-presets-bar" aria-label="常见护肤组合一键套用">
             ${ROUTINE_PRESETS.map((pr) => {
@@ -1177,6 +1444,31 @@
               return `<button type="button" class="qtag${isMatch ? ' active' : ''}" data-rt-preset="${pr.id}">${esc(pr.label)}</button>`;
             }).join('')}
           </div>
+
+          ${customList.length ? `
+            <div style="margin-top:12px;margin-bottom:6px;">
+              <div class="card-top-row" style="margin-bottom:6px;">
+                <span class="four-card-num" style="margin:0;">从档案 / INCI 解析导入的真实单品 (${customList.length})</span>
+              </div>
+              <div class="routine-grid" id="routine-custom-grid" style="margin-top:0;">
+                ${customList.map((item) => {
+                  const sel = STATE.selectedRoutine.includes(item.id);
+                  return `
+                    <div style="display:flex;align-items:stretch;gap:6px;">
+                      <button type="button" class="routine-toggle${sel ? ' selected' : ''}" data-rt-id="${esc(item.id)}" aria-pressed="${sel}" style="flex:1;">
+                        <div style="min-width:0;">
+                          <div style="font-size:0.84rem;font-weight:600;word-break:break-word;">${esc(item.name)}</div>
+                          <div class="muted-xs">L${item.viscosity} · ${esc(item.viscLabel)} · ${item.sourceType === 'dossier' ? '四卡档案' : 'INCI 导入'}</div>
+                        </div>
+                        <span class="routine-check">${CHECK_SVG}</span>
+                      </button>
+                      <button type="button" class="btn-danger-ghost" data-remove-custom="${esc(item.id)}" aria-label="移出导入单品" title="移出导入单品" style="min-height:36px;padding:0 10px;font-size:0.86rem;flex-shrink:0;">×</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <div class="routine-grid" id="routine-catalog-grid">
             ${catalog.map((item) => {
@@ -1450,13 +1742,29 @@
         },
       });
     });
+
+    $$('[data-remove-custom]', stage).forEach((rmBtn) => {
+      rmBtn.addEventListener('click', () => {
+        removeCustomBottle(rmBtn.dataset.removeCustom);
+      });
+    });
   }
 
   function updateRoutineReportInPlace(animate = false) {
     const zone = $('#routine-results-zone');
     if (!zone || !STATE.kg || !window.DermaRoutine) return;
 
-    const report = window.DermaRoutine.evaluateRoutine(STATE.selectedRoutine, STATE.kg.compatibility_rules);
+    const report = window.DermaRoutine.evaluateRoutine(
+      STATE.selectedRoutine,
+      STATE.kg.compatibility_rules,
+      STATE.customBottles,
+      STATE.skinContexts
+    );
+    const activeCtxLabels = window.DermaRoutine.SKIN_CONTEXTS
+      .filter((c) => STATE.skinContexts.includes(c.id))
+      .map((c) => c.shortLabel);
+    const alertByBottle = new Map((report.contextAlerts || []).map((a) => [a.bottleId, a]));
+
     if (report.selectedCount === 0) {
       zone.innerHTML = `
         <div class="card">
@@ -1468,9 +1776,22 @@
         <div class="card" style="margin-bottom:12px;">
           <div class="card-top-row">
             <span class="badge ${report.statusLevel === 'conflict' ? 'badge-warn' : report.statusLevel === 'caution' ? 'badge-c' : 'badge-reg'}">系统智能研判</span>
-            <span class="muted-xs" style="margin:0;">已选 ${report.selectedCount} 瓶</span>
+            <span class="muted-xs" style="margin:0;">已选 ${report.selectedCount} 瓶${activeCtxLabels.length ? ` · 已联动「${esc(activeCtxLabels.join('+'))}」` : ''}</span>
           </div>
           <h3 class="card-title">${esc(report.statusTitle)}</h3>
+
+          ${report.contextAlerts.length ? `
+            ${report.contextAlerts.map((ca) => `
+              <div class="${ca.status === 'avoid' ? 'warn-box' : 'takeaway-box'}" style="${ca.status === 'caution' ? 'background:var(--grade-c-bg);color:var(--grade-c-ink);' : ''}">
+                <strong>个人状态拦截 · ${esc(ca.bottleName)}（${esc(ca.badge)}）：</strong>${esc(ca.reason)}
+              </div>
+            `).join('')}
+            ${report.avoidBottleIds.length ? `
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn-primary" id="btn-auto-prune-avoid" style="min-height:36px;font-size:0.8rem;">按我的状态自动剔除 ${report.avoidBottleIds.length} 项暂避单品</button>
+              </div>
+            ` : ''}
+          ` : ''}
 
           ${report.conflicts.map((c) => `
             <div class="warn-box">
@@ -1502,24 +1823,44 @@
 
           ${report.needsUvReminder ? `
             <div class="warn-box">
-              <strong>光防护缺口提醒：</strong>流程含维 A 或果酸，建议日间补齐广谱防晒。
+              <strong>光防护缺口提醒：</strong>流程含维 A、果酸或围术期护理，建议日间补齐广谱防晒。
               <button type="button" class="entity-pill" id="btn-auto-add-uv" style="margin-top:6px;">一键补齐日间广谱防晒</button>
             </div>
           ` : ''}
         </div>
 
         <div class="card-stack">
-          ${renderScheduleCard('AM · 早间防护排程（按黏度由薄至厚）', report.schedules.am, 'badge-b')}
+          ${renderScheduleCard('AM · 早间防护排程（按黏度由薄至厚）', report.schedules.am, 'badge-b', alertByBottle)}
           ${renderScheduleCard(
             report.schedules.useAlternatingPm ? 'PM · 晚间 A 夜（主力抗老/维 A 排程）' : 'PM · 晚间修护抗老排程（按黏度由薄至厚）',
             report.schedules.pmA,
-            'badge-a'
+            'badge-a',
+            alertByBottle
           )}
           ${report.schedules.useAlternatingPm
-            ? renderScheduleCard('PM · 晚间 B 夜（隔夜交替 · 酸类或蓝铜分流）', report.schedules.pmB, 'badge-c')
+            ? renderScheduleCard('PM · 晚间 B 夜（隔夜交替 · 酸类或蓝铜分流）', report.schedules.pmB, 'badge-c', alertByBottle)
             : ''}
         </div>
       `;
+
+      // "能替人做的，就直接做": 1-tap safe prune for avoid bottles with Undo
+      $('#btn-auto-prune-avoid', zone)?.addEventListener('click', () => {
+        const prev = STATE.selectedRoutine.slice();
+        const removedCount = report.avoidBottleIds.length;
+        STATE.selectedRoutine = report.safeFilteredIds.slice();
+        saveJson(STORAGE_KEYS.routine, STATE.selectedRoutine);
+        renderToolsStage();
+        if (STATE.dossiersSub === 'products') renderDossiersStage();
+        showToast(`已自动剔除 ${removedCount} 项暂避单品`, {
+          actionLabel: '撤销',
+          onAction: () => {
+            STATE.selectedRoutine = prev;
+            saveJson(STORAGE_KEYS.routine, prev);
+            if (STATE.toolsSub === 'routine') renderToolsStage();
+            if (STATE.dossiersSub === 'products') renderDossiersStage();
+          },
+        });
+      });
 
       // "能替人做的，就直接做": 1-tap auto-add UV protection right from the reminder
       $('#btn-auto-add-uv', zone)?.addEventListener('click', () => {
@@ -1540,7 +1881,7 @@
     }
   }
 
-  function renderScheduleCard(title, list, badgeCls) {
+  function renderScheduleCard(title, list, badgeCls, alertByBottle = null) {
     if (!list || !list.length) return '';
     return `
       <article class="card">
@@ -1549,15 +1890,21 @@
           <span class="muted-xs" style="margin:0;">共 ${list.length} 步</span>
         </div>
         <div class="timeline-list" style="margin-top:8px;">
-          ${list.map((step, i) => `
-            <div class="timeline-card" style="box-shadow:none;background:var(--bg);padding:10px 12px;">
-              <div class="card-top-row" style="margin-bottom:3px;">
-                <strong style="font-size:0.86rem;">Step ${i + 1} · ${esc(step.name)}</strong>
-                <span class="badge badge-neutral">黏度 L${step.viscosity}</span>
+          ${list.map((step, i) => {
+            const stepAlert = alertByBottle ? alertByBottle.get(step.id) : null;
+            return `
+              <div class="timeline-card" style="box-shadow:none;background:var(--bg);padding:10px 12px;">
+                <div class="card-top-row" style="margin-bottom:3px;">
+                  <strong style="font-size:0.86rem;">Step ${i + 1} · ${esc(step.name)}</strong>
+                  <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                    ${stepAlert ? renderContextBadge(stepAlert) : ''}
+                    <span class="badge badge-neutral">黏度 L${step.viscosity}</span>
+                  </div>
+                </div>
+                <p class="muted-xs" style="margin:0;">${esc(step.scheduleNote || step.note)}</p>
               </div>
-              <p class="muted-xs" style="margin:0;">${esc(step.scheduleNote || step.note)}</p>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       </article>
     `;
@@ -1792,14 +2139,60 @@
     });
   }
 
+  function updateInciLiveBar() {
+    const bar = $('#inci-live-bar');
+    if (!bar) return;
+    const r = STATE.inciResult;
+    if (!r || !r.totalTokens) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+
+    const activeSample = window.DermaINCI?.SAMPLE_FORMULAS?.find((s) => s.id === STATE.activeSampleId);
+    const customName = activeSample ? activeSample.label.split('（')[0] : '';
+    const bottleObj = window.DermaRoutine ? window.DermaRoutine.buildBottleFromInci(r, customName) : null;
+    const inShelf = bottleObj ? isBottleInShelf(bottleObj.id) : false;
+
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span class="muted-xs" style="margin:0;color:var(--ink-1);">
+        已解析 <strong>${r.totalTokens}</strong> 项 · <strong>${r.summary.activesCount}</strong> 活性${r.summary.allergens.length ? ` · <span style="color:var(--grade-warn-ink);">${r.summary.allergens.length} 致敏提醒</span>` : ''}
+      </span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${bottleObj ? `
+          <button type="button" class="btn-shelf-toggle${inShelf ? ' in-shelf' : ''}" id="btn-inci-add-shelf" style="min-height:30px;padding:0 10px;font-size:0.74rem;">
+            ${inShelf ? '已在排程中 ✓' : '+ 加入冲突排程'}
+          </button>
+        ` : ''}
+        <button type="button" class="qtag" id="btn-inci-jump-report" style="padding:4px 9px;font-size:0.73rem;">看报告 ↓</button>
+      </div>
+    `;
+
+    $('#btn-inci-add-shelf', bar)?.addEventListener('click', () => {
+      if (!bottleObj) return;
+      toggleBottleInShelf(bottleObj);
+      updateInciLiveBar();
+    });
+
+    $('#btn-inci-jump-report', bar)?.addEventListener('click', () => {
+      $('#inci-report-card')?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+  }
+
   function renderInciOutput(animate = false) {
     const wrap = $('#inci-output-wrap');
+    updateInciLiveBar();
     if (!wrap) return;
     const r = STATE.inciResult;
     if (!r) { wrap.innerHTML = ''; return; }
 
     const isAdv = STATE.level === 'advanced';
     const formulaPairs = evaluateInFormulaPairs(r.tokens);
+    const ctxVerdict = window.DermaRoutine?.evaluateInciForContext(r, STATE.skinContexts);
 
     wrap.innerHTML = `
       <div class="card" id="inci-report-card">
@@ -1807,6 +2200,8 @@
           <span class="badge badge-a">${esc(r.marketLabel)}</span>
           <span class="muted-xs" style="margin:0;">共 ${r.totalTokens} 项词元 / ${r.uniqueRanks} 个排位</span>
         </div>
+
+        ${renderContextCallout(ctxVerdict)}
 
         ${r.failClosed.tripped ? `
           <div class="warn-box" style="margin-top:4px;margin-bottom:10px;">
@@ -2003,35 +2398,55 @@
     }
 
     const isAdv = STATE.level === 'advanced';
-    listEl.innerHTML = filtered.slice(0, 42).map((it) => `
-      <article class="card feed-card">
-        <div class="card-top-row">
-          <span class="badge ${gradeBadgeClass(it.grade)}">${esc(it.grade_label || gradeShortText(it.grade))}</span>
-          <span class="muted-xs" style="margin:0;">${esc(it.published_at || '最新')}</span>
-        </div>
-        <h3 class="card-title">${esc(it.title)}</h3>
-        <p class="muted-xs" style="margin-bottom:6px;">
-          ${esc(it.source)} · ${esc(isAdv ? `${it.source_tier || ''} · ${it.topic_label || it.category_label}` : (it.topic_label || it.category_label))}
-          ${it.is_live_browser ? ' · <strong style="color:var(--accent-ink);">实时直连</strong>' : ''}
-        </p>
-        ${isAdv
-          ? `<p class="card-body">${esc(it.summary)}</p>
-             <div class="takeaway-box" style="margin-top:8px;font-size:0.78rem;">
-               <strong>方法学与循证边界：</strong>${esc(it.boundary_note)}
-             </div>`
-          : `<div class="takeaway-box" style="margin-top:4px;margin-bottom:8px;font-size:0.8rem;">
-               <strong>小白读文献防坑：</strong>${esc(it.boundary_note)}
-             </div>
-             <p class="card-body">${esc(it.summary)}</p>`
-        }
-        <div class="cite-list">
-          <a class="cite-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
-            <span>直达权威原始出处核验${it.cited_by ? `（被引 ${it.cited_by} 次）` : ''}</span>
-            <span class="cite-code">${esc(it.citation_id)} ↗</span>
-          </a>
-        </div>
-      </article>
-    `).join('');
+    listEl.innerHTML = filtered.slice(0, 42).map((it, idx) => {
+      const feedKey = String(it.citation_id || it.title || idx).slice(0, 48);
+      const summaryText = String(it.summary || '');
+      const isLong = summaryText.length > 115;
+      const isExpanded = STATE.expandedFeedIds.has(feedKey);
+      return `
+        <article class="card feed-card">
+          <div class="card-top-row">
+            <button type="button" class="badge ${gradeBadgeClass(it.grade)} badge-explain" data-explain-grade="${esc(String(it.grade || '').toUpperCase())}">${esc(it.grade_label || gradeShortText(it.grade))}</button>
+            <span class="muted-xs" style="margin:0;">${esc(it.published_at || '最新')}</span>
+          </div>
+          <h3 class="card-title">${esc(it.title)}</h3>
+          <p class="muted-xs" style="margin-bottom:4px;">
+            ${esc(it.source)} · ${esc(isAdv ? `${it.source_tier || ''} · ${it.topic_label || it.category_label}` : (it.topic_label || it.category_label))}
+            ${it.is_live_browser ? ' · <strong style="color:var(--accent-ink);">实时直连</strong>' : ''}
+          </p>
+          ${it.boundary_note ? `
+            <div class="feed-boundary-line">
+              <span><strong>${isAdv ? '方法学边界：' : '防坑提示：'}</strong>${esc(it.boundary_note)}</span>
+            </div>
+          ` : ''}
+          <p class="card-body${isLong && !isExpanded ? ' clamp-3' : ''}" data-feed-summary="${esc(feedKey)}">${esc(summaryText)}</p>
+          ${isLong ? `
+            <button type="button" class="expand-text-btn" data-toggle-feed="${esc(feedKey)}" aria-expanded="${isExpanded}">
+              ${isExpanded ? '收起摘要 ↑' : '展开完整摘要 ↓'}
+            </button>
+          ` : ''}
+          <div class="cite-list">
+            <a class="cite-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
+              <span>直达权威原始出处核验${it.cited_by ? `（被引 ${it.cited_by} 次）` : ''}</span>
+              <span class="cite-code">${esc(it.citation_id)} ↗</span>
+            </a>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    $$('[data-toggle-feed]', listEl).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.toggleFeed;
+        const pEl = btn.previousElementSibling;
+        const willExpand = !STATE.expandedFeedIds.has(key);
+        if (willExpand) STATE.expandedFeedIds.add(key);
+        else STATE.expandedFeedIds.delete(key);
+        if (pEl) pEl.classList.toggle('clamp-3', !willExpand);
+        btn.setAttribute('aria-expanded', String(willExpand));
+        btn.textContent = willExpand ? '收起摘要 ↑' : '展开完整摘要 ↓';
+      });
+    });
 
     if (animate) {
       runMotion(listEl, [
@@ -2291,6 +2706,8 @@
     const prev = STATE.sheetHistory.pop();
     if (prev.type === 'entity' && prev.ref) {
       openEntitySheet(prev.ref, { isPop: true, preserveScroll: prev.scrollTop || 0 });
+    } else if (prev.type === 'guide') {
+      openEvidenceBenchSheet((prev.ref || '').split(':')[1] || '');
     } else {
       closeSheet();
     }
@@ -2443,12 +2860,15 @@
       const fg = a.formula_ratio_guide;
       const reps = a.representative_products || [];
       const ug = a.usage_guide;
+      const ctxVerdict = window.DermaRoutine?.evaluateActivesForContext([a.id], STATE.skinContexts);
       const html = `
         <div class="card-top-row" style="margin-bottom:10px;">
-          <span class="badge ${gradeBadgeClass(a.grade)}">${esc(a.grade_label)}</span>
+          <button type="button" class="badge ${gradeBadgeClass(a.grade)} badge-explain" data-explain-grade="${esc(String(a.grade || '').toUpperCase())}">${esc(a.grade_label)}</button>
           <span class="badge badge-neutral">MW ${a.mw_da} Da · CAS ${esc(a.cas)}</span>
         </div>
         <p class="muted-xs" style="margin-bottom:10px;">PCPC INCI: <strong>${esc(a.inci)}</strong> · 常见起效区间：${esc(a.typical_conc)}</p>
+
+        ${renderContextCallout(ctxVerdict)}
 
         <div class="four-card-block">
           <div class="four-card-num" style="margin-bottom:5px;">${STATE.level === 'basic' ? '通俗基础版机理' : '硬核进阶版药理与构效机制'}</div>
@@ -2590,6 +3010,9 @@
       const savedEntry = STATE.sensoryJournal[d.id];
       const localNote = savedEntry || { ...d.rheology_baseline };
       const hasCustomJournal = Boolean(savedEntry);
+      const ctxVerdict = window.DermaRoutine?.evaluateDossierForContext(d, STATE.skinContexts);
+      const bottleObj = window.DermaRoutine ? window.DermaRoutine.buildBottleFromDossier(d) : null;
+      const inShelf = bottleObj ? isBottleInShelf(bottleObj.id) : false;
 
       // Parse dossier ingredients with the exact same 6-rule engine so every chip is interactive ("同一件事，处处一样")
       const rawIngString = d.ingredients.join('\n').replace(/--- 中国法规 0\.1% 其他微量成分分界线 ---/, '其他微量成分：');
@@ -2600,12 +3023,22 @@
         : d.concentration_boundary.anchor_index;
 
       const html = `
+        ${renderContextCallout(ctxVerdict)}
+
         <div class="dossier-spine-box">
           <strong>物理包装版本脊柱（Pack Versioning Spine）：</strong><br>
           市场版本：${esc(d.spine.market)}｜档案版本：${esc(d.dossier_version)}<br>
           备案/合规说明：${esc(d.spine.reg_no)}<br>
           版本锚点：${esc(d.spine.gtin_note)}
         </div>
+
+        ${bottleObj ? `
+          <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+            <button type="button" class="btn-shelf-toggle${inShelf ? ' in-shelf' : ''}" id="btn-dossier-shelf-toggle" aria-pressed="${inShelf}">
+              ${inShelf ? '已在我的冲突排程中 ✓（再点可移出）' : '+ 加入我的冲突排程'}
+            </button>
+          </div>
+        ` : ''}
 
         <!-- CARD 1: COMPLIANCE INCI & BOUNDARY (Interactive Tokens!) -->
         <section class="four-card-block" id="dossier-card-1">
@@ -2637,7 +3070,7 @@
           </div>
         </section>
 
-        <!-- CARD 2: FORMULATION ENGINEERING & TECH LINKS -->
+        <!-- CARD 2: FORMULATION ENGINEERING & TECH LINKS + INLINE DIFF -->
         <section class="four-card-block">
           <div class="four-card-head">
             <span class="four-card-num">第二卡 · 配方工程与技术双向互链</span>
@@ -2659,13 +3092,43 @@
               return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">分子：${esc(a.cn_name.split('（')[0])}</button>` : '';
             }).join('')}
           </div>
+          ${d.diff_comparison ? `
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn-secondary" id="btn-toggle-inline-diff" aria-expanded="false" style="min-height:34px;font-size:0.78rem;">展开同品跨代 / 跨国 Diff 对照 ↓</button>
+            </div>
+            <div class="collapsible-panel" id="dossier-inline-diff-collapse" aria-hidden="true">
+              <div class="collapsible-inner">
+                <div style="margin-top:10px;overflow-x:auto;">
+                  <div class="muted-xs" style="margin-bottom:4px;font-weight:600;color:var(--ink-1);">${esc(d.diff_comparison.compare_title)}</div>
+                  <table class="diff-table">
+                    <thead>
+                      <tr>
+                        <th style="width:24%;">维度</th>
+                        <th style="width:38%;">${esc(d.diff_comparison.left_label)}</th>
+                        <th style="width:38%;">${esc(d.diff_comparison.right_label)}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${d.diff_comparison.rows.map((r) => `
+                        <tr class="diff-row-${esc(r.status)}">
+                          <td><strong>${esc(r.dim)}</strong></td>
+                          <td>${esc(r.left)}</td>
+                          <td>${esc(r.right)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ` : ''}
         </section>
 
         <!-- CARD 3: LEGAL EFFICACY EVIDENCE & SCENARIO EXPOSURE RISKS -->
         <section class="four-card-block">
           <div class="four-card-head">
             <span class="four-card-num">第三卡 · 法定功效证据与多维场景风险</span>
-            <span class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)}">${esc(gradeShortText(d.evidence_risk.clinical_grade))}</span>
+            <button type="button" class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)} badge-explain" data-explain-grade="${esc(String(d.evidence_risk.clinical_grade || '').toUpperCase())}">${esc(gradeShortText(d.evidence_risk.clinical_grade))}</button>
           </div>
           <p class="card-body" style="margin-bottom:6px;"><strong>NMPA 法定功效层级：</strong>${esc(d.evidence_risk.nmpa_tier)}</p>
           <p class="card-body" style="margin-bottom:8px;"><strong>同行评议 / 临床证据摘要：</strong>${esc(d.evidence_risk.clinical_summary)}</p>
@@ -2712,6 +3175,29 @@
       const card1El = $('#dossier-card-1');
       if (card1El && parsedDossierInci) {
         bindTokenInspectorEvents(card1El, dTokens, dBoundaryIdx, parsedDossierInci.market, '#dossier-token-inspector-collapse', '#dossier-token-inspector-body');
+      }
+
+      // 1-tap reversible Add-to-Routine toggle
+      const shelfBtn = $('#btn-dossier-shelf-toggle');
+      if (shelfBtn && bottleObj) {
+        shelfBtn.addEventListener('click', () => {
+          const res = toggleBottleInShelf(bottleObj);
+          shelfBtn.classList.toggle('in-shelf', res.added);
+          shelfBtn.setAttribute('aria-pressed', String(res.added));
+          shelfBtn.textContent = res.added ? '已在我的冲突排程中 ✓（再点可移出）' : '+ 加入我的冲突排程';
+        });
+      }
+
+      // Inline collapsible Diff toggle inside Card 2
+      const diffBtn = $('#btn-toggle-inline-diff');
+      if (diffBtn) {
+        let diffOpen = false;
+        diffBtn.addEventListener('click', () => {
+          diffOpen = !diffOpen;
+          setCollapsible('#dossier-inline-diff-collapse', diffOpen);
+          diffBtn.setAttribute('aria-expanded', String(diffOpen));
+          diffBtn.textContent = diffOpen ? '收起跨代 / 跨国 Diff 对照 ↑' : '展开同品跨代 / 跨国 Diff 对照 ↓';
+        });
       }
 
       // Send to Tool 1
@@ -3204,18 +3690,58 @@
       executeLiveScienceSearch(liveInp?.value || '');
     });
 
-    // Bottom Sheet Navigation Back & Close
+    // Compact Evidence Bench Guide Strip
+    $('#btn-evidence-guide')?.addEventListener('click', () => openEvidenceBenchSheet(''));
+
+    // Scroll-aware frosted header elevation (iOS native continuity)
+    const topBarEl = $('#top-bar');
+    if (topBarEl) {
+      let scrollTicking = false;
+      window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          topBarEl.classList.toggle('scrolled', window.scrollY > 6);
+          scrollTicking = false;
+        });
+      }, { passive: true });
+    }
+
+    // Bottom Sheet Navigation Back & Close + Desktop Raycast-style Quick Search (/ or ⌘K)
     $('#btn-sheet-back')?.addEventListener('click', popSheetHistory);
     $('#btn-sheet-close')?.addEventListener('click', closeSheet);
     $('#sheet-backdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'sheet-backdrop' || e.target.id === 'sheet-scrim') closeSheet();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeSheet();
+      if (e.key === 'Escape') {
+        closeSheet();
+        return;
+      }
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        closeSheet();
+        switchTab('radar');
+        $('#global-search-input')?.focus();
+      } else if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        closeSheet();
+        switchTab('radar');
+        $('#global-search-input')?.focus();
+      }
     });
 
-    // Global Delegation for Accordions (persisting state!), Entity Cross-Links & KPI Jumps
+    // Global Delegation for GRADE Explainer, Accordions (persisting state!), Entity Cross-Links & KPI Jumps
     document.addEventListener('click', (e) => {
+      const explainBtn = e.target.closest('[data-explain-grade]');
+      if (explainBtn) {
+        e.stopPropagation();
+        openEvidenceBenchSheet(explainBtn.dataset.explainGrade || '');
+        return;
+      }
+
       const accBtn = e.target.closest('.acc-trigger');
       if (accBtn) {
         const item = accBtn.closest('.acc-item');

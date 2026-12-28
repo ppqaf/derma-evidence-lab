@@ -205,7 +205,13 @@ mark.hl {
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border);
-  transition: background-color var(--dur-base) var(--ease-spring);
+  transition: background-color var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-spring);
+}
+.top-bar.scrolled {
+  box-shadow: 0 4px 18px rgba(22, 32, 34, 0.06);
+}
+[data-theme="dark"] .top-bar.scrolled {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.34);
 }
 
 .top-bar-inner {
@@ -1812,6 +1818,213 @@ button.inci-chip:active {
 }
 
 /* ==========================================================================
+   CROSS-DOMAIN UX ENHANCEMENTS: SKIN CONTEXT, BENCH STRIP, CLAMPS & SHELF
+   ========================================================================== */
+.context-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-micro) var(--ease-spring);
+}
+.context-card.has-active {
+  border-color: rgba(19, 93, 102, 0.30);
+}
+[data-theme="dark"] .context-card.has-active {
+  border-color: rgba(76, 181, 191, 0.34);
+}
+
+.context-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.context-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.context-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+
+/* Compact 1-Line Self-Explaining Evidence Standard Strip */
+.bench-strip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-press) var(--ease-press), border-color var(--dur-micro) var(--ease-spring);
+}
+.bench-strip:active { transform: scale(0.985); }
+
+.bench-strip-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bench-strip-arrow {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Self-Explaining Interactive GRADE Badges */
+.badge-explain {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform var(--dur-press) var(--ease-press), border-color var(--dur-micro) var(--ease-spring);
+}
+.badge-explain:active { transform: scale(0.94); }
+.badge-explain::after {
+  content: "?";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--bg-elevated);
+  font-size: 0.58rem;
+  font-weight: 800;
+  opacity: 0.65;
+}
+
+/* Contextual Decision Badges (Consistent Across Every Tab) */
+.ctx-badge-avoid {
+  background: var(--grade-warn-bg);
+  color: var(--grade-warn-ink);
+}
+.ctx-badge-caution {
+  background: var(--grade-c-bg);
+  color: var(--grade-c-ink);
+}
+.ctx-badge-friendly {
+  background: var(--grade-reg-bg);
+  color: var(--grade-reg-ink);
+}
+
+/* Scannable Text Clamping (Progressive Disclosure for Dense Lists) */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.feed-boundary-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--bg);
+  border-left: 2.5px solid var(--accent);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.expand-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  padding: 2px 0;
+  transition: opacity var(--dur-micro) var(--ease-spring);
+}
+.expand-text-btn:active { opacity: 0.65; }
+
+/* Cross-Module "Add to My Routine" Toggle Button */
+.btn-shelf-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border: 1px solid rgba(19, 93, 102, 0.22);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    transform var(--dur-press) var(--ease-press),
+    background-color var(--dur-micro) var(--ease-spring),
+    color var(--dur-micro) var(--ease-spring),
+    border-color var(--dur-micro) var(--ease-spring);
+}
+.btn-shelf-toggle:active { transform: scale(0.95); }
+.btn-shelf-toggle.in-shelf {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .btn-shelf-toggle.in-shelf {
+  color: #091315;
+}
+
+.inci-live-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+}
+
+/* ==========================================================================
    HOVER SCOPED STRICTLY TO FINE POINTERS (Zero Sticky Hover on iPhone)
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
@@ -1820,6 +2033,8 @@ button.inci-chip:active {
   .qtag:not(.active):hover { background: var(--accent-soft); color: var(--accent-ink); }
   .search-hit:hover { background: var(--bg-subtle); }
   .kpi-tile:hover { border-color: var(--border-strong); }
+  .bench-strip:hover { border-color: var(--border-strong); }
+  .badge-explain:hover { border-color: currentColor; }
   .card-interactive:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
   .acc-trigger:hover { background: rgba(128, 128, 128, 0.04); }
   .cite-link:hover { border-color: var(--accent); color: var(--accent-ink); }

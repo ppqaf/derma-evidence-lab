@@ -1,15 +1,49 @@
 /* ==========================================================================
-   DermaEvidence — Cross-Bottle Biochemical Conflict & Viscosity Scheduler
-   Implements:
-     - Evidence-based pairwise compatibility checking (Conflicts, Cautions, Synergies, Myth-Busters)
-     - Automatic AM / PM & Alternating-Night routine scheduling
-     - Viscosity layering order (1 Watery -> 6 UV Film)
+   DermaEvidence — Cross-Domain Clinical Decision & Custom-Bottle Engine
+   Inspired by Epocrates / UpToDate Lexidrug + Apple Health Personal Context:
+     1. Unified "My Skin Context" clinical judgment across all 5 tabs
+     2. Seamless Custom Bottle conversion from 4-Card Dossiers & INCI Parser
+     3. Pairwise biochemical conflict detection + automatic AM / PM / Night A-B
+        scheduling ordered by rheology viscosity (L1 Watery -> L6 UV Film)
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
-  // Selectable routine building blocks (combinable with built-in dossiers or standalone actives)
+  const SKIN_CONTEXTS = [
+    {
+      id: 'sensitive',
+      label: '敏肌 / 屏障受损',
+      shortLabel: '敏肌屏障期',
+      hint: '自动前置拦截高刺激酸类、低 pH 维 C、高酒精与 30+ 致敏精油，优先标出修护成分',
+    },
+    {
+      id: 'pregnancy',
+      label: '孕期 / 备孕',
+      shortLabel: '孕期/备孕',
+      hint: '自动标红维 A 家族（A醇/A醛/HPR）及高浓度驻留水杨酸，优先标出温和替代方案',
+    },
+    {
+      id: 'oily_acne',
+      label: '油痘 / 易闭口',
+      shortLabel: '油痘控油',
+      hint: '优先标出脂溶疏通/控油褪红成分，提示高封闭厚重霜体夏季薄涂',
+    },
+    {
+      id: 'dry',
+      label: '干皮 / 易拔干',
+      shortLabel: '干皮锁水',
+      hint: '优先标出液晶仿生脂质与锁水体系，提示高乙醇或纯水感精华需叠加封闭乳霜',
+    },
+    {
+      id: 'peri_procedure',
+      label: '轻医美围术期',
+      shortLabel: '医美围术期',
+      hint: '自动提示暂停所有维 A/刷酸/低 pH 猛药，明示破皮创面须用械字号无菌敷料与严格防晒',
+    },
+  ];
+
+  // Built-in generic routine templates (combinable with real Dossier & INCI custom bottles)
   const ROUTINE_CATALOG = [
     { id: 'rt-laa', name: '原型左旋维 C 精华 (CEF 路线)', actives: ['act-laa', 'act-ferulic'], viscosity: 2, viscLabel: '水感低pH精华', preferredTime: 'AM', note: '日间抗氧化首推，搭配防晒增效' },
     { id: 'rt-nia', name: '烟酰胺控油提亮精华 (2%–5%)', actives: ['act-niacinamide'], viscosity: 2, viscLabel: '清爽水感精华', preferredTime: 'BOTH', note: '早晚皆宜，与水杨酸可安心同用' },
@@ -24,21 +58,304 @@
     { id: 'rt-uv', name: '广谱高倍防晒乳 (Tinosorb S / 麦色滤 400)', actives: ['act-tinosorb-s', 'act-mexoryl400'], viscosity: 6, viscLabel: '日间终极成膜防晒层', preferredTime: 'AM', note: '日间最后一步，足量成膜后再上底妆' },
   ];
 
-  function evaluateRoutine(selectedIds, kgRules) {
-    const selected = ROUTINE_CATALOG.filter((item) => selectedIds.includes(item.id));
+  const RETINOID_IDS = new Set(['act-retinol', 'act-retinal', 'act-hpr']);
+  const EXFOLIANT_IDS = new Set(['act-glycolic', 'act-salicylic']);
+  const REPAIR_FRIENDLY_IDS = new Set(['act-ceramide', 'act-ectoin', 'act-rcollagen', 'act-ha', 'act-proxylane', 'act-txa']);
+  const UV_IDS = new Set(['act-tinosorb-s', 'act-mexoryl400']);
+
+  // =========================================================================
+  // 1. UNIFIED SKIN CONTEXT JUDGMENT (Single Source of Truth Everywhere)
+  // =========================================================================
+  function evaluateActivesForContext(activeIds, skinContexts, extraFlags = {}) {
+    if (!skinContexts || !skinContexts.length) return null;
+    const set = new Set(activeIds || []);
+    const ctx = new Set(skinContexts);
+
+    const hasRetinoid = [...RETINOID_IDS].some((id) => set.has(id));
+    const hasAha = set.has('act-glycolic');
+    const hasBha = set.has('act-salicylic');
+    const hasLaa = set.has('act-laa');
+    const has377 = set.has('act-377');
+    const hasRepair = [...REPAIR_FRIENDLY_IDS].some((id) => set.has(id));
+    const hasUv = [...UV_IDS].some((id) => set.has(id)) || Boolean(extraFlags.isUv);
+
+    // Priority 1: Hard / High-Priority Contraindications (Avoid)
+    if (ctx.has('pregnancy')) {
+      if (hasRetinoid) {
+        return {
+          status: 'avoid',
+          badge: '孕期建议暂避',
+          reason: '含维 A 家族成分（视黄醇 / 视黄醛 / HPR），孕期及备孕人群谨慎起见建议全程回避，可改选补骨脂酚或温和信号肽。',
+        };
+      }
+      if (hasBha) {
+        return {
+          status: 'caution',
+          badge: '孕期大面积慎用',
+          reason: '驻留型高浓度水杨酸孕期建议避免大面积高频使用，可优先考虑壬二酸或温和洁面。',
+        };
+      }
+    }
+
+    if (ctx.has('peri_procedure')) {
+      if (hasRetinoid || hasAha || hasBha || hasLaa || has377) {
+        return {
+          status: 'avoid',
+          badge: '围术期暂避',
+          reason: '含维 A / 剥脱酸 / 低 pH 原型 VC / 强效美白剂，光电或微针围术期角质受损阶段建议完全暂停，待表皮完全闭合稳定后再评估。',
+        };
+      }
+      if (extraFlags.hasAlcohol) {
+        return {
+          status: 'avoid',
+          badge: '含高乙醇 · 围术期慎用',
+          reason: '高排位变性乙醇在光电术后易引发刺痛与经皮失水加剧。',
+        };
+      }
+    }
+
+    // Priority 2: Barrier / Sensitivity Cautions
+    if (ctx.has('sensitive')) {
+      if (hasLaa || hasAha || hasBha || set.has('act-retinol') || set.has('act-retinal') || extraFlags.hasAlcohol || (extraFlags.allergenCount || 0) > 0) {
+        const triggers = [];
+        if (hasLaa) triggers.push('低 pH 原型维 C');
+        if (hasAha || hasBha) triggers.push('剥脱酸类');
+        if (set.has('act-retinol') || set.has('act-retinal')) triggers.push('传统维 A');
+        if (extraFlags.hasAlcohol) triggers.push('高排位变性乙醇');
+        if ((extraFlags.allergenCount || 0) > 0) triggers.push(`${extraFlags.allergenCount} 项香精/精油致敏原`);
+        return {
+          status: 'caution',
+          badge: '敏肌屏障期慎用',
+          reason: `结合您的「敏肌/屏障受损」状态：检测到 ${triggers.join('、')}，建议屏障维稳后再低频局部试敏。`,
+        };
+      }
+      if (has377) {
+        return {
+          status: 'caution',
+          badge: '敏肌先耳后试敏',
+          reason: '间苯二酚类（377）在极敏肌中偶见接触致敏，建议先局部测试 3 天。',
+        };
+      }
+    }
+
+    if (ctx.has('oily_acne')) {
+      if ((extraFlags.viscosity || 0) >= 5 && !hasUv && !hasBha && !set.has('act-azelaic')) {
+        return {
+          status: 'caution',
+          badge: '油痘肌宜薄涂',
+          reason: '油脂封闭度较高（黏度 L5），油痘肌在湿热季节建议减量薄涂或改用轻盈乳液。',
+        };
+      }
+    }
+
+    if (ctx.has('dry')) {
+      if (extraFlags.hasAlcohol && !hasRepair) {
+        return {
+          status: 'caution',
+          badge: '干皮留意拔干',
+          reason: '高比例挥发乙醇体系在干皮上易带走表层水分，建议前序做好神经酰胺保湿打底。',
+        };
+      }
+    }
+
+    // Priority 3: Positive Contextual Match (Friendly)
+    if (ctx.has('peri_procedure') && (set.has('act-ectoin') || set.has('act-rcollagen') || set.has('act-ceramide') || hasUv)) {
+      return {
+        status: 'friendly',
+        badge: '围术期修护适配',
+        reason: '契合非破皮围术期舒缓保湿/严格光防护需求（注意：若有开放性渗液创面仍须优先遵医嘱使用械字号无菌医用敷料）。',
+      };
+    }
+    if (ctx.has('pregnancy') && (set.has('act-bakuchiol') || set.has('act-ceramide') || set.has('act-azelaic') || set.has('act-matrixyl') || set.has('act-ectoin') || hasUv)) {
+      return {
+        status: 'friendly',
+        badge: '孕期相对友好',
+        reason: '不含维 A 禁忌结构，温和度与外用安全边际高（具体仍以个人产检医嘱为准）。',
+      };
+    }
+    if (ctx.has('sensitive') && hasRepair) {
+      return {
+        status: 'friendly',
+        badge: '敏肌修护优选',
+        reason: '契合角质层屏障修护与低敏维稳诉求，耐受度表现稳定。',
+      };
+    }
+    if (ctx.has('oily_acne') && (hasBha || set.has('act-azelaic') || set.has('act-niacinamide'))) {
+      return {
+        status: 'friendly',
+        badge: '油痘疏通适配',
+        reason: '精准匹配油脂调控、毛孔疏通或红黑痘印淡化通路。',
+      };
+    }
+    if (ctx.has('dry') && (set.has('act-ceramide') || set.has('act-proxylane') || set.has('act-ha') || (extraFlags.viscosity || 0) >= 4)) {
+      return {
+        status: 'friendly',
+        badge: '干皮锁水适配',
+        reason: '有助于补充脂质或加强表层抓水锁水，缓解干燥紧绷。',
+      };
+    }
+
+    return null;
+  }
+
+  function evaluateDossierForContext(dossier, skinContexts) {
+    if (!dossier || !skinContexts || !skinContexts.length) return null;
+    const ingBlob = (dossier.ingredients || []).slice(0, 5).join(' ').toLowerCase();
+    const hasAlcohol = /alcohol denat|变性乙醇/.test(ingBlob);
+    const isUv = dossier.engineering?.viscosity_level === 6 || /防晒/.test(dossier.category || '');
+    return evaluateActivesForContext(dossier.engineering?.linked_actives || [], skinContexts, {
+      hasAlcohol,
+      isUv,
+      viscosity: dossier.engineering?.viscosity_level || 3,
+      allergenCount: 0,
+    });
+  }
+
+  function evaluateInciForContext(inciResult, skinContexts) {
+    if (!inciResult || !skinContexts || !skinContexts.length) return null;
+    const activeIds = (inciResult.tokens || []).map((t) => t.activeId).filter(Boolean);
+    const topTokens = (inciResult.tokens || []).slice(0, 6);
+    const hasAlcohol = topTokens.some((t) => t.matchedId === 'sol-alcohol');
+    const isUv = (inciResult.tokens || []).some((t) => /^uv-|act-tinosorb-s|act-mexoryl400/.test(t.matchedId || ''));
+    return evaluateActivesForContext(activeIds, skinContexts, {
+      hasAlcohol,
+      isUv,
+      allergenCount: inciResult.summary?.allergens?.length || 0,
+    });
+  }
+
+  // =========================================================================
+  // 2. CROSS-MODULE BOTTLE BUILDERS (Dossier / Custom INCI -> Routine Shelf)
+  // =========================================================================
+  function inferPreferredTime(activeIds, isUv) {
+    const set = new Set(activeIds || []);
+    if (isUv) return 'AM';
+    if (set.has('act-laa')) return 'AM';
+    if ([...RETINOID_IDS].some((id) => set.has(id)) || [...EXFOLIANT_IDS].some((id) => set.has(id))) return 'PM';
+    if (set.has('act-ghkcu')) return 'AM';
+    return 'BOTH';
+  }
+
+  function buildBottleFromDossier(dossier) {
+    const actives = dossier.engineering?.linked_actives || [];
+    const isUv = dossier.engineering?.viscosity_level === 6 || /防晒/.test(dossier.category || '');
+    const ingTop = (dossier.ingredients || []).slice(0, 5).join(' ').toLowerCase();
+    return {
+      id: `bottle-dossier-${dossier.id}`,
+      sourceType: 'dossier',
+      dossierId: dossier.id,
+      name: `${dossier.brand.split(' ')[0]} · ${dossier.name.split('（')[0]}`,
+      actives,
+      viscosity: dossier.engineering?.viscosity_level || 3,
+      viscLabel: (dossier.engineering?.viscosity_label || '精华/乳液').split('（')[0],
+      preferredTime: inferPreferredTime(actives, isUv),
+      note: dossier.engineering?.target_pathways?.[0] || dossier.category,
+      isUv,
+      hasAlcohol: /alcohol denat|变性乙醇/.test(ingTop),
+      allergenCount: 0,
+    };
+  }
+
+  function buildBottleFromInci(inciResult, customName = '') {
+    const tokens = inciResult?.tokens || [];
+    const actives = [...new Set(tokens.map((t) => t.activeId).filter(Boolean))];
+    const topStr = tokens.slice(0, 8).map((t) => `${t.display} ${t.canonical}`).join(' ').toLowerCase();
+    const allStr = tokens.map((t) => `${t.display} ${t.canonical}`).join(' ').toLowerCase();
+
+    const isUv = tokens.some((t) => /^uv-|act-tinosorb-s|act-mexoryl400/.test(t.matchedId || '')) ||
+      /ethylhexyl methoxycinnamate|homosalate|octocrylene|ethylhexyl triazone|diethylamino hydroxybenzoyl/i.test(allStr);
+    const hasHeavyButter = /butyrospermum|shea|牛油果树|petrolatum|凡士林|helianthus|向日葵籽油|cetearyl alcohol|鲸蜡硬脂醇/i.test(topStr);
+    const hasEmulsion = /triglyceride|dimethicone|squalane|角鲨烷|硅氧烷|甘油三酯/i.test(topStr);
+    const hasGel = /carbomer|xanthan|卡波姆|黄原胶|peg-8|peg-75/i.test(allStr);
+
+    let viscosity = 2;
+    let viscLabel = '推演水感精华';
+    if (isUv) {
+      viscosity = 6;
+      viscLabel = '推演日间防晒成膜层';
+    } else if (hasHeavyButter) {
+      viscosity = 5;
+      viscLabel = '推演丰润乳霜';
+    } else if (hasEmulsion) {
+      viscosity = 4;
+      viscLabel = '推演轻盈乳液';
+    } else if (hasGel) {
+      viscosity = 3;
+      viscLabel = '推演凝露精华';
+    } else if (actives.includes('act-salicylic') || actives.includes('act-glycolic')) {
+      viscosity = 1;
+      viscLabel = '推演清爽水状酸类';
+    }
+
+    const activeNames = tokens
+      .filter((t) => t.activeId)
+      .slice(0, 2)
+      .map((t) => (t.cnName || t.display).split('（')[0]);
+    const autoName = customName.trim() || (
+      isUv
+        ? '自定义防晒（INCI 解析导入）'
+        : activeNames.length
+          ? `自定义 ${activeNames.join('+')} 配方`
+          : `自定义配料单品（${tokens.length} 项成分）`
+    );
+
+    const fingerprint = `${autoName}-${tokens.slice(0, 5).map((t) => t.display).join('|')}`;
+    let hash = 0;
+    for (let i = 0; i < fingerprint.length; i++) hash = ((hash << 5) - hash + fingerprint.charCodeAt(i)) | 0;
+
+    return {
+      id: `bottle-inci-${Math.abs(hash)}`,
+      sourceType: 'inci',
+      name: autoName,
+      actives,
+      viscosity,
+      viscLabel,
+      preferredTime: inferPreferredTime(actives, isUv),
+      note: activeNames.length ? `自动识别核心活性：${activeNames.join('、')}` : '自定义解析导入基础保湿/修护单品',
+      isUv,
+      hasAlcohol: tokens.slice(0, 6).some((t) => t.matchedId === 'sol-alcohol'),
+      allergenCount: inciResult?.summary?.allergens?.length || 0,
+    };
+  }
+
+  // =========================================================================
+  // 3. MAIN ROUTINE EVALUATION ENGINE (Catalog + Custom Bottles + Skin Context)
+  // =========================================================================
+  function evaluateRoutine(selectedIds, kgRules, customBottles = [], skinContexts = []) {
+    const allItems = [...ROUTINE_CATALOG, ...(customBottles || [])];
+    const selected = allItems.filter((item) => selectedIds.includes(item.id));
     const activeSet = new Set();
-    selected.forEach((it) => it.actives.forEach((a) => activeSet.add(a)));
+    selected.forEach((it) => (it.actives || []).forEach((a) => activeSet.add(a)));
 
     const conflicts = [];
     const cautions = [];
     const synergies = [];
     const mythBusters = [];
+    const contextAlerts = [];
 
-    // Check against single-source-of-truth compatibility_rules from knowledge_graph.json
+    // 1. Check Personal Skin Context against every selected bottle!
+    if (skinContexts && skinContexts.length) {
+      selected.forEach((item) => {
+        const verdict = evaluateActivesForContext(item.actives || [], skinContexts, {
+          hasAlcohol: Boolean(item.hasAlcohol),
+          isUv: Boolean(item.isUv) || item.id === 'rt-uv',
+          viscosity: item.viscosity,
+          allergenCount: item.allergenCount || 0,
+        });
+        if (verdict && (verdict.status === 'avoid' || verdict.status === 'caution')) {
+          contextAlerts.push({
+            bottleId: item.id,
+            bottleName: item.name,
+            ...verdict,
+          });
+        }
+      });
+    }
+
+    // 2. Pairwise Biochemical Compatibility Checks
     (kgRules || []).forEach((rule) => {
       const [a1, a2] = rule.pair || [];
-      // Treat act-glycolic / act-salicylic flexibly for GHK-Cu acid rule
-      const hasA1 = activeSet.has(a1) || (a1 === 'act-retinol' && activeSet.has('act-hpr'));
+      const hasA1 = activeSet.has(a1) || (a1 === 'act-retinol' && (activeSet.has('act-hpr') || activeSet.has('act-retinal')));
       const hasA2 = activeSet.has(a2) || (a1 === 'act-ghkcu' && a2 === 'act-glycolic' && activeSet.has('act-salicylic'));
       if (hasA1 && hasA2) {
         if (rule.severity === 'conflict') conflicts.push(rule);
@@ -48,7 +365,6 @@
       }
     });
 
-    // Extra dynamic safety checks
     const hasAha = activeSet.has('act-glycolic');
     const hasBha = activeSet.has('act-salicylic');
     if (hasAha && hasBha) {
@@ -62,44 +378,50 @@
       });
     }
 
-    const hasUv = selected.some((s) => s.id === 'rt-uv');
-    const needsUvReminder = (activeSet.has('act-retinol') || activeSet.has('act-glycolic') || activeSet.has('act-hpr')) && !hasUv;
+    const hasUv = selected.some((s) => s.id === 'rt-uv' || s.isUv || (s.actives || []).some((a) => UV_IDS.has(a)));
+    const hasRetinoid = activeSet.has('act-retinol') || activeSet.has('act-hpr') || activeSet.has('act-retinal');
+    const needsUvReminder = (hasRetinoid || hasAha || (skinContexts || []).includes('peri_procedure')) && !hasUv;
 
-    // Auto-schedule into AM, PM Night A, and optional PM Night B (when acid + retinoid or GHK-Cu conflict)
+    // 3. Auto-schedule into AM, PM Night A, and optional PM Night B
     const amList = [];
     const pmNightA = [];
     const pmNightB = [];
 
     const hasAcid = hasAha || hasBha;
-    const hasRetinoid = activeSet.has('act-retinol') || activeSet.has('act-hpr');
     const hasLaa = activeSet.has('act-laa');
     const hasGhk = activeSet.has('act-ghkcu');
 
     selected.forEach((item) => {
-      if (item.id === 'rt-uv') {
+      const itemActives = new Set(item.actives || []);
+      const itemIsUv = item.id === 'rt-uv' || item.isUv || [...UV_IDS].some((u) => itemActives.has(u));
+      const itemIsLaa = itemActives.has('act-laa');
+      const itemIsGhk = itemActives.has('act-ghkcu');
+      const itemIsRetinoid = [...RETINOID_IDS].some((r) => itemActives.has(r));
+      const itemIsAcid = [...EXFOLIANT_IDS].some((a) => itemActives.has(a));
+
+      if (itemIsUv) {
         amList.push({ ...item, scheduleNote: '日间护肤最后一步，待前序吸收 1–2 分钟后足量均匀成膜' });
         return;
       }
-      if (item.id === 'rt-laa') {
+      if (itemIsLaa) {
         amList.push({ ...item, scheduleNote: '洁面后首选第 1 步（确保低 pH 渗透），与防晒协同光防护' });
         return;
       }
-      if (item.id === 'rt-ghkcu') {
+      if (itemIsGhk) {
         if (hasLaa) {
-          // Move GHK-Cu away from AM L-AA; put on calm Night B if acids/retinoid exist, else PM
           pmNightB.push({ ...item, scheduleNote: '系统已自动将其与日间原型 VC 及晚间酸类分流，独享修护夜' });
         } else {
           amList.push({ ...item, scheduleNote: '日间温和抗氧化与修护信号，与晚间酸/维 A 天然隔离' });
         }
         return;
       }
-      if (item.id === 'rt-retinol') {
-        pmNightA.push({ ...item, scheduleNote: '晚间抗老主打（如初用请采用“先薄乳→A醇→再面霜”缓冲法）' });
+      if (itemIsRetinoid) {
+        pmNightA.push({ ...item, scheduleNote: '晚间抗老主打（如初用请采用“先薄乳→维A→再面霜”缓冲法）' });
         return;
       }
-      if (item.id === 'rt-aha' || item.id === 'rt-bha') {
+      if (itemIsAcid) {
         if (hasRetinoid) {
-          pmNightB.push({ ...item, scheduleNote: '系统已自动与维 A 醇分拆至「隔夜交替」，避免屏障过载' });
+          pmNightB.push({ ...item, scheduleNote: '系统已自动与维 A 分拆至「隔夜交替」，避免屏障过载' });
         } else {
           pmNightA.push({ ...item, scheduleNote: '晚间疏通代谢（一周 2–3 次即可，次日严格防晒）' });
         }
@@ -111,23 +433,16 @@
         pmNightA.push({ ...item, scheduleNote: item.note });
         if (hasAcid && hasRetinoid) pmNightB.push({ ...item, scheduleNote: item.note });
       } else {
-        // BOTH: goes to AM and PM
         amList.push({ ...item, scheduleNote: item.note });
         pmNightA.push({ ...item, scheduleNote: item.note });
-        if (pmNightB.length > 0 || (hasAcid && hasRetinoid) || (hasLaa && hasGhk)) {
+        if ((hasAcid && hasRetinoid) || (hasLaa && hasGhk)) {
           pmNightB.push({ ...item, scheduleNote: item.note });
         }
       }
     });
 
-    // Ensure PM Night B also gets ceramide/repair base if Night B exists and user selected them
-    const useAlternatingPm = pmNightB.length > 0 && (
-      (hasAcid && hasRetinoid) || (hasLaa && hasGhk)
-    );
-
+    const useAlternatingPm = pmNightB.length > 0 && ((hasAcid && hasRetinoid) || (hasLaa && hasGhk));
     const sortByViscosity = (arr) => arr.slice().sort((a, b) => a.viscosity - b.viscosity);
-
-    // Deduplicate pmNightB if built incrementally
     const dedup = (arr) => {
       const seen = new Set();
       return arr.filter((x) => {
@@ -137,22 +452,25 @@
       });
     };
 
-    const finalAm = sortByViscosity(dedup(amList));
-    const finalPmA = sortByViscosity(dedup(pmNightA));
-    const finalPmB = useAlternatingPm ? sortByViscosity(dedup(pmNightB)) : [];
+    const avoidBottleIds = new Set(contextAlerts.filter((a) => a.status === 'avoid').map((a) => a.bottleId));
+    const safeFilteredIds = selectedIds.filter((id) => !avoidBottleIds.has(id));
 
-    // Overall calm judgment
     let statusLevel = 'optimal';
     let statusTitle = '配伍科学合理，可直接按流变黏度顺序执行';
-    if (conflicts.length > 0) {
+    if (avoidBottleIds.size > 0) {
       statusLevel = 'conflict';
-      statusTitle = `检出 ${conflicts.length} 项生化配伍冲突 — 系统已为您自动分流排程`;
-    } else if (cautions.length > 0) {
+      statusTitle = `结合您的个人状态，检出 ${avoidBottleIds.size} 项建议暂避单品`;
+    } else if (conflicts.length > 0) {
+      statusLevel = 'conflict';
+      statusTitle = `检出 ${conflicts.length} 项生化配伍冲突 — 系统已自动为您分流排程`;
+    } else if (cautions.length > 0 || contextAlerts.length > 0) {
       statusLevel = 'caution';
-      statusTitle = `检出 ${cautions.length} 项屏障叠加警示 — 已为您拆分为隔夜交替排程`;
+      statusTitle = cautions.length > 0
+        ? `检出 ${cautions.length} 项叠加警示 — 已为您拆分为隔夜交替排程`
+        : `结合您的肤质状态，有 ${contextAlerts.length} 项温和度提示`;
     } else if (needsUvReminder) {
       statusLevel = 'caution';
-      statusTitle = '含光敏/促更新活性物，建议补选日间广谱防晒';
+      statusTitle = '含光敏/围术期护理需求，建议补齐日间广谱防晒';
     }
 
     return {
@@ -160,21 +478,30 @@
       statusLevel,
       statusTitle,
       needsUvReminder,
+      contextAlerts,
+      avoidBottleIds: [...avoidBottleIds],
+      safeFilteredIds,
       conflicts,
       cautions,
       synergies,
       mythBusters,
       schedules: {
-        am: finalAm,
-        pmA: finalPmA,
-        pmB: finalPmB,
+        am: sortByViscosity(dedup(amList)),
+        pmA: sortByViscosity(dedup(pmNightA)),
+        pmB: useAlternatingPm ? sortByViscosity(dedup(pmNightB)) : [],
         useAlternatingPm,
       },
     };
   }
 
   global.DermaRoutine = {
+    SKIN_CONTEXTS,
     ROUTINE_CATALOG,
+    evaluateActivesForContext,
+    evaluateDossierForContext,
+    evaluateInciForContext,
+    buildBottleFromDossier,
+    buildBottleFromInci,
     evaluateRoutine,
   };
 })(window);

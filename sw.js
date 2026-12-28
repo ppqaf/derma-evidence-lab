@@ -3,7 +3,7 @@
    - Network-first with fast offline fallback so deployed updates take effect
      immediately on first load, while offline iPhone mode remains 100% intact.
    ========================================================================== */
-const CACHE_NAME = 'derma-evidence-v1.2.1';
+const CACHE_NAME = 'derma-evidence-v1.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',
