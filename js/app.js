@@ -74,7 +74,8 @@
     selectedDiffId: 'dos-lrp-uvmune',
     q4Checks: { q1: false, q2: false, q3: false, q4: false },
     sensoryJournal: loadJson(STORAGE_KEYS.journal, {}),
-    openAccordions: new Set(['fr-longevity', 'fd-barrier-500da']),
+    openAccordions: new Set(),
+    obfBoxOpen: false,
     openSheetContext: null,
     sheetHistory: [],
     kpiValues: { actives: 0, dossiers: 0, feed: 0 },
@@ -82,6 +83,27 @@
     lastLiveSyncMs: 0,
     clearJournalArmed: false,
     clearPatArmed: false,
+  };
+
+  const TERM_GLOSSARY = {
+    IFSCC: { title: 'IFSCC 国际化妆品化学家学会', tag: '学术顶会', desc: '全球化妆品研发界最高规格学术组织，代表原料机理与递送技术最前沿同行评议动态。' },
+    NMPA: { title: 'NMPA 中国国家药监局', tag: '法定监管', desc: '负责中国化妆品注册备案与 26 类功效宣称分级管理；祛斑美白、防晒等须持「国妆特字」。' },
+    GRADE: { title: 'GRADE 循证证据确定性分级', tag: '方法论', desc: '国际医学循证标尺：A 级代表多项双盲 RCT 或系统综述验证，D 级仅停留在体外细胞探索。' },
+    TEWL: { title: 'TEWL 经皮失水率', tag: '屏障指标', desc: '衡量皮肤角质层锁水完整性的客观仪器参数；数值越低代表屏障越稳固，受损时显著飙升。' },
+    '500 Da': { title: '500 道尔顿渗透定律', tag: '透皮规律', desc: 'Bos & Meinardi 经典规律：健康屏障下分子量 >500 Da 难以被动穿透，多作用于表层或须载体促渗。' },
+    INCI: { title: 'INCI 国际化妆品原料命名', tag: '成分标准', desc: '全球统一的化妆品成分标准命名体系，配料表按含量降序排列（中国 ≤0.1%、欧美 ≤1% 可无序）。' },
+    '0.1%分界线': { title: '中国法规 0.1% 微量分界线', tag: '合规锚点', desc: '中国化妆品标签强制将 ≤0.1% 成分归入“其他微量成分”，分界线之后的排位不再代表含量高低。' },
+    'Fail-Closed': { title: 'Fail-Closed 安全熔断机制', tag: '防呆治理', desc: '遇到残缺 OCR、省略号或营销截断配料时，系统强制拒绝出具“安全/无致敏”放行结论。' },
+    SCCS: { title: 'SCCS 欧盟消费者安全科学委员会', tag: '毒理权威', desc: '欧盟委员会官方独立毒理评估机构，制定视黄醇、熊果苷、曲酸、纳米防晒等法定安全限值。' },
+    RCT: { title: 'RCT 随机双盲对照临床试验', tag: '金标准', desc: '将受试者随机分组且受试者与评估者均不知情的人体临床试验，排除安慰剂效应的最高级别证据。' },
+    AGEs: { title: 'AGEs 晚期糖基化终产物', tag: '抗糖靶点', desc: '体内多余糖分与真皮胶原蛋白发生非酶糖化交联产生的暗黄脆化产物，紫外线会加速其生成。' },
+    DEJ: { title: 'DEJ 真表皮连接层', tag: '抗老结构', desc: '连接表皮与真皮的波浪状基底膜结构，随老化扁平化导致松弛，是玻色因与多肽的核心靶区。' },
+    PIH: { title: 'PIH 炎症后色素沉着', tag: '色沉机制', desc: '挤痘、过敏或光电发炎后留下的黑褐色痘印/色斑，控炎（抗炎）与抑黑同等重要。' },
+    NMF: { title: 'NMF 天然保湿因子', tag: '生理保湿', desc: '角质层天然自带的抓水小分子集合（氨基酸、尿素、乳酸盐、PCA 等），维持表皮柔软水合。' },
+    UVA1: { title: '超长波 UVA1（380–400nm）', tag: '光老化波段', desc: '穿透真皮最深、易致晒黑晒老与黄褐斑复发的波段，麦色滤 400 等新一代滤光剂专攻此缺口。' },
+    PDI: { title: 'PDI 粒径多分散系数', tag: '载体指标', desc: '动态光散射（DLS）评估微囊/脂质体均一度的指标；通常 PDI < 0.3 才说明载体分布均一稳定。' },
+    SLP: { title: 'SLP 固体脂质颗粒缓释载体', tag: '递送工程', desc: '用生理脂质包裹视黄醇等易氧化/刺激活性物，延缓释放峰值、兼顾透皮渗透与敏感肌耐受。' },
+    BPO: { title: 'BPO 过氧化苯甲酰', tag: '妆药边界', desc: '氧化杀灭痤疮丙酸杆菌且无耐药性的痤疮一线 OTC 外用药，中国与欧盟严禁用于普通护肤品。' },
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -112,6 +134,70 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function tldrSentence(text, maxLen = 58) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    const first = clean.split(/[。！？；!?;]/)[0].trim();
+    if (first && first.length <= maxLen) return first + (clean.length > first.length ? '。' : '');
+    return clean.length > maxLen ? `${clean.slice(0, maxLen).trim()}…` : clean;
+  }
+
+  function termTipHtml(termKey, label) {
+    const k = String(termKey || '');
+    return `<button type="button" class="term-tip" data-term="${esc(k)}">${esc(label || k)}</button>`;
+  }
+
+  let activeTipTarget = null;
+  let activeTipPinned = false;
+  function showTermTooltip(targetEl, pinned = false) {
+    const tipEl = $('#floating-tooltip');
+    if (!tipEl || !targetEl) return;
+    const key = targetEl.dataset.term;
+    const info = TERM_GLOSSARY[key];
+    if (!info) return;
+
+    activeTipTarget = targetEl;
+    activeTipPinned = Boolean(pinned);
+    tipEl.innerHTML = `
+      <div class="floating-tooltip-head">
+        <span class="floating-tooltip-title">${esc(info.title)}</span>
+        <span class="floating-tooltip-tag">${esc(info.tag)}</span>
+      </div>
+      <div>${esc(info.desc)}</div>
+    `;
+    tipEl.hidden = false;
+    tipEl.classList.remove('visible');
+
+    // Measure & clamp safely inside viewport without layout shift
+    const tr = targetEl.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 260;
+    const th = tipEl.offsetHeight || 74;
+    const vw = window.innerWidth;
+    const pad = 12;
+
+    let x = tr.left + tr.width / 2 - tw / 2;
+    x = Math.max(pad, Math.min(vw - tw - pad, x));
+
+    let y = tr.top - th - 8;
+    if (y < 60) y = tr.bottom + 8;
+
+    tipEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    requestAnimationFrame(() => tipEl.classList.add('visible'));
+  }
+
+  function hideTermTooltip() {
+    const tipEl = $('#floating-tooltip');
+    activeTipTarget = null;
+    activeTipPinned = false;
+    if (!tipEl) return;
+    tipEl.classList.remove('visible');
+    setTimeout(() => {
+      if (!activeTipTarget && !tipEl.classList.contains('visible')) {
+        tipEl.hidden = true;
+      }
+    }, 150);
   }
 
   function formatMw(mw) {
@@ -957,7 +1043,7 @@
     const copyEl = $('#principle-copy');
     if (copyEl) {
       copyEl.textContent = STATE.level === 'basic'
-        ? '零打分 · 风险 = 危害 × 暴露量 · GRADE 说明'
+        ? '零打分 · 风险=危害×暴露 · GRADE A–D'
         : 'GRADE 双轴定级 · 包装版本脊柱 · 方法论';
     }
 
@@ -965,23 +1051,25 @@
     if (frList) {
       frList.innerHTML = kg.frontier_radar.map((item) => {
         const isOpen = STATE.openAccordions.has(item.id);
+        const fullText = STATE.level === 'basic' ? item.basic : item.advanced;
         return `
           <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(item.id)}">
             <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
-              <div>
-                <div class="card-top-row" style="margin-bottom:5px;">
-                  <span class="badge ${gradeBadgeClass(item.grade)}">${esc(item.track)} · ${esc(gradeShortText(item.grade))}</span>
+              <div style="min-width:0;">
+                <div class="card-top-row" style="margin-bottom:4px;">
+                  <span class="badge ${gradeBadgeClass(item.grade)}">${esc(item.track)} · GRADE ${esc(item.grade)}</span>
                   <span class="badge badge-neutral">${esc(item.maturity)}</span>
                 </div>
                 <h3 class="card-title" style="margin-bottom:2px;">${esc(item.name)}</h3>
-                <p class="muted-xs">${esc(item.horizon)}</p>
+                <p class="tldr-line clamp-1">${esc(tldrSentence(fullText, 52))}</p>
               </div>
               <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="acc-collapse">
               <div class="acc-inner">
                 <div class="acc-body">
-                  <p class="card-body dual-text">${esc(STATE.level === 'basic' ? item.basic : item.advanced)}</p>
+                  <p class="muted-xs" style="margin-bottom:6px;">周期：${esc(item.horizon)}</p>
+                  <p class="card-body dual-text">${esc(fullText)}</p>
                   <div class="pill-row">
                     ${(item.key_signals || []).map((s) => `<span class="signal-tag">${esc(s)}</span>`).join('')}
                   </div>
@@ -1003,28 +1091,45 @@
 
     const patList = $('#patent-cliff-list');
     if (patList) {
-      patList.innerHTML = kg.patents_and_history.patent_cliff_calendar.map((p) => `
-        <article class="timeline-card">
-          <div class="card-top-row">
-            <span class="badge badge-b">${esc(p.expiry_date)}</span>
-            <span class="badge badge-neutral">${esc(p.status)}</span>
-          </div>
-          <h3 class="card-title">${esc(p.title)}</h3>
-          <p class="muted-xs" style="margin-bottom:6px;">${esc(p.owner)} · <code>${esc(p.patent_no)}</code></p>
-          <p class="card-body dual-text">${esc(STATE.level === 'basic' ? p.impact_basic : p.impact_advanced)}</p>
-          <div class="cite-list">
-            <a class="cite-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
-              <span>查证原始专利 / 法规来源</span>
-              <span class="cite-code">${esc(p.patent_no)} ↗</span>
-            </a>
-          </div>
-        </article>
-      `).join('');
+      patList.innerHTML = kg.patents_and_history.patent_cliff_calendar.map((p, idx) => {
+        const accId = `pat-${idx}`;
+        const isOpen = STATE.openAccordions.has(accId);
+        const fullImpact = STATE.level === 'basic' ? p.impact_basic : p.impact_advanced;
+        return `
+          <article class="timeline-card acc-item${isOpen ? ' open' : ''}" data-acc-id="${accId}" style="padding:0;">
+            <button type="button" class="acc-trigger" aria-expanded="${isOpen}" style="padding:12px 13px;">
+              <div style="min-width:0;">
+                <div class="card-top-row" style="margin-bottom:4px;">
+                  <span class="badge badge-b">${esc(p.expiry_date)}</span>
+                  <span class="badge badge-neutral">${esc(p.status)}</span>
+                </div>
+                <h3 class="card-title" style="margin-bottom:2px;">${esc(p.title)}</h3>
+                <p class="tldr-line clamp-1">${esc(tldrSentence(fullImpact, 48))}</p>
+              </div>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="acc-collapse">
+              <div class="acc-inner">
+                <div class="acc-body">
+                  <p class="muted-xs" style="margin-bottom:6px;">${esc(p.owner)} · <code>${esc(p.patent_no)}</code></p>
+                  <p class="card-body dual-text">${esc(fullImpact)}</p>
+                  <div class="cite-list">
+                    <a class="cite-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
+                      <span>查证原始专利 / 法规来源</span>
+                      <span class="cite-code">${esc(p.patent_no)} ↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
   }
 
   // =========================================================================
-  // TAB 2: SCIENCE (Foundations / Pathways / IME-Safe Actives / Delivery Techs)
+  // TAB 2: SCIENCE (20% Scannable Accordions & 1-Line TL;DR Cards -> 80% Drawer)
   // =========================================================================
   function renderScienceStage() {
     const stage = $('#science-stage');
@@ -1038,13 +1143,13 @@
         return `
           <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(fd.id)}">
             <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
-              <div>
-                <div class="card-top-row" style="margin-bottom:5px;">
-                  <span class="badge ${gradeBadgeClass(fd.grade)}">${esc(fd.grade_label)}</span>
+              <div style="min-width:0;">
+                <div class="card-top-row" style="margin-bottom:4px;">
+                  <span class="badge ${gradeBadgeClass(fd.grade)}">GRADE ${esc(fd.grade)}</span>
                   <span class="muted-xs" style="margin:0;">${esc(fd.module)}</span>
                 </div>
-                <h3 class="card-title">${esc(fd.title)}</h3>
-                <p class="muted-xs">${esc(fd.subtitle)}</p>
+                <h3 class="card-title" style="margin-bottom:2px;">${esc(fd.title)}</h3>
+                <p class="tldr-line clamp-1">${esc(tldrSentence(layer.lead || fd.subtitle, 52))}</p>
               </div>
               <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -1084,26 +1189,44 @@
         <div class="section-head" style="margin-top:8px;">
           <div>
             <h3 class="section-title">${esc(grp)}</h3>
-            <p class="section-sub">点击分子标签直接穿透查看对应活性成分、代表产品配方与用法</p>
+            <p class="section-sub">点任意通路展开机理与对应分子（含 ${termTipHtml('DEJ', 'DEJ')} / ${termTipHtml('AGEs', 'AGEs')} / ${termTipHtml('TEWL', 'TEWL')} 术语速查）</p>
           </div>
         </div>
-        <div class="card-stack card-grid-wide">
-          ${kg.pathways.filter((p) => p.group === grp).map((pw) => `
-            <article class="card">
-              <div class="card-top-row">
-                <span class="badge badge-a">${esc(pw.step)}</span>
-                <span class="badge badge-neutral">作用层：${esc(pw.layer)}</span>
-              </div>
-              <h4 class="card-title">${esc(pw.name)}</h4>
-              <p class="card-body dual-text">${esc(STATE.level === 'basic' ? pw.basic : pw.advanced)}</p>
-              <div class="pill-row">
-                ${(pw.linked_actives || []).map((aid) => {
-                  const a = kg.actives.find((x) => x.id === aid);
-                  return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">${esc(a.cn_name.split('（')[0])}</button>` : '';
-                }).join('')}
-              </div>
-            </article>
-          `).join('')}
+        <div class="card-stack">
+          ${kg.pathways.filter((p) => p.group === grp).map((pw) => {
+            const accId = `pw-acc-${pw.id}`;
+            const isOpen = STATE.openAccordions.has(accId);
+            const fullDesc = STATE.level === 'basic' ? pw.basic : pw.advanced;
+            const actCount = (pw.linked_actives || []).length;
+            return `
+              <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(accId)}">
+                <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+                  <div style="min-width:0;">
+                    <div class="card-top-row" style="margin-bottom:4px;">
+                      <span class="badge badge-a">${esc(pw.step)}</span>
+                      <span class="badge badge-neutral">${esc(pw.layer)} · ${actCount} 分子</span>
+                    </div>
+                    <h4 class="card-title" style="margin-bottom:2px;">${esc(pw.name)}</h4>
+                    <p class="tldr-line clamp-1">${esc(tldrSentence(fullDesc, 52))}</p>
+                  </div>
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-collapse">
+                  <div class="acc-inner">
+                    <div class="acc-body">
+                      <p class="card-body dual-text">${esc(fullDesc)}</p>
+                      <div class="pill-row">
+                        ${(pw.linked_actives || []).map((aid) => {
+                          const a = kg.actives.find((x) => x.id === aid);
+                          return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">${esc(a.cn_name.split('（')[0])}</button>` : '';
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `).join('');
       return;
@@ -1152,7 +1275,6 @@
       $$('[data-act-cat]', stage).forEach((chip) => {
         chip.addEventListener('click', () => {
           const clicked = chip.dataset.actCat;
-          // Tap active category chip again -> retract back to 'all' ("按下去有回应，再按能收回")
           STATE.activeCatChip = (STATE.activeCatChip === clicked && clicked !== 'all') ? 'all' : clicked;
           $$('[data-act-cat]', stage).forEach((c) => c.classList.toggle('active', c.dataset.actCat === STATE.activeCatChip));
           scrollChipIntoCenter(chip);
@@ -1164,31 +1286,47 @@
 
     if (STATE.scienceSub === 'techs') {
       stage.innerHTML = `
-        <p class="section-sub" style="margin:0 2px 12px;">借鉴 Notebookcheck「底层芯片 ↔ 终端整机」双向互链架构：看透决定吸收与稳态的核心递送工程。</p>
+        <p class="section-sub" style="margin:0 2px 12px;">穿透 ${termTipHtml('500 Da', '500 Da')} 透皮壁垒的关键工艺（含 ${termTipHtml('SLP', 'SLP')} 与 ${termTipHtml('PDI', 'PDI')} 核验）· 点开查看详情</p>
         <div class="card-stack">
-          ${kg.technologies.map((t) => `
-            <article class="card">
-              <div class="card-top-row">
-                <span class="badge badge-b">${esc(t.category)}</span>
-                <span class="badge badge-neutral">${esc(t.maturity)}</span>
-              </div>
-              <h3 class="card-title">${esc(t.name)}</h3>
-              <p class="muted-xs" style="margin-bottom:6px;">代表推动方：${esc(t.developer)}</p>
-              <div class="takeaway-box" style="margin-top:0;margin-bottom:8px;"><strong>核心工程指标：</strong>${esc(t.key_metrics)}</div>
-              <p class="card-body dual-text">${esc(STATE.level === 'basic' ? t.basic : t.advanced)}</p>
-              <div class="pill-row">
-                ${(t.linked_actives || []).map((aid) => {
-                  const a = kg.actives.find((x) => x.id === aid);
-                  return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">分子：${esc(a.cn_name.split('（')[0])}</button>` : '';
-                }).join('')}
-                ${(t.linked_dossiers || []).map((did) => {
-                  const d = kg.dossiers.find((x) => x.id === did);
-                  return d ? `<button type="button" class="entity-pill" data-open-entity="dossier:${d.id}">搭载单品：${esc(d.name.split('（')[0])}</button>` : '';
-                }).join('')}
-              </div>
-              ${renderCitations(t.citations)}
-            </article>
-          `).join('')}
+          ${kg.technologies.map((t) => {
+            const accId = `tech-acc-${t.id}`;
+            const isOpen = STATE.openAccordions.has(accId);
+            return `
+              <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${esc(accId)}">
+                <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+                  <div style="min-width:0;">
+                    <div class="card-top-row" style="margin-bottom:4px;">
+                      <span class="badge badge-b">${esc(t.category)}</span>
+                      <span class="badge badge-neutral">${esc(t.maturity)}</span>
+                    </div>
+                    <h3 class="card-title" style="margin-bottom:2px;">${esc(t.name)}</h3>
+                    <p class="tldr-line clamp-1">${esc(t.key_metrics)}</p>
+                  </div>
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-collapse">
+                  <div class="acc-inner">
+                    <div class="acc-body">
+                      <p class="muted-xs" style="margin-bottom:6px;">代表推动方：${esc(t.developer)}</p>
+                      <div class="takeaway-box" style="margin-top:0;margin-bottom:8px;"><strong>核心工程指标：</strong>${esc(t.key_metrics)}</div>
+                      <p class="card-body dual-text">${esc(STATE.level === 'basic' ? t.basic : t.advanced)}</p>
+                      <div class="pill-row">
+                        ${(t.linked_actives || []).map((aid) => {
+                          const a = kg.actives.find((x) => x.id === aid);
+                          return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">分子：${esc(a.cn_name.split('（')[0])}</button>` : '';
+                        }).join('')}
+                        ${(t.linked_dossiers || []).map((did) => {
+                          const d = kg.dossiers.find((x) => x.id === did);
+                          return d ? `<button type="button" class="entity-pill" data-open-entity="dossier:${d.id}">单品：${esc(d.name.split('（')[0])}</button>` : '';
+                        }).join('')}
+                      </div>
+                      ${renderCitations(t.citations)}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -1210,25 +1348,24 @@
       return matchesSearch(`${a.cn_name} ${a.inci} ${(a.aliases || []).join(' ')} ${a.cas} ${a.category} ${prodsText} ${usageText}`, q);
     });
 
-    // Tier-2: Also match local base excipients/solvents/preservatives when user searches by name
     const baseHits = q && window.DermaINCI?.searchBaseIngredients ? window.DermaINCI.searchBaseIngredients(q) : [];
 
     if (!filtered.length) {
       const hasOtherCat = STATE.activeCatChip !== 'all';
       listEl.innerHTML = `
-        ${baseHits.length ? baseHits.map((b, idx) => `
+        ${baseHits.length ? baseHits.map((b) => `
           <button type="button" class="card card-interactive" data-open-base="${esc(b.id)}">
             <div>
               <div class="card-top-row">
                 <span class="badge badge-neutral">配方基质 / 助剂词条</span>
-                ${b.isAnchor1Pct ? '<span class="badge badge-c">~1% 浓度参照锚点</span>' : ''}
+                ${b.isAnchor1Pct ? '<span class="badge badge-c">~1% 锚点</span>' : ''}
               </div>
               <h3 class="card-title">${highlightMatch(b.cn, q)}</h3>
-              <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(b.canonical, q)}</p>
-              <p class="card-body">${esc(b.role)}${b.riskTag ? ` · ${esc(b.riskTag)}` : ''}</p>
+              <p class="muted-xs" style="margin-bottom:4px;">INCI: ${highlightMatch(b.canonical, q)}</p>
+              <p class="tldr-line clamp-1">${esc(b.role)}</p>
             </div>
             <div class="pill-row">
-              <span class="signal-tag">点此展开基质详解与 PubChem 实时查询 ↗</span>
+              <span class="signal-tag">点此展开详解 ↗</span>
             </div>
           </button>
         `).join('') : ''}
@@ -1262,7 +1399,6 @@
         renderScienceStage();
       });
 
-      // Tier-3: Automatically query NIH PubChem + Europe PMC + ClinicalTrials in-place!
       if (q.length >= 2) {
         triggerAutoLiveMoleculeLookup(q, $('#active-live-fallback-slot', listEl));
       }
@@ -1272,24 +1408,22 @@
     listEl.innerHTML = filtered.map((a) => {
       const reps = a.representative_products || [];
       const brandPreview = reps.slice(0, 2).map((p) => shortBrandLabel(p.brand)).join(' · ');
-      const shortTiming = a.usage_guide ? a.usage_guide.timing.split('（')[0].split('，')[0] : '';
       const ctxVerdict = window.DermaRoutine?.evaluateActivesForContext([a.id], STATE.skinContexts);
+      const tldr = tldrSentence(STATE.level === 'basic' ? a.basic : a.advanced, 50);
       return `
         <button type="button" class="card card-interactive" data-open-entity="active:${a.id}">
           <div>
             <div class="card-top-row">
-              <span class="badge ${gradeBadgeClass(a.grade)}">${esc(gradeShortText(a.grade))}</span>
-              <span class="muted-xs" style="margin:0;">${esc(formatMw(a.mw_da))} · ${esc(a.cas)}</span>
+              <span class="badge ${gradeBadgeClass(a.grade)}">GRADE ${esc(a.grade)}</span>
+              <span class="muted-xs" style="margin:0;">${esc(formatMw(a.mw_da))} · ${esc(a.typical_conc.split('（')[0])}</span>
             </div>
-            <h3 class="card-title">${highlightMatch(a.cn_name, STATE.activeFilter)}</h3>
-            <p class="muted-xs" style="margin-bottom:6px;">INCI: ${highlightMatch(a.inci, STATE.activeFilter)} · ${esc(a.category)}</p>
-            <p class="card-body dual-text clamp-2">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
+            <h3 class="card-title" style="margin-bottom:2px;">${highlightMatch(a.cn_name, STATE.activeFilter)}</h3>
+            <p class="muted-xs" style="margin-bottom:4px;">${highlightMatch(a.inci, STATE.activeFilter)} · ${esc(a.category)}</p>
+            <p class="tldr-line clamp-1 dual-text">${esc(tldr)}</p>
           </div>
           <div class="pill-row">
             ${renderContextBadge(ctxVerdict)}
-            <span class="signal-tag">起效比例：${esc(a.typical_conc.split('（')[0])}</span>
-            ${shortTiming ? `<span class="signal-tag">${esc(shortTiming)}</span>` : ''}
-            ${reps.length ? `<span class="badge badge-a">涉及：${esc(brandPreview)} 等 ${reps.length} 款 ↗</span>` : ''}
+            ${reps.length ? `<span class="badge badge-a">${esc(brandPreview)} 等 ${reps.length} 款 · 用法与比例 ↗</span>` : ''}
           </div>
         </button>
       `;
@@ -1297,7 +1431,7 @@
   }
 
   // =========================================================================
-  // TAB 3: DOSSIERS (4-Card Products / History Museum / NMPA 26 Tiers)
+  // TAB 3: DOSSIERS (20% Scannable Cards & History/NMPA Accordions -> 80% Drawer)
   // =========================================================================
   function renderDossiersStage() {
     const stage = $('#dossiers-stage');
@@ -1308,10 +1442,10 @@
       const isAdv = STATE.level === 'advanced';
       stage.innerHTML = `
         <button type="button" class="bench-strip" data-explain-grade="A" style="margin-bottom:12px;">
-          <span class="badge badge-reg">四卡分离 · 零单一总分</span>
+          <span class="badge badge-reg">四卡分离</span>
           <span class="bench-strip-text">${isAdv
-            ? '包装版本脊柱锁定区域与配料指纹 · 物理隔离客观定级与本机手账'
-            : '拒绝虚假红绿灯打分 · 每款拆解配料分界/工艺/功效/手账四张明白卡'
+            ? '零单一总分 · 包装指纹与本机手账物理隔离'
+            : '零红绿灯打分 · 点击单品展开四维标签卡'
           }</span>
           <span class="bench-strip-arrow" aria-hidden="true">?</span>
         </button>
@@ -1320,26 +1454,23 @@
             const hasLocalNote = Boolean(STATE.sensoryJournal[d.id]);
             const inShelf = isBottleInShelf(`bottle-dossier-${d.id}`);
             const ctxVerdict = window.DermaRoutine?.evaluateDossierForContext(d, STATE.skinContexts);
+            const tldr = tldrSentence(isAdv ? d.engineering.solvent_emulsion : d.rheology_baseline.note, 48);
             return `
               <button type="button" class="card card-interactive" data-open-entity="dossier:${d.id}">
                 <div>
                   <div class="card-top-row">
-                    <span class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)}">临床证据 ${esc(gradeShortText(d.evidence_risk.clinical_grade))}</span>
+                    <span class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)}">临床 GRADE ${esc(d.evidence_risk.clinical_grade)}</span>
                     <span class="badge badge-neutral">${esc(d.category)}</span>
                   </div>
-                  <h3 class="card-title">${esc(d.brand)} · ${esc(d.name)}</h3>
-                  <p class="muted-xs" style="margin-bottom:6px;">${isAdv
-                    ? `脊柱指纹：${esc(d.spine.fingerprint)} · ${esc(d.spine.market)}`
-                    : `适用定位：${esc(d.engineering.target_pathways.slice(0, 2).join(' / '))}`
-                  }</p>
-                  <p class="card-body dual-text clamp-2">${esc(isAdv ? d.engineering.solvent_emulsion : d.rheology_baseline.note)}</p>
+                  <h3 class="card-title" style="margin-bottom:2px;">${esc(d.brand)} · ${esc(d.name)}</h3>
+                  <p class="tldr-line clamp-1 dual-text">${esc(tldr)}</p>
                 </div>
                 <div class="pill-row">
                   ${renderContextBadge(ctxVerdict)}
-                  ${inShelf ? '<span class="badge badge-a">已在排程中 ✓</span>' : ''}
-                  <span class="signal-tag">黏度 L${d.engineering.viscosity_level} · ${esc(d.engineering.viscosity_label.split('（')[0])}</span>
-                  ${d.diff_comparison ? '<span class="signal-tag">含跨代/跨国 Diff</span>' : ''}
-                  ${hasLocalNote ? '<span class="badge badge-neutral">已记个人肤感</span>' : ''}
+                  ${inShelf ? '<span class="badge badge-a">已在排程 ✓</span>' : ''}
+                  <span class="signal-tag">黏度 L${d.engineering.viscosity_level}</span>
+                  ${d.diff_comparison ? '<span class="signal-tag">含 Diff</span>' : ''}
+                  ${hasLocalNote ? '<span class="badge badge-neutral">已记手账</span>' : ''}
                 </div>
               </button>
             `;
@@ -1355,59 +1486,93 @@
         <div class="section-head" style="margin-top:4px;">
           <div>
             <h3 class="section-title">活性成分代际演进树</h3>
-            <p class="section-sub">辨别真实代际跃升还是旧瓶装新酒</p>
+            <p class="section-sub">点任意演进树展开各代际突破时间线</p>
           </div>
         </div>
         <div class="card-stack">
-          ${hist.ingredient_evolution_trees.map((tree) => `
-            <article class="card">
-              <h4 class="card-title">${esc(tree.title)}</h4>
-              <p class="muted-xs" style="margin-bottom:12px;">${esc(tree.summary)}</p>
-              <div class="timeline-list">
-                ${tree.nodes.map((n) => `
-                  <div class="timeline-card" style="box-shadow:none;background:var(--bg);">
+          ${hist.ingredient_evolution_trees.map((tree, idx) => {
+            const accId = `evo-${idx}`;
+            const isOpen = STATE.openAccordions.has(accId);
+            return `
+              <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${accId}">
+                <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+                  <div style="min-width:0;">
                     <div class="card-top-row" style="margin-bottom:4px;">
-                      <span class="badge badge-a">${esc(n.year)}</span>
-                      <span class="muted-xs" style="margin:0;font-weight:600;">${esc(n.stage)}</span>
+                      <span class="badge badge-a">${tree.nodes.length} 代演进</span>
                     </div>
-                    <p class="card-body">${esc(n.desc)}</p>
+                    <h4 class="card-title" style="margin-bottom:2px;">${esc(tree.title)}</h4>
+                    <p class="tldr-line clamp-1">${esc(tree.summary)}</p>
                   </div>
-                `).join('')}
-              </div>
-            </article>
-          `).join('')}
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-collapse">
+                  <div class="acc-inner">
+                    <div class="acc-body">
+                      <div class="timeline-list">
+                        ${tree.nodes.map((n) => `
+                          <div class="timeline-card" style="box-shadow:none;background:var(--bg);">
+                            <div class="card-top-row" style="margin-bottom:4px;">
+                              <span class="badge badge-a">${esc(n.year)}</span>
+                              <span class="muted-xs" style="margin:0;font-weight:600;">${esc(n.stage)}</span>
+                            </div>
+                            <p class="card-body">${esc(n.desc)}</p>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
 
         <div class="section-head">
           <div>
-            <h3 class="section-title">经典大单品迭代家族树（Original → Vn → Flankers）</h3>
-            <p class="section-sub">借鉴 Fragrantica 谱系思路，逐代拆解配方增删沿革</p>
+            <h3 class="section-title">经典大单品迭代家族树</h3>
+            <p class="section-sub">点任意经典系列展开历代增删配方沿革</p>
           </div>
         </div>
         <div class="card-stack">
-          ${hist.product_family_trees.map((fam) => `
-            <article class="card">
-              <div class="card-top-row">
-                <span class="badge badge-b">始于 ${fam.origin_year}</span>
-                <span class="muted-xs" style="margin:0;">${esc(fam.brand)}</span>
-              </div>
-              <h4 class="card-title">${esc(fam.product)}</h4>
-              <div class="timeline-list" style="margin-top:10px;">
-                ${fam.versions.map((v) => `
-                  <div class="timeline-card" style="box-shadow:none;background:var(--bg);">
-                    <div class="card-top-row" style="margin-bottom:3px;">
-                      <span class="badge badge-neutral">${esc(v.ver)}</span>
-                      <strong style="font-size:0.83rem;">${esc(v.title)}</strong>
+          ${hist.product_family_trees.map((fam, idx) => {
+            const accId = `fam-${idx}`;
+            const isOpen = STATE.openAccordions.has(accId);
+            return `
+              <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${accId}">
+                <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+                  <div style="min-width:0;">
+                    <div class="card-top-row" style="margin-bottom:4px;">
+                      <span class="badge badge-b">始于 ${fam.origin_year}</span>
+                      <span class="muted-xs" style="margin:0;">${esc(fam.brand)} · ${fam.versions.length} 代</span>
                     </div>
-                    <p class="card-body">${esc(v.diff)}</p>
+                    <h4 class="card-title" style="margin-bottom:2px;">${esc(fam.product)}</h4>
+                    <p class="tldr-line clamp-1">最新：${esc(fam.versions[fam.versions.length - 1]?.title || '')}</p>
                   </div>
-                `).join('')}
-              </div>
-              <div class="pill-row">
-                ${fam.flankers.map((fl) => `<span class="signal-tag">衍生线：${esc(fl)}</span>`).join('')}
-              </div>
-            </article>
-          `).join('')}
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-collapse">
+                  <div class="acc-inner">
+                    <div class="acc-body">
+                      <div class="timeline-list">
+                        ${fam.versions.map((v) => `
+                          <div class="timeline-card" style="box-shadow:none;background:var(--bg);">
+                            <div class="card-top-row" style="margin-bottom:3px;">
+                              <span class="badge badge-neutral">${esc(v.ver)}</span>
+                              <strong style="font-size:0.83rem;">${esc(v.title)}</strong>
+                            </div>
+                            <p class="card-body">${esc(v.diff)}</p>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <div class="pill-row">
+                        ${fam.flankers.map((fl) => `<span class="signal-tag">衍生线：${esc(fl)}</span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
       return;
@@ -1415,24 +1580,36 @@
 
     if (STATE.dossiersSub === 'nmpa') {
       stage.innerHTML = `
-        <div class="principle-banner" style="margin-bottom:12px;">
-          <div class="principle-head">
-            <span class="badge badge-reg">《化妆品功效宣称评价规范》+ 2026年第70号公告</span>
-          </div>
-          <p class="principle-copy">中国将 26 类化妆品功效划分为四个法定验证梯队。读懂这张表，就能一眼识破“普通备案面霜越界吹淡斑”或“拿原料论文冒充成品人体实测”。</p>
-        </div>
+        <p class="section-sub" style="margin:0 2px 12px;">${termTipHtml('NMPA', 'NMPA')} 将 26 类化妆品功效分为 4 个法定验证梯队 · 点任意梯队展开对应清单</p>
         <div class="card-stack">
-          ${kg.nmpa_efficacy_tiers.map((t, idx) => `
-            <article class="card">
-              <div class="card-top-row">
-                <span class="badge ${idx === 0 ? 'badge-a' : idx === 1 ? 'badge-b' : idx === 2 ? 'badge-c' : 'badge-d'}">${esc(t.tier)}</span>
-              </div>
-              <p class="card-body" style="margin-bottom:9px;">${esc(t.requirement)}</p>
-              <div class="pill-row">
-                ${t.categories.map((c) => `<span class="signal-tag">${esc(c)}</span>`).join('')}
-              </div>
-            </article>
-          `).join('')}
+          ${kg.nmpa_efficacy_tiers.map((t, idx) => {
+            const accId = `nmpa-${idx}`;
+            const isOpen = STATE.openAccordions.has(accId);
+            return `
+              <article class="acc-item${isOpen ? ' open' : ''}" data-acc-id="${accId}">
+                <button type="button" class="acc-trigger" aria-expanded="${isOpen}">
+                  <div style="min-width:0;">
+                    <div class="card-top-row" style="margin-bottom:4px;">
+                      <span class="badge ${idx === 0 ? 'badge-a' : idx === 1 ? 'badge-b' : idx === 2 ? 'badge-c' : 'badge-d'}">${esc(t.tier)}</span>
+                      <span class="muted-xs" style="margin:0;">含 ${t.categories.length} 类功效</span>
+                    </div>
+                    <p class="tldr-line clamp-1" style="color:var(--ink-1);font-weight:500;">${esc(tldrSentence(t.requirement, 46))}</p>
+                  </div>
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="acc-collapse">
+                  <div class="acc-inner">
+                    <div class="acc-body">
+                      <p class="card-body" style="margin-bottom:9px;">${esc(t.requirement)}</p>
+                      <div class="pill-row">
+                        ${t.categories.map((c) => `<span class="signal-tag">${esc(c)}</span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -1455,31 +1632,36 @@
       stage.innerHTML = `
         <div class="card" style="margin-bottom:12px;">
           <div class="card-top-row">
-            <h3 class="card-title-sm">6 规则 INCI 语法解析与浓度分界透视器</h3>
-            <span class="badge badge-reg">粘贴即自动解析</span>
+            <h3 class="card-title-sm">6 规则 ${termTipHtml('INCI', 'INCI')} 透视器</h3>
+            <button type="button" class="qtag${STATE.obfBoxOpen ? ' active' : ''}" id="btn-toggle-obf-panel" style="padding:3px 9px;font-size:0.72rem;" aria-expanded="${STATE.obfBoxOpen}">
+              ${STATE.obfBoxOpen ? '收起条码库 ↑' : '查全球条码库 ↓'}
+            </button>
           </div>
-          <p class="muted-xs" style="margin-bottom:10px;">
-            iPhone 技巧：长按下方配料框 → 点「扫描文本 (Live Text)」对准瓶身即刻自动出报告；也可先检索全球公开美妆库一键载入。
+          <p class="muted-xs" style="margin-bottom:8px;">
+            粘贴或长按「扫描文本」即自动识别 ${termTipHtml('0.1%分界线', '0.1%/1%分界')} 与 ${termTipHtml('Fail-Closed', 'Fail-Closed')}。
           </p>
 
-          <form class="live-search-form" id="obf-search-form" style="margin-top:0;margin-bottom:10px;">
-            <div class="search-field" style="flex:1;">
-              <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-              </svg>
-              <input type="search" class="unified-search-input" id="obf-query-input" value="${esc(STATE.obfResults?.query || '')}" placeholder="查全球公开库：品牌品名或条码（如 CeraVe）" autocomplete="off">
-              <button type="button" class="search-clear${STATE.obfResults?.query ? ' visible' : ''}" id="btn-clear-obf" aria-label="清空公开库搜索" tabindex="-1">×</button>
-            </div>
-            <button type="submit" class="btn-secondary" id="btn-obf-search">查公开库</button>
-          </form>
-
-          <div class="collapsible-panel${STATE.obfResults ? ' open' : ''}" id="obf-results-collapse" aria-hidden="${!STATE.obfResults}">
+          <div class="collapsible-panel${STATE.obfBoxOpen ? ' open' : ''}" id="obf-panel-collapse" aria-hidden="${!STATE.obfBoxOpen}">
             <div class="collapsible-inner">
-              <div id="obf-results-box"></div>
+              <form class="live-search-form" id="obf-search-form" style="margin-top:0;margin-bottom:10px;">
+                <div class="search-field" style="flex:1;">
+                  <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                  </svg>
+                  <input type="search" class="unified-search-input" id="obf-query-input" value="${esc(STATE.obfResults?.query || '')}" placeholder="品牌品名或条码（如 CeraVe）" autocomplete="off">
+                  <button type="button" class="search-clear${STATE.obfResults?.query ? ' visible' : ''}" id="btn-clear-obf" aria-label="清空公开库搜索" tabindex="-1">×</button>
+                </div>
+                <button type="submit" class="btn-secondary" id="btn-obf-search">查库</button>
+              </form>
+              <div class="collapsible-panel${STATE.obfResults ? ' open' : ''}" id="obf-results-collapse" aria-hidden="${!STATE.obfResults}">
+                <div class="collapsible-inner">
+                  <div id="obf-results-box"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <textarea class="inci-textarea" id="inci-textarea" placeholder="粘贴或输入中文/英文配料表，系统自动完成分词、0.1%/1% 浓度分界、30+ 精油致敏原与 Fail-Closed 熔断核验…">${esc(STATE.inciInput)}</textarea>
+          <textarea class="inci-textarea" id="inci-textarea" placeholder="粘贴中文或英文配料表，自动出报告…">${esc(STATE.inciInput)}</textarea>
 
           <div class="quick-tags" style="margin-top:8px;" aria-label="示范配方（再点一次可收回）">
             ${samples.map((s) => `<button type="button" class="qtag${STATE.activeSampleId === s.id ? ' active' : ''}" data-inci-sample="${s.id}">${esc(s.label)}</button>`).join('')}
@@ -2112,9 +2294,20 @@
       });
     }
 
-    // Open Beauty Facts Live Search with unified clear button & smooth collapse
+    // Collapsible Open Beauty Facts global lookup toggle ("此刻没用的，就不出现")
+    const obfToggleBtn = $('#btn-toggle-obf-panel', stage);
     const obfInput = $('#obf-query-input', stage);
     const obfClear = $('#btn-clear-obf', stage);
+    if (obfToggleBtn) {
+      obfToggleBtn.addEventListener('click', () => {
+        STATE.obfBoxOpen = !STATE.obfBoxOpen;
+        obfToggleBtn.classList.toggle('active', STATE.obfBoxOpen);
+        obfToggleBtn.setAttribute('aria-expanded', String(STATE.obfBoxOpen));
+        obfToggleBtn.textContent = STATE.obfBoxOpen ? '收起条码库 ↑' : '查全球条码库 ↓';
+        setCollapsible('#obf-panel-collapse', STATE.obfBoxOpen);
+        if (STATE.obfBoxOpen) obfInput?.focus();
+      });
+    }
     if (obfInput) {
       obfInput.addEventListener('input', () => syncClearButton(obfInput, obfClear));
     }
@@ -2324,12 +2517,23 @@
         ` : '')}
 
         ${r.summary.exposureAlerts.length ? `
-          <div class="four-card-block" style="margin-top:10px;margin-bottom:10px;">
-            <div class="four-card-num" style="margin-bottom:6px;">场景化毒理暴露提示（风险 = 危害 × 暴露量）</div>
-            <ul class="sci-list" style="margin-top:0;">
-              ${r.summary.exposureAlerts.map((e) => `<li><strong>#${e.rank} ${esc(e.name)}：</strong>${esc(e.detail)}</li>`).join('')}
-            </ul>
-          </div>
+          <article class="acc-item" style="margin-top:10px;margin-bottom:10px;box-shadow:none;">
+            <button type="button" class="acc-trigger" aria-expanded="false" style="padding:10px 12px;">
+              <div>
+                <span class="four-card-num" style="margin:0;">场景化毒理暴露提示（${r.summary.exposureAlerts.length} 项 · 点此展开）</span>
+              </div>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="acc-collapse">
+              <div class="acc-inner">
+                <div class="acc-body">
+                  <ul class="sci-list" style="margin-top:0;">
+                    ${r.summary.exposureAlerts.map((e) => `<li><strong>#${e.rank} ${esc(e.name)}：</strong>${esc(e.detail)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
         ` : ''}
 
         <div style="margin-top:10px;">
@@ -2415,7 +2619,7 @@
   }
 
   // =========================================================================
-  // TAB 5: GLOBAL LIVE FEED & ON-DEMAND BIOMEDICAL SEARCH (Counts + Skeleton)
+  // TAB 5: GLOBAL LIVE FEED (20% Scannable Headlines -> 80% Abstract Accordion)
   // =========================================================================
   function getMergedFeedItems() {
     const cloud = STATE.feed?.items || [];
@@ -2477,7 +2681,6 @@
     listEl.innerHTML = filtered.slice(0, 42).map((it, idx) => {
       const feedKey = String(it.citation_id || it.title || idx).slice(0, 48);
       const summaryText = String(it.summary || '');
-      const isLong = summaryText.length > 115;
       const isExpanded = STATE.expandedFeedIds.has(feedKey);
       return `
         <article class="card feed-card">
@@ -2485,26 +2688,29 @@
             <button type="button" class="badge ${gradeBadgeClass(it.grade)} badge-explain" data-explain-grade="${esc(String(it.grade || '').toUpperCase())}">${esc(it.grade_label || gradeShortText(it.grade))}</button>
             <span class="muted-xs" style="margin:0;">${esc(it.published_at || '最新')}</span>
           </div>
-          <h3 class="card-title">${esc(it.title)}</h3>
+          <h3 class="card-title clamp-2" style="margin-bottom:4px;">${esc(it.title)}</h3>
           <p class="muted-xs" style="margin-bottom:4px;">
-            ${esc(it.source)} · ${esc(isAdv ? `${it.source_tier || ''} · ${it.topic_label || it.category_label}` : (it.topic_label || it.category_label))}
-            ${it.is_live_browser ? ' · <strong style="color:var(--accent-ink);">实时直连</strong>' : ''}
+            ${esc(it.source)} · ${esc(it.topic_label || it.category_label)}${it.cited_by ? ` · 被引 ${it.cited_by}` : ''}${it.is_live_browser ? ' · <strong style="color:var(--accent-ink);">实时直连</strong>' : ''}
           </p>
           ${it.boundary_note ? `
             <div class="feed-boundary-line">
-              <span><strong>${isAdv ? '方法学边界：' : '防坑提示：'}</strong>${esc(it.boundary_note)}</span>
+              <span class="clamp-1"><strong>${isAdv ? '边界：' : '提示：'}</strong>${esc(it.boundary_note)}</span>
             </div>
           ` : ''}
-          <p class="card-body${isLong && !isExpanded ? ' clamp-3' : ''}" data-feed-summary="${esc(feedKey)}">${esc(summaryText)}</p>
-          ${isLong ? `
-            <button type="button" class="expand-text-btn" data-toggle-feed="${esc(feedKey)}" aria-expanded="${isExpanded}">
-              ${isExpanded ? '收起摘要 ↑' : '展开完整摘要 ↓'}
+          <div class="collapsible-panel${isExpanded ? ' open' : ''}" data-feed-panel="${esc(feedKey)}" aria-hidden="${!isExpanded}">
+            <div class="collapsible-inner">
+              <div style="padding-top:4px;">
+                <p class="card-body">${esc(summaryText)}</p>
+                ${it.boundary_note ? `<p class="muted-xs" style="margin-top:5px;"><strong>完整方法学边界：</strong>${esc(it.boundary_note)}</p>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="feed-card-footer">
+            <button type="button" class="mini-acc-btn" data-toggle-feed="${esc(feedKey)}" aria-expanded="${isExpanded}">
+              ${isExpanded ? '收起摘要 ↑' : '展开摘要 ↓'}
             </button>
-          ` : ''}
-          <div class="cite-list">
-            <a class="cite-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
-              <span>直达权威原始出处核验${it.cited_by ? `（被引 ${it.cited_by} 次）` : ''}</span>
-              <span class="cite-code">${esc(it.citation_id)} ↗</span>
+            <a class="feed-ext-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
+              <span>${esc(it.citation_id || '核验原文')}</span> ↗
             </a>
           </div>
         </article>
@@ -2514,13 +2720,14 @@
     $$('[data-toggle-feed]', listEl).forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.toggleFeed;
-        const pEl = btn.previousElementSibling;
+        const card = btn.closest('.feed-card');
+        const panel = card ? $('[data-feed-panel]', card) : null;
         const willExpand = !STATE.expandedFeedIds.has(key);
         if (willExpand) STATE.expandedFeedIds.add(key);
         else STATE.expandedFeedIds.delete(key);
-        if (pEl) pEl.classList.toggle('clamp-3', !willExpand);
+        if (panel) setCollapsible(panel, willExpand);
         btn.setAttribute('aria-expanded', String(willExpand));
-        btn.textContent = willExpand ? '收起摘要 ↑' : '展开完整摘要 ↓';
+        btn.textContent = willExpand ? '收起摘要 ↑' : '展开摘要 ↓';
       });
     });
 
@@ -2986,6 +3193,7 @@
 
     STATE.openSheetContext = null;
     STATE.sheetHistory = [];
+    hideTermTooltip();
     $('#btn-settings')?.classList.remove('active');
     backdrop.classList.remove('visible');
     dialog.style.transform = '';
@@ -3016,7 +3224,10 @@
     let currentY = 0;
     let dragging = false;
 
+    const isMobileSheet = () => window.innerWidth < 768;
+
     const beginDrag = (y) => {
+      if (!isMobileSheet()) return;
       dragging = true;
       startY = y;
       lastY = y;
@@ -3058,20 +3269,20 @@
       }
     };
 
-    // Handle + Header drag
+    // Handle + Header drag (Mobile Bottom Sheet only)
     [zone, header].forEach((el) => {
       if (!el) return;
       el.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button')) return;
+        if (!isMobileSheet() || e.target.closest('button')) return;
         beginDrag(e.touches[0].clientY);
       }, { passive: true });
       el.addEventListener('touchmove', (e) => moveDrag(e.touches[0].clientY), { passive: true });
       el.addEventListener('touchend', endDrag);
     });
 
-    // Pointer drag on handle for desktop mouse testing
+    // Pointer drag on handle for mobile-width mouse testing
     zone.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
+      if (!isMobileSheet() || e.pointerType === 'touch') return;
       zone.setPointerCapture(e.pointerId);
       beginDrag(e.clientY);
     });
@@ -3089,13 +3300,13 @@
       let bodyTouchStartY = 0;
       let canPullSheet = false;
       bodyEl.addEventListener('touchstart', (e) => {
-        if (e.target.closest('input[type="range"]')) { canPullSheet = false; return; }
+        if (!isMobileSheet() || e.target.closest('input[type="range"]')) { canPullSheet = false; return; }
         bodyTouchStartY = e.touches[0].clientY;
         canPullSheet = bodyEl.scrollTop <= 0;
       }, { passive: true });
 
       bodyEl.addEventListener('touchmove', (e) => {
-        if (!canPullSheet) return;
+        if (!canPullSheet || !isMobileSheet()) return;
         const y = e.touches[0].clientY;
         const dy = y - bodyTouchStartY;
         if (!dragging && dy > 10 && bodyEl.scrollTop <= 0) {
@@ -3114,6 +3325,39 @@
     }
   }
 
+  function bindDrawerTabs(bodyEl) {
+    if (!bodyEl) return;
+    const tabs = $$('.drawer-tab', bodyEl);
+    const panes = $$('.drawer-pane', bodyEl);
+    if (!tabs.length || !panes.length) return;
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.classList.contains('active')) return;
+        const targetKey = tab.dataset.pane;
+        hideTermTooltip();
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        panes.forEach((pane) => {
+          const match = pane.dataset.pane === targetKey;
+          pane.hidden = !match;
+          if (match) {
+            runMotion(pane, [
+              { opacity: 0, transform: 'translate3d(0, 6px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+            ], 160);
+          }
+        });
+        if (bodyEl.scrollTop > 120) {
+          bodyEl.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+      });
+    });
+  }
+
   function openEntitySheet(ref, navOpts = {}) {
     if (!STATE.kg || !ref) return;
     const [kind, id] = ref.split(':');
@@ -3126,106 +3370,121 @@
       const reps = a.representative_products || [];
       const ug = a.usage_guide;
       const ctxVerdict = window.DermaRoutine?.evaluateActivesForContext([a.id], STATE.skinContexts);
+      const activeText = STATE.level === 'basic' ? a.basic : a.advanced;
       const html = `
-        <div class="card-top-row" style="margin-bottom:10px;">
+        <div class="card-top-row" style="margin-bottom:8px;">
           <button type="button" class="badge ${gradeBadgeClass(a.grade)} badge-explain" data-explain-grade="${esc(String(a.grade || '').toUpperCase())}">${esc(a.grade_label)}</button>
           <span class="badge badge-neutral">MW ${esc(formatMw(a.mw_da))} · CAS ${esc(a.cas)}</span>
         </div>
-        <p class="muted-xs" style="margin-bottom:10px;">PCPC INCI: <strong>${esc(a.inci)}</strong> · 常见起效区间：${esc(a.typical_conc)}</p>
+        <p class="muted-xs" style="margin-bottom:6px;">${termTipHtml('INCI', 'INCI')}: <strong>${esc(a.inci)}</strong> · 起效区间：${esc(a.typical_conc)}</p>
+        <p class="tldr-line" style="margin-bottom:10px;">${esc(tldrSentence(activeText, 72))}</p>
 
         ${renderContextCallout(ctxVerdict)}
 
-        <div class="four-card-block">
-          <div class="four-card-num" style="margin-bottom:5px;">${STATE.level === 'basic' ? '通俗基础版机理' : '硬核进阶版药理与构效机制'}</div>
-          <p class="card-body dual-text">${esc(STATE.level === 'basic' ? a.basic : a.advanced)}</p>
+        <div class="drawer-tabs" role="tablist" aria-label="活性分子详情分页">
+          <button type="button" class="drawer-tab active" role="tab" aria-selected="true" data-pane="usage">核心与用法</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-pane="brands">品牌与配方 (${reps.length})</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-pane="evidence">法规与文献</button>
         </div>
 
-        ${(fg || reps.length) ? `
-        <div class="four-card-block">
-          <div class="four-card-head">
-            <span class="four-card-num">涉及化妆品牌、代表产品与配方比例</span>
-            <span class="badge badge-a">收录 ${reps.length} 款代表品</span>
+        <div class="drawer-pane" data-pane="usage">
+          <div class="four-card-block">
+            <div class="four-card-num" style="margin-bottom:5px;">${STATE.level === 'basic' ? '通俗基础版机理' : '硬核进阶版药理与构效机制'}</div>
+            <p class="card-body dual-text">${esc(activeText)}</p>
           </div>
-          ${fg ? `
-            <div class="takeaway-box" style="margin-top:0;margin-bottom:8px;font-size:0.8rem;">
-              <div><strong>有效浓度阶梯：</strong>${esc(fg.effective_range)}</div>
-              <div style="margin-top:4px;"><strong>经典协同比例：</strong>${esc(fg.golden_ratio)}</div>
-              <div style="margin-top:4px;color:var(--ink-2);"><strong>配方防坑提示：</strong>${esc(fg.formulation_notes)}</div>
+
+          ${ug ? `
+          <div class="four-card-block">
+            <div class="four-card-head">
+              <span class="four-card-num">科学使用说明（时段 · 频次 · 步骤 · 避坑）</span>
+              <span class="badge badge-reg">实操指南</span>
+            </div>
+            <div class="usage-grid">
+              <div class="usage-cell">
+                <span class="usage-cell-lbl">推荐时段</span>
+                ${esc(ug.timing)}
+              </div>
+              <div class="usage-cell">
+                <span class="usage-cell-lbl">使用频次与耐受</span>
+                ${esc(ug.frequency)}
+              </div>
+              <div class="usage-cell usage-cell-wide">
+                <span class="usage-cell-lbl">推荐用量与上脸步骤</span>
+                ${esc(ug.dosage_step)}
+              </div>
+              <div class="usage-cell usage-cell-wide">
+                <span class="usage-cell-lbl">黄金协同搭档</span>
+                ${esc(ug.pairing_do)}
+              </div>
+              <div class="usage-cell usage-cell-wide usage-cell-warn">
+                <span class="usage-cell-lbl">慎用、错开与特殊人群提醒</span>
+                ${esc(ug.pairing_avoid)}
+              </div>
+            </div>
+          </div>
+          ` : ''}
+        </div>
+
+        <div class="drawer-pane" data-pane="brands" hidden>
+          ${(fg || reps.length) ? `
+          <div class="four-card-block">
+            <div class="four-card-head">
+              <span class="four-card-num">涉及化妆品牌、代表产品与配方比例</span>
+              <span class="badge badge-a">收录 ${reps.length} 款</span>
+            </div>
+            ${fg ? `
+              <div class="takeaway-box" style="margin-top:0;margin-bottom:8px;font-size:0.8rem;">
+                <div><strong>有效浓度阶梯：</strong>${esc(fg.effective_range)}</div>
+                <div style="margin-top:4px;"><strong>经典协同比例：</strong>${esc(fg.golden_ratio)}</div>
+                <div style="margin-top:4px;color:var(--ink-2);"><strong>配方防坑提示：</strong>${esc(fg.formulation_notes)}</div>
+              </div>
+            ` : ''}
+            <div class="rep-prod-list">
+              ${reps.map((p) => `
+                <div class="rep-prod-item">
+                  <div class="rep-prod-head">
+                    <span class="rep-prod-brand">${esc(p.brand)}</span>
+                    ${p.dossier_id ? `<button type="button" class="entity-pill" style="padding:3px 8px;font-size:0.7rem;" data-open-entity="dossier:${esc(p.dossier_id)}">穿透四卡档案</button>` : ''}
+                  </div>
+                  <p class="rep-prod-name">${esc(p.product)}</p>
+                  <p class="rep-prod-ratio"><strong>配方比例：</strong>${esc(p.formula_ratio)}</p>
+                </div>
+              `).join('')}
+            </div>
+            <p class="muted-xs" style="margin-top:8px;">依据《商标法》第73条仅作客观科普列举，未公开商业机密比例项如实标注行业公开典型区间，无商业合作或带货导流。</p>
+          </div>
+          ` : '<p class="muted-xs">暂无收录代表产品。</p>'}
+        </div>
+
+        <div class="drawer-pane" data-pane="evidence" hidden>
+          <div class="four-card-block">
+            <div class="four-card-num" style="margin-bottom:6px;">四大市场独立法规状态（非单一打分）</div>
+            <ul class="sci-list" style="margin-top:0;">
+              <li><strong>中国 CN（${termTipHtml('NMPA', 'NMPA')}）：</strong>${esc(a.reg.CN)}</li>
+              <li><strong>欧盟 EU（${termTipHtml('SCCS', 'SCCS')}）：</strong>${esc(a.reg.EU)}</li>
+              <li><strong>美国 US：</strong>${esc(a.reg.US)}</li>
+              <li><strong>加拿大 CA：</strong>${esc(a.reg.CA)}</li>
+            </ul>
+          </div>
+
+          <div class="four-card-block">
+            <div class="four-card-num" style="margin-bottom:6px;">场景化暴露与使用边界提醒</div>
+            <ul class="sci-list" style="margin-top:0;">
+              ${(a.exposure_notes || []).map((n) => `<li>${esc(n)}</li>`).join('')}
+            </ul>
+          </div>
+
+          ${linkedDossiers.length ? `
+            <div class="pill-row" style="margin-bottom:10px;">
+              ${linkedDossiers.map((d) => `<button type="button" class="entity-pill" data-open-entity="dossier:${d.id}">代表单品档案：${esc(d.name.split('（')[0])}</button>`).join('')}
             </div>
           ` : ''}
-          <div class="rep-prod-list">
-            ${reps.map((p) => `
-              <div class="rep-prod-item">
-                <div class="rep-prod-head">
-                  <span class="rep-prod-brand">${esc(p.brand)}</span>
-                  ${p.dossier_id ? `<button type="button" class="entity-pill" style="padding:3px 8px;font-size:0.7rem;" data-open-entity="dossier:${esc(p.dossier_id)}">穿透四卡档案</button>` : ''}
-                </div>
-                <p class="rep-prod-name">${esc(p.product)}</p>
-                <p class="rep-prod-ratio"><strong>配方比例：</strong>${esc(p.formula_ratio)}</p>
-              </div>
-            `).join('')}
-          </div>
-          <p class="muted-xs" style="margin-top:8px;">依据《商标法》第73条仅作客观科普列举，未公开商业机密比例项如实标注行业公开典型区间，无商业合作或带货导流。</p>
+
+          ${renderCitations(a.citations)}
         </div>
-        ` : ''}
-
-        ${ug ? `
-        <div class="four-card-block">
-          <div class="four-card-head">
-            <span class="four-card-num">科学使用说明（时段 · 频次 · 步骤 · 避坑）</span>
-            <span class="badge badge-reg">实操指南</span>
-          </div>
-          <div class="usage-grid">
-            <div class="usage-cell">
-              <span class="usage-cell-lbl">推荐时段</span>
-              ${esc(ug.timing)}
-            </div>
-            <div class="usage-cell">
-              <span class="usage-cell-lbl">使用频次与耐受</span>
-              ${esc(ug.frequency)}
-            </div>
-            <div class="usage-cell usage-cell-wide">
-              <span class="usage-cell-lbl">推荐用量与上脸步骤</span>
-              ${esc(ug.dosage_step)}
-            </div>
-            <div class="usage-cell usage-cell-wide">
-              <span class="usage-cell-lbl">黄金协同搭档</span>
-              ${esc(ug.pairing_do)}
-            </div>
-            <div class="usage-cell usage-cell-wide usage-cell-warn">
-              <span class="usage-cell-lbl">慎用、错开与特殊人群提醒</span>
-              ${esc(ug.pairing_avoid)}
-            </div>
-          </div>
-        </div>
-        ` : ''}
-
-        <div class="four-card-block">
-          <div class="four-card-num" style="margin-bottom:6px;">四大市场独立法规状态（非单一打分）</div>
-          <ul class="sci-list" style="margin-top:0;">
-            <li><strong>中国 CN：</strong>${esc(a.reg.CN)}</li>
-            <li><strong>欧盟 EU：</strong>${esc(a.reg.EU)}</li>
-            <li><strong>美国 US：</strong>${esc(a.reg.US)}</li>
-            <li><strong>加拿大 CA：</strong>${esc(a.reg.CA)}</li>
-          </ul>
-        </div>
-
-        <div class="four-card-block">
-          <div class="four-card-num" style="margin-bottom:6px;">场景化暴露与使用边界提醒</div>
-          <ul class="sci-list" style="margin-top:0;">
-            ${(a.exposure_notes || []).map((n) => `<li>${esc(n)}</li>`).join('')}
-          </ul>
-        </div>
-
-        ${linkedDossiers.length ? `
-          <div class="pill-row" style="margin-bottom:10px;">
-            ${linkedDossiers.map((d) => `<button type="button" class="entity-pill" data-open-entity="dossier:${d.id}">代表单品档案：${esc(d.name.split('（')[0])}</button>`).join('')}
-          </div>
-        ` : ''}
-
-        ${renderCitations(a.citations)}
       `;
       openSheet('规范活性分子专论 · Canonical Active', a.cn_name, html, { type: 'entity', ref }, navOpts);
+      bindDrawerTabs($('#sheet-body'));
       return;
     }
 
@@ -3288,154 +3547,176 @@
         : d.concentration_boundary.anchor_index;
 
       const html = `
+        <div class="card-top-row" style="margin-bottom:8px;">
+          <span class="badge badge-neutral">${esc(d.spine.market)} · ${esc(d.dossier_version)}</span>
+          <button type="button" class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)} badge-explain" data-explain-grade="${esc(String(d.evidence_risk.clinical_grade || '').toUpperCase())}">${esc(gradeShortText(d.evidence_risk.clinical_grade))}</button>
+        </div>
+        <p class="tldr-line" style="margin-bottom:8px;">${esc(tldrSentence(d.summary, 70))}</p>
+
         ${renderContextCallout(ctxVerdict)}
 
-        <div class="dossier-spine-box">
-          <strong>物理包装版本脊柱（Pack Versioning Spine）：</strong><br>
-          市场版本：${esc(d.spine.market)}｜档案版本：${esc(d.dossier_version)}<br>
-          备案/合规说明：${esc(d.spine.reg_no)}<br>
-          版本锚点：${esc(d.spine.gtin_note)}
-        </div>
-
         ${bottleObj ? `
-          <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+          <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
             <button type="button" class="btn-shelf-toggle${inShelf ? ' in-shelf' : ''}" id="btn-dossier-shelf-toggle" aria-pressed="${inShelf}">
               ${inShelf ? '已在我的冲突排程中 ✓（再点可移出）' : '+ 加入我的冲突排程'}
             </button>
           </div>
         ` : ''}
 
-        <!-- CARD 1: COMPLIANCE INCI & BOUNDARY (Interactive Tokens!) -->
-        <section class="four-card-block" id="dossier-card-1">
-          <div class="four-card-head">
-            <span class="four-card-num">第一卡 · 合规配料与浓度分界线</span>
-            <span class="badge badge-c">${esc(d.concentration_boundary.rule.split('（')[0])}</span>
-          </div>
-          <p class="muted-xs" style="margin-bottom:6px;">${esc(d.concentration_boundary.note)}</p>
-          <p class="muted-xs" style="margin-bottom:6px;color:var(--accent-ink);">点高亮活性物可直达专论，点任意基质词元可展开职能（再点收回）：</p>
-          <div class="inci-flow">
-            ${dTokens.map((t, idx) => {
-              const divider = idx === dBoundaryIdx
-                ? `<div class="boundary-divider">${d.ingredients.some((x) => x.startsWith('---')) ? '▼ 中国法规 0.1% 其他微量成分强制分界线（以下排序无浓度高低含义）▼' : '▼ ~1% 浓度经验推算锚点 ▼'}</div>`
-                : '';
-              const cls = t.isNano || t.allergens.length ? 'is-warn' : (t.activeId ? 'is-active' : '');
-              const chipHtml = t.activeId
-                ? `<button type="button" class="inci-chip ${cls}" data-open-entity="active:${t.activeId}">#${t.rank} ${esc(t.display)} ↗</button>`
-                : `<button type="button" class="inci-chip ${cls}" data-inspect-idx="${idx}">#${t.rank} ${esc(t.display)}</button>`;
-              return divider + chipHtml;
-            }).join('')}
-          </div>
-          <div class="collapsible-panel" id="dossier-token-inspector-collapse" aria-hidden="true">
-            <div class="collapsible-inner">
-              <div class="inci-inspector-card" id="dossier-token-inspector-body"></div>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-secondary" id="btn-send-dossier-to-inci" style="min-height:34px;font-size:0.78rem;">在 6 规则 INCI 工具中打开完整报告 ↗</button>
-          </div>
-        </section>
+        <div class="drawer-tabs" role="tablist" aria-label="四卡分离档案分页">
+          <button type="button" class="drawer-tab active" role="tab" aria-selected="true" data-pane="inci">配料分界</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-pane="craft">配方工艺</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-pane="risk">功效风险</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-pane="sensory">肤感手账</button>
+        </div>
 
-        <!-- CARD 2: FORMULATION ENGINEERING & TECH LINKS + INLINE DIFF -->
-        <section class="four-card-block">
-          <div class="four-card-head">
-            <span class="four-card-num">第二卡 · 配方工程与技术双向互链</span>
-            <span class="badge badge-neutral">黏度 L${d.engineering.viscosity_level}</span>
-          </div>
-          <ul class="sci-list" style="margin-top:0;">
-            <li><strong>主攻通路：</strong>${esc(d.engineering.target_pathways.join(' / '))}</li>
-            <li><strong>剂型与溶剂体系：</strong>${esc(d.engineering.solvent_emulsion)}</li>
-            <li><strong>包材工程：</strong>${esc(d.engineering.packaging)}</li>
-            <li><strong>版本与工艺注记：</strong>${esc(d.engineering.version_diff_note)}</li>
-          </ul>
-          <div class="pill-row">
-            ${(d.engineering.linked_techs || []).map((tid) => {
-              const t = STATE.kg.technologies.find((x) => x.id === tid);
-              return t ? `<button type="button" class="entity-pill" data-open-entity="tech:${t.id}">技术：${esc(t.name.split('（')[0])}</button>` : '';
-            }).join('')}
-            ${(d.engineering.linked_actives || []).map((aid) => {
-              const a = STATE.kg.actives.find((x) => x.id === aid);
-              return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">分子：${esc(a.cn_name.split('（')[0])}</button>` : '';
-            }).join('')}
-          </div>
-          ${d.diff_comparison ? `
-            <div class="btn-row" style="margin-top:10px;">
-              <button type="button" class="btn-secondary" id="btn-toggle-inline-diff" aria-expanded="false" style="min-height:34px;font-size:0.78rem;">展开同品跨代 / 跨国 Diff 对照 ↓</button>
+        <!-- PANE 1: CARD 1 COMPLIANCE INCI & BOUNDARY -->
+        <div class="drawer-pane" data-pane="inci">
+          <section class="four-card-block" id="dossier-card-1">
+            <div class="four-card-head">
+              <span class="four-card-num">第一卡 · 合规配料与${termTipHtml('0.1%分界线', '浓度分界线')}</span>
+              <span class="badge badge-c">${esc(d.concentration_boundary.rule.split('（')[0])}</span>
             </div>
-            <div class="collapsible-panel" id="dossier-inline-diff-collapse" aria-hidden="true">
+            <p class="muted-xs" style="margin-bottom:6px;">${esc(d.concentration_boundary.note)}</p>
+            <p class="muted-xs" style="margin-bottom:6px;color:var(--accent-ink);">点高亮活性物直达专论，点任意基质词元展开职能（再点收回）：</p>
+            <div class="inci-flow">
+              ${dTokens.map((t, idx) => {
+                const divider = idx === dBoundaryIdx
+                  ? `<div class="boundary-divider">${d.ingredients.some((x) => x.startsWith('---')) ? '▼ 中国法规 0.1% 其他微量成分强制分界线（以下排序无浓度高低含义）▼' : '▼ ~1% 浓度经验推算锚点 ▼'}</div>`
+                  : '';
+                const cls = t.isNano || t.allergens.length ? 'is-warn' : (t.activeId ? 'is-active' : '');
+                const chipHtml = t.activeId
+                  ? `<button type="button" class="inci-chip ${cls}" data-open-entity="active:${t.activeId}">#${t.rank} ${esc(t.display)} ↗</button>`
+                  : `<button type="button" class="inci-chip ${cls}" data-inspect-idx="${idx}">#${t.rank} ${esc(t.display)}</button>`;
+                return divider + chipHtml;
+              }).join('')}
+            </div>
+            <div class="collapsible-panel" id="dossier-token-inspector-collapse" aria-hidden="true">
               <div class="collapsible-inner">
-                <div style="margin-top:10px;overflow-x:auto;">
-                  <div class="muted-xs" style="margin-bottom:4px;font-weight:600;color:var(--ink-1);">${esc(d.diff_comparison.compare_title)}</div>
-                  <table class="diff-table">
-                    <thead>
-                      <tr>
-                        <th style="width:24%;">维度</th>
-                        <th style="width:38%;">${esc(d.diff_comparison.left_label)}</th>
-                        <th style="width:38%;">${esc(d.diff_comparison.right_label)}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${d.diff_comparison.rows.map((r) => `
-                        <tr class="diff-row-${esc(r.status)}">
-                          <td><strong>${esc(r.dim)}</strong></td>
-                          <td>${esc(r.left)}</td>
-                          <td>${esc(r.right)}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
-                </div>
+                <div class="inci-inspector-card" id="dossier-token-inspector-body"></div>
               </div>
             </div>
-          ` : ''}
-        </section>
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" id="btn-send-dossier-to-inci" style="min-height:34px;font-size:0.78rem;">在 6 规则 INCI 工具中打开完整报告 ↗</button>
+            </div>
+          </section>
+        </div>
 
-        <!-- CARD 3: LEGAL EFFICACY EVIDENCE & SCENARIO EXPOSURE RISKS -->
-        <section class="four-card-block">
-          <div class="four-card-head">
-            <span class="four-card-num">第三卡 · 法定功效证据与多维场景风险</span>
-            <button type="button" class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)} badge-explain" data-explain-grade="${esc(String(d.evidence_risk.clinical_grade || '').toUpperCase())}">${esc(gradeShortText(d.evidence_risk.clinical_grade))}</button>
+        <!-- PANE 2: CARD 2 FORMULATION ENGINEERING & PACK SPINE + INLINE DIFF -->
+        <div class="drawer-pane" data-pane="craft" hidden>
+          <section class="four-card-block">
+            <div class="four-card-head">
+              <span class="four-card-num">第二卡 · 配方工程与技术双向互链</span>
+              <span class="badge badge-neutral">黏度 L${d.engineering.viscosity_level}</span>
+            </div>
+            <ul class="sci-list" style="margin-top:0;">
+              <li><strong>主攻通路：</strong>${esc(d.engineering.target_pathways.join(' / '))}</li>
+              <li><strong>剂型与溶剂体系：</strong>${esc(d.engineering.solvent_emulsion)}</li>
+              <li><strong>包材工程：</strong>${esc(d.engineering.packaging)}</li>
+              <li><strong>版本与工艺注记：</strong>${esc(d.engineering.version_diff_note)}</li>
+            </ul>
+            <div class="pill-row">
+              ${(d.engineering.linked_techs || []).map((tid) => {
+                const t = STATE.kg.technologies.find((x) => x.id === tid);
+                return t ? `<button type="button" class="entity-pill" data-open-entity="tech:${t.id}">技术：${esc(t.name.split('（')[0])}</button>` : '';
+              }).join('')}
+              ${(d.engineering.linked_actives || []).map((aid) => {
+                const a = STATE.kg.actives.find((x) => x.id === aid);
+                return a ? `<button type="button" class="entity-pill" data-open-entity="active:${a.id}">分子：${esc(a.cn_name.split('（')[0])}</button>` : '';
+              }).join('')}
+            </div>
+            ${d.diff_comparison ? `
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn-secondary" id="btn-toggle-inline-diff" aria-expanded="false" style="min-height:34px;font-size:0.78rem;">展开同品跨代 / 跨国 Diff 对照 ↓</button>
+              </div>
+              <div class="collapsible-panel" id="dossier-inline-diff-collapse" aria-hidden="true">
+                <div class="collapsible-inner">
+                  <div style="margin-top:10px;overflow-x:auto;">
+                    <div class="muted-xs" style="margin-bottom:4px;font-weight:600;color:var(--ink-1);">${esc(d.diff_comparison.compare_title)}</div>
+                    <table class="diff-table">
+                      <thead>
+                        <tr>
+                          <th style="width:24%;">维度</th>
+                          <th style="width:38%;">${esc(d.diff_comparison.left_label)}</th>
+                          <th style="width:38%;">${esc(d.diff_comparison.right_label)}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${d.diff_comparison.rows.map((r) => `
+                          <tr class="diff-row-${esc(r.status)}">
+                            <td><strong>${esc(r.dim)}</strong></td>
+                            <td>${esc(r.left)}</td>
+                            <td>${esc(r.right)}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          <div class="dossier-spine-box">
+            <strong>物理包装版本脊柱（Pack Versioning Spine）：</strong><br>
+            市场版本：${esc(d.spine.market)}｜档案版本：${esc(d.dossier_version)}<br>
+            备案/合规说明：${esc(d.spine.reg_no)}<br>
+            版本锚点：${esc(d.spine.gtin_note)}
           </div>
-          <p class="card-body" style="margin-bottom:6px;"><strong>NMPA 法定功效层级：</strong>${esc(d.evidence_risk.nmpa_tier)}</p>
-          <p class="card-body" style="margin-bottom:8px;"><strong>同行评议 / 临床证据摘要：</strong>${esc(d.evidence_risk.clinical_summary)}</p>
-          ${d.evidence_risk.exposure_risks.map((er) => `
-            <div class="warn-box" style="margin-top:6px;"><strong>场景暴露提醒 · ${esc(er.type)}：</strong>${esc(er.detail)}</div>
-          `).join('')}
-          <div class="pill-row" style="margin-top:10px;">
-            <span class="signal-tag">CN: ${esc(d.evidence_risk.regional_reg.CN)}</span>
-            <span class="signal-tag">EU: ${esc(d.evidence_risk.regional_reg.EU)}</span>
-            <span class="signal-tag">US: ${esc(d.evidence_risk.regional_reg.US)}</span>
+        </div>
+
+        <!-- PANE 3: CARD 3 LEGAL EFFICACY EVIDENCE & SCENARIO EXPOSURE RISKS -->
+        <div class="drawer-pane" data-pane="risk" hidden>
+          <section class="four-card-block">
+            <div class="four-card-head">
+              <span class="four-card-num">第三卡 · 法定功效证据与多维场景风险</span>
+              <button type="button" class="badge ${gradeBadgeClass(d.evidence_risk.clinical_grade)} badge-explain" data-explain-grade="${esc(String(d.evidence_risk.clinical_grade || '').toUpperCase())}">${esc(gradeShortText(d.evidence_risk.clinical_grade))}</button>
+            </div>
+            <p class="card-body" style="margin-bottom:6px;"><strong>${termTipHtml('NMPA', 'NMPA')} 法定功效层级：</strong>${esc(d.evidence_risk.nmpa_tier)}</p>
+            <p class="card-body" style="margin-bottom:8px;"><strong>同行评议 / 临床证据摘要：</strong>${esc(d.evidence_risk.clinical_summary)}</p>
+            ${d.evidence_risk.exposure_risks.map((er) => `
+              <div class="warn-box" style="margin-top:6px;"><strong>场景暴露提醒 · ${esc(er.type)}：</strong>${esc(er.detail)}</div>
+            `).join('')}
+            <div class="pill-row" style="margin-top:10px;">
+              <span class="signal-tag">CN: ${esc(d.evidence_risk.regional_reg.CN)}</span>
+              <span class="signal-tag">EU: ${esc(d.evidence_risk.regional_reg.EU)}</span>
+              <span class="signal-tag">US: ${esc(d.evidence_risk.regional_reg.US)}</span>
+            </div>
+          </section>
+
+          <div class="muted-xs" style="padding:4px 2px;">
+            <strong>品牌方辩驳与更正权（Right of Reply）：</strong>如发现包装改版、批次配料更新或法定功效摘要变动，欢迎凭官方备案/法定凭证通过 GitHub Issue 通道提交修订，经核查后公开追加带时间戳的修订日志。
           </div>
-        </section>
+        </div>
 
-        <!-- CARD 4: AUTO-SAVING DUAL-MARKER RHEOLOGY & LOCAL PERSONAL JOURNAL -->
-        <section class="four-card-block" style="border-style:dashed;" id="dossier-card-4">
-          <div class="four-card-head">
-            <span class="four-card-num">第四卡 · 物理隔离流变基线 &amp; 个人实测手账</span>
-            <span class="badge ${hasCustomJournal ? 'badge-a' : 'badge-neutral'}" id="sensory-save-badge">
-              ${hasCustomJournal ? `已自动保存至本机 (${esc(savedEntry.savedAt || '刚刚')})` : '客观流变基线 · 拖动即自动记录'}
-            </span>
-          </div>
-          <p class="muted-xs" style="margin-bottom:10px;">
-            坚持<strong>零伪造网友评分</strong>。竖线刻度代表配方客观流变基线（${esc(d.rheology_baseline.note)}）；拖动滑块即<strong>自动保存</strong>您本机专属肤感，绝不打断阅读。
-          </p>
+        <!-- PANE 4: CARD 4 AUTO-SAVING DUAL-MARKER RHEOLOGY & LOCAL PERSONAL JOURNAL -->
+        <div class="drawer-pane" data-pane="sensory" hidden>
+          <section class="four-card-block" style="border-style:dashed;" id="dossier-card-4">
+            <div class="four-card-head">
+              <span class="four-card-num">第四卡 · 物理隔离流变基线 &amp; 个人实测手账</span>
+              <span class="badge ${hasCustomJournal ? 'badge-a' : 'badge-neutral'}" id="sensory-save-badge">
+                ${hasCustomJournal ? `已自动保存至本机 (${esc(savedEntry.savedAt || '刚刚')})` : '客观流变基线 · 拖动即自动记录'}
+              </span>
+            </div>
+            <p class="muted-xs" style="margin-bottom:10px;">
+              坚持<strong>零伪造网友评分</strong>。竖线刻度代表配方客观流变基线（${esc(d.rheology_baseline.note)}）；拖动滑块即<strong>自动保存</strong>您本机专属肤感，绝不打断阅读。
+            </p>
 
-          ${renderSensorySliderRow('texture', '质地轻薄度', '极稀水感', '丰润厚霜', d.rheology_baseline.texture, localNote.texture)}
-          ${renderSensorySliderRow('finish', '成膜光泽感', '哑光干爽', '油润光泽', d.rheology_baseline.finish, localNote.finish)}
-          ${renderSensorySliderRow('absorption', '吸收速度', '偏慢微黏', '瞬吸清爽', d.rheology_baseline.absorption, localNote.absorption)}
-          ${renderSensorySliderRow('pilling_risk', '叠搭搓泥感', '极难搓泥', '较易搓泥', d.rheology_baseline.pilling_risk, localNote.pilling_risk)}
-          ${renderSensorySliderRow('scent', '气味存在感', '几乎无味', '气味明显', d.rheology_baseline.scent, localNote.scent)}
+            ${renderSensorySliderRow('texture', '质地轻薄度', '极稀水感', '丰润厚霜', d.rheology_baseline.texture, localNote.texture)}
+            ${renderSensorySliderRow('finish', '成膜光泽感', '哑光干爽', '油润光泽', d.rheology_baseline.finish, localNote.finish)}
+            ${renderSensorySliderRow('absorption', '吸收速度', '偏慢微黏', '瞬吸清爽', d.rheology_baseline.absorption, localNote.absorption)}
+            ${renderSensorySliderRow('pilling_risk', '叠搭搓泥感', '极难搓泥', '较易搓泥', d.rheology_baseline.pilling_risk, localNote.pilling_risk)}
+            ${renderSensorySliderRow('scent', '气味存在感', '几乎无味', '气味明显', d.rheology_baseline.scent, localNote.scent)}
 
-          <div class="btn-row" id="sensory-reset-row" ${!hasCustomJournal ? 'hidden' : ''} style="margin-top:8px;">
-            <button type="button" class="btn-secondary" id="btn-reset-sensory" style="min-height:34px;font-size:0.78rem;">恢复客观流变基线</button>
-          </div>
-        </section>
-
-        <div class="muted-xs" style="padding:4px 2px;">
-          <strong>品牌方辩驳与更正权（Right of Reply）：</strong>如发现包装改版、批次配料更新或法定功效摘要变动，欢迎凭官方备案/法定凭证通过 GitHub Issue 通道提交修订，经核查后公开追加带时间戳的修订日志。
+            <div class="btn-row" id="sensory-reset-row" ${!hasCustomJournal ? 'hidden' : ''} style="margin-top:8px;">
+              <button type="button" class="btn-secondary" id="btn-reset-sensory" style="min-height:34px;font-size:0.78rem;">恢复客观流变基线</button>
+            </div>
+          </section>
         </div>
       `;
 
       openSheet(`${d.brand} · 四卡分离循证档案`, d.name, html, { type: 'entity', ref }, navOpts);
+      bindDrawerTabs($('#sheet-body'));
 
       const card1El = $('#dossier-card-1');
       if (card1El && parsedDossierInci) {
@@ -3958,11 +4239,12 @@
     // Compact Evidence Bench Guide Strip
     $('#btn-evidence-guide')?.addEventListener('click', () => openEvidenceBenchSheet(''));
 
-    // Scroll-aware frosted header elevation (iOS native continuity)
+    // Scroll-aware frosted header elevation (iOS native continuity) + dismiss floating tooltip on scroll
     const topBarEl = $('#top-bar');
     if (topBarEl) {
       let scrollTicking = false;
       window.addEventListener('scroll', () => {
+        if (activeTipTarget) hideTermTooltip();
         if (scrollTicking) return;
         scrollTicking = true;
         requestAnimationFrame(() => {
@@ -3971,6 +4253,34 @@
         });
       }, { passive: true });
     }
+    $('#sheet-body')?.addEventListener('scroll', () => {
+      if (activeTipTarget) hideTermTooltip();
+    }, { passive: true });
+
+    // Hover & keyboard focus for Term Tooltips (fine pointers only; mobile uses tap-toggle)
+    const isFinePointer = () => Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    document.addEventListener('mouseover', (e) => {
+      if (!isFinePointer()) return;
+      const tipBtn = e.target.closest('.term-tip');
+      if (tipBtn && (!activeTipPinned || activeTipTarget !== tipBtn)) {
+        showTermTooltip(tipBtn, false);
+      }
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (!isFinePointer() || activeTipPinned) return;
+      const tipBtn = e.target.closest('.term-tip');
+      if (tipBtn && (!e.relatedTarget || !tipBtn.contains(e.relatedTarget))) {
+        hideTermTooltip();
+      }
+    });
+    document.addEventListener('focusin', (e) => {
+      const tipBtn = e.target.closest?.('.term-tip');
+      if (tipBtn && !activeTipPinned) showTermTooltip(tipBtn, false);
+    });
+    document.addEventListener('focusout', (e) => {
+      const tipBtn = e.target.closest?.('.term-tip');
+      if (tipBtn && !activeTipPinned) hideTermTooltip();
+    });
 
     // Bottom Sheet Navigation Back & Close + Desktop Raycast-style Quick Search (/ or ⌘K)
     $('#btn-sheet-back')?.addEventListener('click', popSheetHistory);
@@ -3980,6 +4290,10 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (activeTipTarget) {
+          hideTermTooltip();
+          return;
+        }
         closeSheet();
         return;
       }
@@ -3998,8 +4312,20 @@
       }
     });
 
-    // Global Delegation for GRADE Explainer, Accordions (persisting state!), Entity Cross-Links & KPI Jumps
+    // Global Delegation for Term Tooltips, GRADE Explainer, Accordions (persisting state!), Entity Cross-Links & KPI Jumps
     document.addEventListener('click', (e) => {
+      const tipBtn = e.target.closest('.term-tip');
+      if (tipBtn) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (activeTipTarget === tipBtn && activeTipPinned) hideTermTooltip();
+        else showTermTooltip(tipBtn, true);
+        return;
+      }
+      if (activeTipTarget && !e.target.closest('#floating-tooltip')) {
+        hideTermTooltip();
+      }
+
       const explainBtn = e.target.closest('[data-explain-grade]');
       if (explainBtn) {
         e.stopPropagation();

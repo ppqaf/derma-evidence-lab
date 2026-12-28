@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
-  <link rel="stylesheet" href="./css/style.css?v=1.4.0">
+  <link rel="stylesheet" href="./css/style.css?v=1.5.0">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -89,7 +89,7 @@
          =================================================================== -->
     <main class="main-content" id="main-content">
 
-      <!-- TAB 1: 总览雷达 (Radar & Multi-Hop Graph Search + Auto INCI Detection) -->
+      <!-- TAB 1: 总览雷达 (F-Pattern 20% Scannable Surface + 80% On-Demand Disclosure) -->
       <section class="tab-panel active" id="panel-radar" data-tab="radar" aria-label="总览雷达">
         <div class="search-card">
           <label for="global-search-input" class="sr-only">检索护肤科学图谱或直接粘贴配料表</label>
@@ -97,7 +97,7 @@
             <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
-            <input type="search" class="unified-search-input" id="global-search-input" placeholder="搜任意成分、品牌、专利，或直接粘贴配料表" autocomplete="off">
+            <input type="search" class="unified-search-input" id="global-search-input" placeholder="搜任意成分、品牌、专利，或粘贴配料表" autocomplete="off">
             <button type="button" class="search-clear" id="btn-clear-search" aria-label="清空搜索" tabindex="-1">×</button>
           </div>
           <div class="quick-tags" id="quick-search-tags" aria-label="高频话题快筛（再点一次可收回）">
@@ -120,7 +120,7 @@
           <div class="context-card-head">
             <div class="context-title-group">
               <span class="context-kicker">我的当前状态</span>
-              <span class="muted-xs" id="skin-context-status" style="margin:0;">点选后全站自动替您标红禁忌与优选（仅存本机）</span>
+              <span class="muted-xs" id="skin-context-status" style="margin:0;">点选后全站自动标红禁忌（仅存本机）</span>
             </div>
             <button type="button" class="qtag" id="btn-clear-context" hidden style="padding:3px 9px;font-size:0.71rem;">重置</button>
           </div>
@@ -133,24 +133,24 @@
         <!-- Compact Self-Explaining Evidence Standard Strip (1-tap GRADE Explainer) -->
         <button type="button" class="bench-strip" id="btn-evidence-guide">
           <span class="badge badge-reg">循证标尺</span>
-          <span class="bench-strip-text" id="principle-copy">零打分 · 风险 = 危害 × 暴露量 · GRADE 说明</span>
+          <span class="bench-strip-text" id="principle-copy">零打分 · 风险=危害×暴露 · GRADE A–D</span>
           <span class="bench-strip-arrow" aria-hidden="true">?</span>
         </button>
 
-        <!-- 6 Frontier Tracks 2025-2026 -->
+        <!-- 6 Frontier Tracks 2025-2026 (Collapsed 20% TL;DR by default -> Accordion 80%) -->
         <div class="section-head">
           <div>
-            <h2 class="section-title">2025–2026 全球前沿研发六大航道</h2>
-            <p class="section-sub">追踪 IFSCC 顶会、in-cosmetics 全球展、NMPA 新原料与 FDA 法规破冰</p>
+            <h2 class="section-title">2025–2026 前沿研发六大航道</h2>
+            <p class="section-sub">追踪 <button type="button" class="term-tip" data-term="IFSCC">IFSCC</button>、<button type="button" class="term-tip" data-term="NMPA">NMPA</button> 与 FDA 破冰 · 点任意航道展开详情</p>
           </div>
         </div>
         <div class="card-stack" id="frontier-radar-list"></div>
 
-        <!-- Patent Cliff Calendar -->
+        <!-- Patent Cliff Calendar (Collapsed 20% TL;DR -> Accordion 80%) -->
         <div class="section-head">
           <div>
-            <h2 class="section-title">重磅专利悬崖与法规里程碑日历</h2>
-            <p class="section-sub">看懂哪些成分已专利解禁普惠，以及平替的真实工程壁垒</p>
+            <h2 class="section-title">专利悬崖与法规里程碑</h2>
+            <p class="section-sub">一眼看懂专利解禁与工程壁垒 · 点任意节点展开原文</p>
           </div>
         </div>
         <div class="timeline-list" id="patent-cliff-list"></div>
@@ -238,9 +238,19 @@
         <div class="card-stack" id="live-feed-list"></div>
       </section>
 
-      <!-- Persistent Compliance Footer (2026 Trademark Law Art. 73 & Review Regulation) -->
-      <footer class="compliance-footer">
-        <p><strong>独立第三方循证科普声明：</strong>本平台不销售任何商品、不接入商业竞价排名，依据《商标法》第73条第3款仅在客观科学检索与同口径参数对照中善意、最小限度提及注册商标，与所涉品牌无授权或隶属关系。站内资料仅作护肤科学知识参考，不构成任何皮肤疾病医疗诊断或处方替代。</p>
+      <!-- Collapsible Compliance Footer (1-Line TL;DR + Full Legal Text on Tap) -->
+      <footer class="compliance-footer acc-item" data-acc-id="footer-compliance">
+        <button type="button" class="acc-trigger" aria-expanded="false">
+          <span><strong>独立第三方循证声明：</strong>零带货 · 零商业排名 · 非医疗诊断</span>
+          <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="acc-collapse">
+          <div class="acc-inner">
+            <div class="acc-body">
+              <p>本平台不销售任何商品、不接入商业竞价排名，依据《商标法》第73条第3款仅在客观科学检索与同口径参数对照中善意、最小限度提及注册商标，与所涉品牌无授权或隶属关系。站内资料仅作护肤科学知识参考，不构成任何皮肤疾病医疗诊断或处方替代。</p>
+            </div>
+          </div>
+        </div>
       </footer>
     </main>
 
@@ -285,7 +295,7 @@
   </div>
 
   <!-- ===================================================================
-       INTERACTIVE APPLE-STYLE DRAG-TO-DISMISS BOTTOM SHEET WITH BACK STACK
+       RESPONSIVE DRAWER (iPhone Bottom Sheet / Desktop Right-Side Drawer)
        =================================================================== -->
   <div class="sheet-backdrop" id="sheet-backdrop" hidden aria-hidden="true">
     <div class="sheet-scrim" id="sheet-scrim" aria-hidden="true"></div>
@@ -314,6 +324,9 @@
     </div>
   </div>
 
+  <!-- FLOATING HOVER / TAP TERM TOOLTIP PORTAL -->
+  <div class="floating-tooltip" id="floating-tooltip" role="tooltip" hidden></div>
+
   <!-- ===================================================================
        NON-INTRUSIVE FLOATING PILL TOAST (With Optional 1-Tap Undo)
        =================================================================== -->
@@ -323,10 +336,10 @@
   </div>
 
   <!-- 0ms Instant Offline Hydration Bundle -->
-  <script src="./data/snapshot.js?v=1.4.0"></script>
-  <script src="./js/inci-engine.js?v=1.4.0"></script>
-  <script src="./js/routine-engine.js?v=1.4.0"></script>
-  <script src="./js/live-api.js?v=1.4.0"></script>
-  <script src="./js/app.js?v=1.4.0"></script>
+  <script src="./data/snapshot.js?v=1.5.0"></script>
+  <script src="./js/inci-engine.js?v=1.5.0"></script>
+  <script src="./js/routine-engine.js?v=1.5.0"></script>
+  <script src="./js/live-api.js?v=1.5.0"></script>
+  <script src="./js/app.js?v=1.5.0"></script>
 </body>
 </html>

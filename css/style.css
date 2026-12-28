@@ -1582,19 +1582,28 @@ button.inci-chip:active {
 
 @media (min-width: 768px) {
   .sheet-backdrop {
-    align-items: center;
-    padding: 24px;
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 0;
   }
   .sheet-dialog {
-    border-radius: 22px;
-    max-height: 85dvh;
-    transform: translate3d(0, 18px, 0) scale(0.965);
-    opacity: 0;
-    transition: transform var(--dur-base) var(--ease-spring), opacity var(--dur-base) var(--ease-spring);
+    width: min(520px, 92vw);
+    max-width: 520px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 20px 0 0 20px;
+    border-left: 1px solid var(--border);
+    transform: translate3d(100%, 0, 0);
+    transition: transform var(--dur-sheet) var(--ease-spring);
   }
   .sheet-backdrop.visible .sheet-dialog {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  .sheet-drag-zone {
+    display: none;
+  }
+  .sheet-header {
+    padding: 16px 20px 13px;
   }
 }
 
@@ -2026,6 +2035,160 @@ button.inci-chip:active {
 }
 
 /* ==========================================================================
+   PROGRESSIVE DISCLOSURE: 1-LINE TL;DR, TERM TOOLTIPS & DRAWER TABS (v1.5)
+   ========================================================================== */
+.clamp-1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.tldr-line {
+  font-size: 0.81rem;
+  color: var(--ink-2);
+  line-height: 1.48;
+  margin: 4px 0 0;
+}
+
+/* Inline Dotted Term Tooltip Trigger (Hover on Desktop / Tap on iPhone) */
+.term-tip {
+  display: inline;
+  padding: 0 1px;
+  margin: 0 1px;
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: inherit;
+  line-height: inherit;
+  border-bottom: 1.5px dotted var(--accent);
+  cursor: help;
+  transition: opacity var(--dur-micro) var(--ease-spring), color var(--dur-micro) var(--ease-spring);
+}
+.term-tip:active { opacity: 0.65; }
+
+/* GPU-Composited Floating Term Tooltip Portal */
+.floating-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 140;
+  max-width: min(296px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink-1);
+  color: var(--bg-elevated);
+  box-shadow: var(--shadow-sheet);
+  font-size: 0.77rem;
+  line-height: 1.52;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity var(--dur-micro) var(--ease-spring);
+}
+.floating-tooltip.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.floating-tooltip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.floating-tooltip-title {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #7AE6EE;
+}
+[data-theme="dark"] .floating-tooltip-title {
+  color: #0E5A63;
+}
+.floating-tooltip-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+/* Sticky Internal Tabs Inside Side Drawer / Bottom Sheet */
+.drawer-tabs {
+  position: sticky;
+  top: -16px;
+  z-index: 6;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  margin: 0 -4px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.drawer-tab {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-align: center;
+  transition:
+    background-color var(--dur-micro) var(--ease-spring),
+    color var(--dur-micro) var(--ease-spring),
+    transform var(--dur-press) var(--ease-press);
+}
+.drawer-tab:active { transform: scale(0.95); }
+.drawer-tab.active {
+  background: var(--bg-elevated);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.drawer-pane[hidden] {
+  display: none !important;
+}
+
+/* Compact Inline Accordion inside Cards / Feed / Timeline */
+.mini-acc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  transition: transform var(--dur-press) var(--ease-press), background-color var(--dur-micro) var(--ease-spring);
+}
+.mini-acc-btn:active { transform: scale(0.94); }
+
+.feed-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.feed-ext-link {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-spring);
+}
+
+/* ==========================================================================
    HOVER SCOPED STRICTLY TO FINE POINTERS (Zero Sticky Hover on iPhone)
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
@@ -2039,6 +2202,8 @@ button.inci-chip:active {
   .card-interactive:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
   .acc-trigger:hover { background: rgba(128, 128, 128, 0.04); }
   .cite-link:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .feed-ext-link:hover { color: var(--accent-ink); }
+  .drawer-tab:not(.active):hover { color: var(--ink-1); }
   .chip:not(.active):hover { border-color: var(--border-strong); color: var(--ink-1); }
   .routine-toggle:not(.selected):hover,
   .q4-item:not(.checked):hover { border-color: var(--border-strong); }
@@ -2048,16 +2213,26 @@ button.inci-chip:active {
 }
 
 /* ==========================================================================
-   COMPLIANCE FOOTER
+   COLLAPSIBLE COMPLIANCE FOOTER (1-Line Scannable Summary + Full Disclosure)
    ========================================================================== */
 .compliance-footer {
-  margin-top: 26px;
-  padding: 14px;
-  border-radius: 14px;
+  margin-top: 24px;
+  border-radius: 13px;
   background: var(--bg-subtle);
+  border: 1px solid var(--border);
   font-size: 0.74rem;
   color: var(--ink-3);
   line-height: 1.6;
+  overflow: hidden;
+}
+.compliance-footer .acc-trigger {
+  padding: 10px 13px;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+.compliance-footer .acc-body {
+  padding: 8px 13px 12px;
+  border-top: 1px dashed var(--border-strong);
 }
 .compliance-footer p { margin: 0; }
 
