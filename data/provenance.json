@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-28T11:39:41Z",
-  "generated_cst": "2026-12-28 19:39 CST",
-  "feed_sha256": "faa82af19f66334ac7dab09dcb70dca025d140e42d4b45b2335ee5d13e8de717",
-  "total_verified_items": 59,
+  "generated_utc": "2026-12-28T17:02:11Z",
+  "generated_cst": "2026-12-29 01:02 CST",
+  "feed_sha256": "2091b02d00e0f23d4383bdfd366d12e15d84eb0a1ec45943fd874b0ed868a523",
+  "total_verified_items": 49,
   "ok_sources": 5,
   "total_sources": 5,
   "sources": [
@@ -47,7 +47,7 @@
       "name": "全球白名单研发与法规专媒 (C&T / SpecialChem / ChemRadar)",
       "tier": "三/四级专业技术与法规媒体",
       "ok": true,
-      "count": 20,
+      "count": 10,
       "error": null,
       "url": "https://www.cosmeticsandtoiletries.com/"
     }
