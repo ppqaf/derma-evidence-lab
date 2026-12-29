@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2026-12-28T23:28:26Z",
-    "generated_cst": "2026-12-29 07:28 CST",
+    "generated_utc": "2026-12-29T02:31:56Z",
+    "generated_cst": "2026-12-29 10:31 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -782,25 +782,6 @@
       "is_open_access": true
     },
     {
-      "id": "tech-1cf1f3d2a6",
-      "category": "tech",
-      "category_label": "研发与配方技术报道",
-      "source": "Cosmetics & Toiletries",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "Campo Tea Tree Oil (Odorless) Campo Research From: Campo Research Pte Ltd",
-      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2024-05-06",
-      "topic_id": "delivery",
-      "topic_label": "递送工程与活性分子",
-      "grade": "TECH",
-      "grade_label": "行业研发与技术报道",
-      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
-      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPdGQzbFZlOFZIWFRQWWppWjZtNzM5eC1sS3RaUmxrQ0xRdk9nVDJfcklLQkZrMUJZOE9PZVN5V1FKUG9HOTFkQUM3aTRBMlo4NjRaaVFwdlppd1plRXhhbHMwOU9Wc29QWkUwQUFZd3luRXk4NjhMZDBXRlJkdE9SUlVFdC0zWXJmQWl1ZTF0LTlfVVQxUmQ4RTBtZ2dOZnIwVTVLREpJOXZjRDdMNHVkeTBSMnBYdHFMUU1TcEtBdjZoODBoZ3lJQWdaMllCT1hqRnpJNkdR?oc=5",
-      "is_open_access": true
-    },
-    {
       "id": "fda-00203b2a-74d",
       "category": "regulatory",
       "category_label": "FDA OTC 官方法定标签",
@@ -1083,6 +1064,25 @@
       "citation_id": "白名单专媒 · Cosmetics & Toiletries",
       "cited_by": 0,
       "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOXzl2TVZWX0RibHl1MC1PZF8zTHdpcGlIMDhSN3RqWUJKTHVwM1cwcmVKUm9wX3BqZ05ETEIxX0t5T013Um9FMFd6RnZtUms1bkhwVDJVRTFrNUlzNEtCRUR1TmNkZ3phZVBqRUdYWnVHLUNROUtZSWJnRHEwclY3ZzhXbk5rVGdXMU1HRFhsOTFNNmg1ZW1pZDJUajh2OXJ5TzBKWTIxTmtDM215R3N4VG5jNVJJaUYzSnNfaS1uUkxIQ250YTB5cHNLaG9YZVFlV2J1UnJtemxhTlh0V056VUtEbw?oc=5",
+      "is_open_access": true
+    },
+    {
+      "id": "tech-a82f5f4350",
+      "category": "tech",
+      "category_label": "研发与配方技术报道",
+      "source": "Cosmetics & Toiletries",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Fluorescence LSCM to Assess the Penetration of Low Molecular Protein Hydrolyzates Into Hair",
+      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2013-05-31",
+      "topic_id": "delivery",
+      "topic_label": "递送工程与活性分子",
+      "grade": "TECH",
+      "grade_label": "行业研发与技术报道",
+      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
+      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOa0NTOVZWVDU4RUNpZVNBemwxcGZObEhFTUdLRTdBcXpZZDk2LXI4b3NtLWMybnFlRGxweG5GOEF3SkJsaDNiWkdoMlNEZW1fUDAxM0dneUxnV1JJaGZNdzJjb0JNTUJuX0lFaUdVekxvVWZ1ejcwR0M1dVpYSXl6Q0I2cHZwQTJHazBDVTRuN1VFY1RSeWFham1JR1JjTlA2bERxYUtEc2U1SkNfU0FkaGFUN25QRmZPRGhrSUhWZFlpeURoMzgtaWljM0d5Znh1VWhRNEx0TGJweUNkR09kWkdQcVdvRUpfV3VmUlhuOTdmWWZEVFJibjVIbE9KUms?oc=5",
       "is_open_access": true
     },
     {
