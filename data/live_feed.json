@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2026-12-29T07:34:33Z",
-    "generated_cst": "2026-12-29 15:34 CST",
+    "generated_utc": "2026-12-29T15:17:11Z",
+    "generated_cst": "2026-12-29 23:17 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -782,6 +782,25 @@
       "is_open_access": true
     },
     {
+      "id": "tech-1cf1f3d2a6",
+      "category": "tech",
+      "category_label": "研发与配方技术报道",
+      "source": "Cosmetics & Toiletries",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Campo Tea Tree Oil (Odorless) Campo Research From: Campo Research Pte Ltd",
+      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2024-05-06",
+      "topic_id": "delivery",
+      "topic_label": "递送工程与活性分子",
+      "grade": "TECH",
+      "grade_label": "行业研发与技术报道",
+      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
+      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPdGQzbFZlOFZIWFRQWWppWjZtNzM5eC1sS3RaUmxrQ0xRdk9nVDJfcklLQkZrMUJZOE9PZVN5V1FKUG9HOTFkQUM3aTRBMlo4NjRaaVFwdlppd1plRXhhbHMwOU9Wc29QWkUwQUFZd3luRXk4NjhMZDBXRlJkdE9SUlVFdC0zWXJmQWl1ZTF0LTlfVVQxUmQ4RTBtZ2dOZnIwVTVLREpJOXZjRDdMNHVkeTBSMnBYdHFMUU1TcEtBdjZoODBoZ3lJQWdaMllCT1hqRnpJNkdR?oc=5",
+      "is_open_access": true
+    },
+    {
       "id": "fda-00203b2a-74d",
       "category": "regulatory",
       "category_label": "FDA OTC 官方法定标签",
@@ -950,25 +969,6 @@
       "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
       "cited_by": 0,
       "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNa09rMnFHTW5qaGFtV2VDemNGdWhCa3I3OXJmR2d5ZG9wallDdFZpd1VBTHdndWc1ekNQcUs2VWk1b1gtQ1htUTVETVBzX0daSmswS1VtbEZvSE5fNUt1LTdJRW42ZE1zdGpfN1BRbUhLLWtvd2RpQTNNd05KTXgzcHNwZGtpdnRzeDNFc21xSExTT0ktdjdQaXRKazZqMDdKNUJaSWRPWDAwY0x4dnhObDRCYnAxTUxWeWhMdnlJUVREZmNYSzBCWTZkcXhXWkcwZGItSUE3VQ?oc=5",
-      "is_open_access": true
-    },
-    {
-      "id": "tech-ff0f639a81",
-      "category": "tech",
-      "category_label": "研发与配方技术报道",
-      "source": "Cosmetics & Toiletries",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "Magazines",
-      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2018-05-09",
-      "topic_id": "delivery",
-      "topic_label": "递送工程与活性分子",
-      "grade": "TECH",
-      "grade_label": "行业研发与技术报道",
-      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
-      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBaTENEMXJZN3VLcF8wX1o2ZHdzRG42clBicHNWbnFQM1J2blloTzlZeVNfVDJkY0k5a20tSzR5cTNESXc5UVpJc2ZFdGlsaFQ0VGRWYWVES1JPZDQ?oc=5",
       "is_open_access": true
     },
     {
