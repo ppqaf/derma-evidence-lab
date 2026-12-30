@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2026-12-30T14:35:47Z",
-    "generated_cst": "2026-12-30 22:35 CST",
+    "generated_utc": "2026-12-30T20:22:37Z",
+    "generated_cst": "2026-12-31 04:22 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -535,6 +535,25 @@
       "is_open_access": true
     },
     {
+      "id": "tech-c5ad3028bc",
+      "category": "regulatory",
+      "category_label": "全球法规追踪",
+      "source": "U.S. Food and Drug Administration (.gov)",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Report a problem to the FDA",
+      "summary": "来自专业化妆品研发/法规白名单信源「U.S. Food and Drug Administration (.gov)」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2026-05-26",
+      "topic_id": "regulatory",
+      "topic_label": "全球监管与安全评估",
+      "grade": "REG",
+      "grade_label": "官方监管与安全档案",
+      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
+      "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1ENGxZbjEtRWFjejRHeWxISjhhSk1xZlpsLWI5Q3NiX0VsTjZ6WXpVVEdfUHRIeUtWdWNoQnlNajVCbVJHci1sRXNWSm9nbEU?oc=5",
+      "is_open_access": true
+    },
+    {
       "id": "epmc-41947480",
       "category": "paper",
       "category_label": "顶刊同行评议论文",
@@ -551,25 +570,6 @@
       "citation_id": "DOI: 10.1111/jocd.70826",
       "cited_by": 0,
       "url": "https://doi.org/10.1111/jocd.70826",
-      "is_open_access": true
-    },
-    {
-      "id": "tech-c5ad3028bc",
-      "category": "regulatory",
-      "category_label": "全球法规追踪",
-      "source": "U.S. Food and Drug Administration (.gov)",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "Report a problem to the FDA",
-      "summary": "来自专业化妆品研发/法规白名单信源「U.S. Food and Drug Administration (.gov)」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2026-03-14",
-      "topic_id": "regulatory",
-      "topic_label": "全球监管与安全评估",
-      "grade": "REG",
-      "grade_label": "官方监管与安全档案",
-      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
-      "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1ENGxZbjEtRWFjejRHeWxISjhhSk1xZlpsLWI5Q3NiX0VsTjZ6WXpVVEdfUHRIeUtWdWNoQnlNajVCbVJHci1sRXNWSm9nbEU?oc=5",
       "is_open_access": true
     },
     {
