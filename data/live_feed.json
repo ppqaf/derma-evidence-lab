@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2026-12-31T14:46:52Z",
-    "generated_cst": "2026-12-31 22:46 CST",
+    "generated_utc": "2026-12-31T20:38:43Z",
+    "generated_cst": "2027-01-01 04:38 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -152,25 +152,6 @@
       "citation_id": "白名单专媒 · Global CosIng",
       "cited_by": 0,
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE04bWhacTBSQXAyQlM5UlZMVjhQLVVaaWk0ZUpUMmhvcm1fRXhFTTY5eTQwSjZQUXB5QTBodmdJOHpfLWNWam1FdE5ObVhWdGxvSTFsTGJQeTdKb3Fkd1FIb2dQcjQtVzF2cll4M1M1cw?oc=5",
-      "is_open_access": true
-    },
-    {
-      "id": "tech-2becac9fed",
-      "category": "regulatory",
-      "category_label": "全球法规追踪",
-      "source": "Global CosIng",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "First New Sunscreen Ingredient Approved in China since the Implementation of CSAR",
-      "summary": "来自专业化妆品研发/法规白名单信源「Global CosIng」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2026-11-01",
-      "topic_id": "regulatory",
-      "topic_label": "全球监管与安全评估",
-      "grade": "REG",
-      "grade_label": "官方监管与安全档案",
-      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
-      "citation_id": "白名单专媒 · Global CosIng",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBhRmdCSmlvZmVhWUFQcUp1MDdrc2llWU8tQWFEZDI4ZG1mUDFud3lBYzRSWmtQdncwVmZUeFNVaFNQdVVNOXU3aUhlb1JTZmJLbmZmU0xCVERZUHFxM3M3TFlwaWdvQ3ZCZ2hF?oc=5",
       "is_open_access": true
     },
     {
@@ -893,6 +874,25 @@
       "citation_id": "FDA SetID: 001b409b-5a7e",
       "cited_by": 0,
       "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=001b409b-5a7e-453b-bb89-dc447fae5a28",
+      "is_open_access": true
+    },
+    {
+      "id": "tech-356a12487f",
+      "category": "regulatory",
+      "category_label": "全球法规追踪",
+      "source": "U.S. Food and Drug Administration (.gov)",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Guidance, Compliance, & Regulatory Information",
+      "summary": "来自专业化妆品研发/法规白名单信源「U.S. Food and Drug Administration (.gov)」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2023-08-21",
+      "topic_id": "regulatory",
+      "topic_label": "全球监管与安全评估",
+      "grade": "REG",
+      "grade_label": "官方监管与安全档案",
+      "boundary_note": "代表特定司法辖区现行法定监管标准；跨国法规存在差异（如中/欧/美防晒滤光剂清单不同）。",
+      "citation_id": "白名单专媒 · U.S. Food and Drug Adm",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1YZmlHb2NWcGpQSXc2UXNEbDNxb01kZ1NjWkl6UWRSRkl4MnQ3VndyTHVXWkFzenFfS2dEazRZVUxXUkJheU1xSkRQTkpWbFQ2V0ZteVdKamlLNXEtdk1OMXRKTGtGVzhKZ0FCLTBZUVVQVlRfMmRj?oc=5",
       "is_open_access": true
     },
     {
