@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2026-12-31T07:06:18Z",
-    "generated_cst": "2026-12-31 15:06 CST",
+    "generated_utc": "2026-12-31T14:46:52Z",
+    "generated_cst": "2026-12-31 22:46 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -839,6 +839,25 @@
       "is_open_access": true
     },
     {
+      "id": "tech-b3137818f9",
+      "category": "tech",
+      "category_label": "研发与配方技术报道",
+      "source": "Cosmetics & Toiletries",
+      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
+      "title": "Puresterol (Pueraria mirifica) based face serums reduce wrinkles in clinical trials",
+      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
+      "published_at": "2024-01-19",
+      "topic_id": "delivery",
+      "topic_label": "递送工程与活性分子",
+      "grade": "TECH",
+      "grade_label": "行业研发与技术报道",
+      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
+      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
+      "cited_by": 0,
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPR0Z3UFh6ZzlwSndURVJfU2dSNVI3WWJQNXJibE12YllaVjdVWDgzZzVZS18xeUNUYnZyQUFqMmlxbE9Ba2liOU1EdjVQeFJmUTBELTRtcFBDSWprU0VTckl6RlNZZXRUbDJ5SVpqbTUtVU9MWjBqTnE0TnZRSERVVnpDbDRWTnF6bEFBdmwyYXJ1MGxmaUZPbnllcUhYNnNQaXQwLW1QbENjSDZDQjl5bFoxQzFDakwxTVd0S200LTYxVnQyX0FVdlR5NU5NejlhdmZxZm9FRTRlZU5SY0tYZVJNd2Qta1k0ZEZYRW5DRHllUFN6OWZlSGtyaUNLdktHVDc2U2pDV1V0WGlvc3h3?oc=5",
+      "is_open_access": true
+    },
+    {
       "id": "fda-00203b2a-74d",
       "category": "regulatory",
       "category_label": "FDA OTC 官方法定标签",
@@ -1083,25 +1102,6 @@
       "citation_id": "白名单专媒 · Cosmetics & Toiletries",
       "cited_by": 0,
       "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOa0NTOVZWVDU4RUNpZVNBemwxcGZObEhFTUdLRTdBcXpZZDk2LXI4b3NtLWMybnFlRGxweG5GOEF3SkJsaDNiWkdoMlNEZW1fUDAxM0dneUxnV1JJaGZNdzJjb0JNTUJuX0lFaUdVekxvVWZ1ejcwR0M1dVpYSXl6Q0I2cHZwQTJHazBDVTRuN1VFY1RSeWFham1JR1JjTlA2bERxYUtEc2U1SkNfU0FkaGFUN25QRmZPRGhrSUhWZFlpeURoMzgtaWljM0d5Znh1VWhRNEx0TGJweUNkR09kWkdQcVdvRUpfV3VmUlhuOTdmWWZEVFJibjVIbE9KUms?oc=5",
-      "is_open_access": true
-    },
-    {
-      "id": "tech-14439b5a1b",
-      "category": "tech",
-      "category_label": "研发与配方技术报道",
-      "source": "Cosmetics & Toiletries",
-      "source_tier": "Tier 2/3 · 专业法规与研发专媒白名单",
-      "title": "Assessing Use of Gold Nanoparticles",
-      "summary": "来自专业化妆品研发/法规白名单信源「Cosmetics & Toiletries」的客观技术或监管报道，系统已自动过滤商业促销与软文噪音，点击即可跳转查证原文。",
-      "published_at": "2013-05-30",
-      "topic_id": "delivery",
-      "topic_label": "递送工程与活性分子",
-      "grade": "TECH",
-      "grade_label": "行业研发与技术报道",
-      "boundary_note": "属于行业专业技术媒体/顶会快讯；涉及原料商披露数据时，需与独立同行评议成品人体临床加以区分。",
-      "citation_id": "白名单专媒 · Cosmetics & Toiletries",
-      "cited_by": 0,
-      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQYm1ybjRSbk8tWGhKQ0k1ZDVWZUJKQjhkR0dTVnNyalMzbzlKbmdTZGxHOWFrSDVKN3FEcFBuWktNT0k1d3NpQjlsX2NNV2RXdHZDWV9FMkllTnMzSUtsa21GQ1RRTnFYUmdud3R1QTRhekJRMDdmQmd3a1hxVHNvQWlzR3Y4OHQ1c0Q2M05BcTJyQy1iN3dpUmdtLUR5b2ZMRy1tTnVEcTh1T0F5VXgyVw?oc=5",
       "is_open_access": true
     },
     {
