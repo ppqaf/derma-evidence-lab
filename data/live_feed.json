@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_utc": "2027-01-01T15:12:49Z",
-    "generated_cst": "2027-01-01 23:12 CST",
+    "generated_utc": "2027-01-01T20:58:03Z",
+    "generated_cst": "2027-01-02 04:58 CST",
     "total_items": 59,
     "counts_by_category": {
       "regulatory": 16,
@@ -1024,7 +1024,7 @@
       "grade_label": "GRADE 中等 · 人体临床观察/测试",
       "boundary_note": "包含人体实测观察数据，若缺乏双盲随机对照组，可能受季节变化或基础保湿基质影响。",
       "citation_id": "DOI: 10.3390/cosmetics3010006",
-      "cited_by": 29,
+      "cited_by": 32,
       "url": "https://doi.org/10.3390/cosmetics3010006",
       "is_open_access": true
     },
